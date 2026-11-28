@@ -747,26 +747,69 @@ body {
 }
 .horizontal-scroll-row::-webkit-scrollbar { display: none; }
 
+/* --- NEW FLIPKART STYLE CATEGORY TABS --- */
 .cat-icon-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
+  padding: 5px 0 10px 0;
+  position: relative;
+  white-space: nowrap;
 }
+
+/* Icons ka style (Compact) */
 .cat-icon-box {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
+  display: flex !important;
   align-items: center;
   justify-content: center;
-  font-size: 26px;
-  background: var(--card);
-  box-shadow: var(--shadow-sm);
-  border: 2px solid transparent;
-  transition: all 0.3s;
+  font-size: 22px; /* Emoji ka size */
+  margin-bottom: 4px;
+  background: transparent !important; /* Peeche ka circle hata diya */
+  border: none !important;
+  box-shadow: none !important;
+  transition: transform 0.2s ease;
+}
+
+/* Jab category active ho toh emoji thoda bounce kare */
+.cat-icon-item.active .cat-icon-box {
+  transform: scale(1.1);
+}
+
+.cat-icon-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: color 0.2s;
+}
+
+.cat-icon-item.active .cat-icon-text {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+/* Niche choti si red line active category ke liye */
+.cat-icon-item::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 3px;
+  background: var(--primary);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.cat-icon-item.active::after {
+  width: 80%;
+}
+/* Purane circle box ko chhupa diya hai */
+.cat-icon-box {
+  display: none !important;
 }
 .cat-icon-item.active .cat-icon-box {
   border-color: var(--primary);
@@ -885,6 +928,44 @@ body:not(.light) .filter-sidebar {
     border: 2px solid var(--primary);
     background: rgba(229, 45, 39, 0.1);
     color: var(--primary);
+}
+body.light .top-bar {
+    /* Saffron gradient fading into background */
+    background: linear-gradient(180deg, #ff7a00 0%, #ff9e2a 40%, #ffbd59 80%, var(--bg) 100%) !important;
+    border-bottom: none;
+}
+
+/* Text color white karo taaki orange ke upar chamke */
+body.light .top-bar h2 {
+    color: #ffffff !important;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+body.light .top-bar .icon-btn {
+    color: #ffffff !important;
+}
+
+/* Categories ka text white aur bold */
+body.light .top-bar .cat-icon-text {
+    color: rgba(255, 255, 255, 0.9) !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+body.light .top-bar .cat-icon-item.active .cat-icon-text {
+    color: #ffffff !important;
+    font-weight: 900;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Active category ke niche white line */
+body.light .top-bar .cat-icon-item::after {
+    background: #ffffff !important; 
+}
+
+/* Search bar ko shadow do taaki wo alag se dikhe */
+body.light .top-bar .search-bar {
+    border: none !important;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.15) !important;
 }
 </style>
 </head>
@@ -1254,33 +1335,35 @@ body:not(.light) .filter-sidebar {
     <p style="color:var(--text-dim);font-size:13px">Please visit early morning!</p>
   </div>
   
-  <div class="top-bar">
-    <div class="top-row">
-      <h2>QUMO</h2>
+<!-- NEW COMPACT TOP BAR -->
+  <div class="top-bar" style="padding: 10px 15px 0 15px; margin: -15px -15px 10px -15px; background: var(--bg);">
+    <div class="top-row" style="margin-bottom: 8px;">
+      <h2 style="color: var(--primary); font-size: 22px; font-weight: 900; letter-spacing: 1px; margin: 0;">QUMO</h2>
       <div style="display:flex;gap:8px">
-        <button class="icon-btn" onclick="showScreen('cart')">🛒<span class="badge" id="shopCartBadge">0</span></button>
+        <button class="icon-btn" onclick="showScreen('cart')" style="background: transparent; border: none; box-shadow: none; font-size: 24px; width:auto; height:auto; padding: 5px;">🛒<span class="badge" id="shopCartBadge" style="background: var(--primary); border: 2px solid var(--bg); top: -2px; right: -2px;">0</span></button>
       </div>
     </div>
- <div class="search-row" style="align-items: center;">
-  <div style="position: relative; flex: 1;">
-    <!-- readonly ka matlab: click karne par keyboard nahi khulega, direct naya page khulega -->
-    <input type="search" class="search-bar" id="shopSearch" placeholder="Search for Products..." onclick="openSearchPage()" readonly style="cursor: pointer;">
-  </div>
-  <button class="voice-search-btn" onclick="startVoiceSearch()" id="voiceSearchBtn">🎤</button>
-  <select class="sort-select" onchange="sortProducts(this.value)"><option value="default">Sort</option><option value="low-high">Low→High</option><option value="high-low">High→Low</option></select>
-</div>
-    <div class="horizontal-scroll-row" id="mainTabs">
-      <div class="cat-icon-item active" onclick="setMainCategory('All')"><div class="cat-icon-box">✨</div><span class="cat-icon-text">For You</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Men')"><div class="cat-icon-box">👔</div><span class="cat-icon-text">Men</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Women')"><div class="cat-icon-box">👗</div><span class="cat-icon-text">Women</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Kids')"><div class="cat-icon-box">🧸</div><span class="cat-icon-text">Kids</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Grocery')"><div class="cat-icon-box">🥦</div><span class="cat-icon-text">Grocery</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Beauty')"><div class="cat-icon-box">💄</div><span class="cat-icon-text">Beauty</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Stationery')"><div class="cat-icon-box">✏️</div><span class="cat-icon-text">Stationery</span></div>
+    
+    <!-- Search Bar with Mic inside -->
+    <div style="position: relative; width: 100%; margin-bottom: 5px;">
+        <input type="search" class="search-bar" id="shopSearch" placeholder="Search for Products..." onclick="openSearchPage()" readonly style="cursor: pointer; padding: 12px 45px 12px 15px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+        <button class="voice-search-btn" onclick="startVoiceSearch()" id="voiceSearchBtn" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; box-shadow: none; font-size: 18px; width: 30px; height: 30px; padding: 0; color: #888;">🎤</button>
+    </div>
+    
+    <!-- Compact Categories (Flipkart Style) -->
+    <div class="horizontal-scroll-row" id="mainTabs" style="gap: 18px; padding: 5px 0 0 0; margin-top: 5px;">
+      <div class="cat-icon-item active" onclick="setMainCategory('All')"><span class="cat-icon-text">For You</span></div>
+      <div class="cat-icon-item" onclick="setMainCategory('Men')"><span class="cat-icon-text">Men</span></div>
+      <div class="cat-icon-item" onclick="setMainCategory('Women')"><span class="cat-icon-text">Women</span></div>
+      <div class="cat-icon-item" onclick="setMainCategory('Kids')"><span class="cat-icon-text">Kids</span></div>
+      <div class="cat-icon-item" onclick="setMainCategory('Grocery')"><span class="cat-icon-text">Grocery</span></div>
+      <div class="cat-icon-item" onclick="setMainCategory('Beauty')"><span class="cat-icon-text">Beauty</span></div>
+      <div class="cat-icon-item" onclick="setMainCategory('Stationery')"><span class="cat-icon-text">Stationery</span></div>
     </div>
   </div>
   
-  <div class="filter-tabs">
+  <!-- Purane Filter Chips ko hide kar diya hai (In stock / Price) -->
+  <div class="filter-tabs" style="display: none !important;">
     <div class="filter-chip" id="inStockFilterBtn" onclick="toggleInStockFilter()">✅ In Stock</div>
     <div class="filter-chip" onclick="openPriceRange()" id="priceFilterBtn">💰 Price</div>
     <div class="filter-chip" onclick="clearAllFilters()" id="clearFilterBtn" style="display:none;color:var(--danger);border-color:var(--danger)">❌ Clear</div>
