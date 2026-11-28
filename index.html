@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#ff6b00">
 <title>QUMO</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com">
@@ -967,6 +967,66 @@ body.light .top-bar .search-bar {
     border: none !important;
     box-shadow: 0 3px 12px rgba(0,0,0,0.15) !important;
 }
+  /* Top Bar ke upar wali white space ko saffron karne ke liye */
+body.light {
+    background: linear-gradient(180deg, #ff6b00 0px, #ff8c00 50px, var(--bg) 120px) !important;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+body.light {
+    background: linear-gradient(180deg, #ff6b00 0px, #ff8c00 80px, var(--bg) 80px) !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+
+/* 2. QUMO ke upar wali white space (padding) ko zero karo */
+#screen-shop {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
+/* 3. Top bar ko full saffron do */
+body.light .top-bar {
+    background: linear-gradient(180deg, #ff6b00 0%, #ff8c00 100%) !important;
+    border-bottom: none !important;
+    box-shadow: 0 4px 10px rgba(255, 107, 0, 0.2) !important;
+    padding-top: 20px !important; 
+    border-radius: 0 0 15px 15px !important;
+    margin: -15px -15px 10px -15px !important;
+}
+
+/* 4. Saara text white karo */
+body.light .top-bar h2,
+body.light .top-bar .icon-btn,
+body.light .top-bar .cat-icon-text {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2) !important;
+}
+
+body.light .top-bar .cat-icon-item.active .cat-icon-text {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+}
+
+body.light .top-bar .cat-icon-item::after {
+    background: #ffffff !important; 
+}
+
+/* 5. Search bar ko white aur sundar dikhao */
+body.light .top-bar .search-bar {
+    background: #ffffff !important;
+    color: #333333 !important;
+    border: 1px solid transparent !important;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.1) !important;
+}
+
+body.light .top-bar .search-bar::placeholder {
+    color: #888888 !important;
+}
+
+body.light .top-bar .voice-search-btn {
+    color: #555555 !important;
+}
 </style>
 </head>
 <body class="light">
@@ -1334,9 +1394,8 @@ body.light .top-bar .search-bar {
     <h3 style="color:var(--danger);font-size:16px;margin-bottom:5px">🛑 Shop is Closed</h3>
     <p style="color:var(--text-dim);font-size:13px">Please visit early morning!</p>
   </div>
-  
-<!-- NEW COMPACT TOP BAR -->
-  <div class="top-bar" style="padding: 10px 15px 0 15px; margin: -15px -15px 10px -15px; background: var(--bg);">
+
+  <div class="top-bar" style="padding: 10px 15px 0 15px; margin: -15px -15px 10px -15px;">
     <div class="top-row" style="margin-bottom: 8px;">
       <h2 style="color: var(--primary); font-size: 22px; font-weight: 900; letter-spacing: 1px; margin: 0;">QUMO</h2>
       <div style="display:flex;gap:8px">
@@ -1361,15 +1420,7 @@ body.light .top-bar .search-bar {
       <div class="cat-icon-item" onclick="setMainCategory('Stationery')"><span class="cat-icon-text">Stationery</span></div>
     </div>
   </div>
-  
-  <!-- Purane Filter Chips ko hide kar diya hai (In stock / Price) -->
-  <div class="filter-tabs" style="display: none !important;">
-    <div class="filter-chip" id="inStockFilterBtn" onclick="toggleInStockFilter()">✅ In Stock</div>
-    <div class="filter-chip" onclick="openPriceRange()" id="priceFilterBtn">💰 Price</div>
-    <div class="filter-chip" onclick="clearAllFilters()" id="clearFilterBtn" style="display:none;color:var(--danger);border-color:var(--danger)">❌ Clear</div>
-  </div>
-
-  <!-- NEW SEARCH FILTER BAR (Single Filter Button) -->
+   <!-- NEW SEARCH FILTER BAR (Single Filter Button) -->
   <div id="searchFilterBar" style="display:none; margin-bottom:15px;">
       <button onclick="openFilterScreen()" style="width:100%; padding:12px; background:var(--grad-fk); color:#fff; font-weight:800; font-size:14px; border-radius:8px; border:none; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:var(--shadow-md);">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
