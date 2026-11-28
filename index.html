@@ -2714,8 +2714,8 @@ let isFirstCategoryLoad = true; // Ye line add karni hai (agar pehle se nahi hai
 function listenCategories(){
   if(unsubCategories) unsubCategories(); 
   
-  // documentId se sort kar rahe hain taaki purane products bhi chhupe na
-  const q = query(collection(db,'categories'), orderBy(documentId(), 'desc'), limit(20)); 
+  // orderBy hata diya hai taaki bina index ke turant products load hon
+  const q = query(collection(db,'categories'), limit(20)); 
   
   unsubCategories = onSnapshot(q, snap => {
     allLoadedProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
@@ -2740,7 +2740,8 @@ async function loadMoreCategories() {
     isFetchingMore = true;
     
     try {
-        const q = query(collection(db,'categories'), orderBy(documentId(), 'desc'), startAfter(lastVisibleProduct), limit(20));
+        // Yahan se bhi orderBy hata diya hai
+        const q = query(collection(db,'categories'), startAfter(lastVisibleProduct), limit(20));
         const snap = await getDocs(q);
         
         if(!snap.empty) {
