@@ -2,8 +2,8 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#ff6b00">
+<meta name="theme-color" content="#F57C00">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>QUMO</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com">
@@ -973,7 +973,60 @@ body.light {
     background-attachment: fixed;
     background-repeat: no-repeat;
 }
- 
+ /* QUMO Premium Saffron Header */
+html {
+    background: #F57C00 !important;
+}
+
+body.light {
+    background: #F7F7F7 !important;
+}
+
+/* Top bar par gradient apply karo */
+body.light #screen-shop .top-bar {
+    /* Mobile notch ke liye padding */
+    padding-top: env(safe-area-inset-top, 25px) !important;
+    padding-bottom: 10px !important;
+    
+    /* Aapka diya hua premium gradient */
+    background: linear-gradient(
+        to bottom,
+        #F57C00 0%,
+        #FF8F00 35%,
+        #FFAB35 65%,
+        #FFE0B2 90%,
+        #F7F7F7 100%
+    ) !important;
+    
+    margin: -15px -15px 0 -15px !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+}
+
+/* Text white rahe */
+body.light #screen-shop .top-bar h2,
+body.light #screen-shop .top-bar .icon-btn,
+body.light #screen-shop .top-bar .cat-icon-text {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.15) !important;
+}
+
+body.light #screen-shop .top-bar .cat-icon-item.active .cat-icon-text {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+}
+
+/* Search bar aur active line */
+body.light #screen-shop .top-bar .search-bar {
+    background: #ffffff !important;
+    color: #333333 !important;
+    border: none !important;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.1) !important;
+}
+
+body.light #screen-shop .top-bar .cat-icon-item::after {
+    background: #ffffff !important; 
+}
 </style>
 </head>
 <body class="light">
