@@ -1781,7 +1781,7 @@ body:not(.light) .filter-sidebar {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, addDoc, query, where, updateDoc, increment, orderBy, runTransaction, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, addDoc, query, where, updateDoc, increment, orderBy, runTransaction, limit, startAfter, documentId } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e"};
 const ADMIN_EMAIL="shahidquamar72@gmail.com";
@@ -2713,15 +2713,12 @@ let isFirstCategoryLoad = true; // Ye line add karni hai (agar pehle se nahi hai
 
 function listenCategories(){
   if(unsubCategories) unsubCategories(); 
-  // orderBy hata diya hai taaki purane products bhi dikhein
-  const q = query(collection(db,'categories'), limit(50)); 
+  
+  // documentId se sort kar rahe hain taaki purane products bhi chhupe na
+  const q = query(collection(db,'categories'), orderBy(documentId(), 'desc'), limit(20)); 
   
   unsubCategories = onSnapshot(q, snap => {
     allLoadedProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
-    
-    // Date ke hisaab se khud sort kar rahe hain (Naya pehle)
-    allLoadedProducts.sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
-    
     categoriesCache = [...allLoadedProducts]; 
     
     if(snap.docs.length > 0) {
@@ -2729,7 +2726,12 @@ function listenCategories(){
     }
     
     displayLimit = 20;
-    renderAdminCategories(); renderShop(); renderWatchlistGrid(); renderNewArrivalsAndHot(); renderDealsAndSuggested(); renderFlashSaleBanner();
+    if(typeof renderAdminCategories === 'function') renderAdminCategories(); 
+    renderShop(); 
+    renderWatchlistGrid(); 
+    renderNewArrivalsAndHot(); 
+    renderDealsAndSuggested(); 
+    renderFlashSaleBanner();
     if(document.getElementById('screen-cart').classList.contains('active')) renderCart();
   });
 }
@@ -2738,21 +2740,17 @@ async function loadMoreCategories() {
     isFetchingMore = true;
     
     try {
-        // Yahan bhi orderBy hata diya hai
-        const q = query(collection(db,'categories'), startAfter(lastVisibleProduct), limit(20));
+        const q = query(collection(db,'categories'), orderBy(documentId(), 'desc'), startAfter(lastVisibleProduct), limit(20));
         const snap = await getDocs(q);
         
         if(!snap.empty) {
             const newProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
             allLoadedProducts = [...allLoadedProducts, ...newProducts];
-            
-            // Fir se sort karo taaki naya product upar aaye
-            allLoadedProducts.sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
             categoriesCache = [...allLoadedProducts];
-            
             lastVisibleProduct = snap.docs[snap.docs.length - 1]; 
+            
             renderShop(); 
-            renderAdminCategories(); // Admin panel bhi update karo
+            if(typeof renderAdminCategories === 'function') renderAdminCategories();
         } else {
             lastVisibleProduct = null; 
         }
