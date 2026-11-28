@@ -2713,10 +2713,15 @@ let isFirstCategoryLoad = true; // Ye line add karni hai (agar pehle se nahi hai
 
 function listenCategories(){
   if(unsubCategories) unsubCategories(); 
-  const q = query(collection(db,'categories'), orderBy('createdAt', 'desc'), limit(20)); 
+  // orderBy hata diya hai taaki purane products bhi dikhein
+  const q = query(collection(db,'categories'), limit(50)); 
   
   unsubCategories = onSnapshot(q, snap => {
     allLoadedProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    
+    // Date ke hisaab se khud sort kar rahe hain (Naya pehle)
+    allLoadedProducts.sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    
     categoriesCache = [...allLoadedProducts]; 
     
     if(snap.docs.length > 0) {
@@ -2728,25 +2733,28 @@ function listenCategories(){
     if(document.getElementById('screen-cart').classList.contains('active')) renderCart();
   });
 }
-
-// 👇 NAYA FUNCTION: Scroll karne par aage ke products load karega
 async function loadMoreCategories() {
     if (!lastVisibleProduct) return; 
     isFetchingMore = true;
     
     try {
-        const q = query(collection(db,'categories'), orderBy('createdAt', 'desc'), startAfter(lastVisibleProduct), limit(20));
+        // Yahan bhi orderBy hata diya hai
+        const q = query(collection(db,'categories'), startAfter(lastVisibleProduct), limit(20));
         const snap = await getDocs(q);
         
         if(!snap.empty) {
             const newProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
             allLoadedProducts = [...allLoadedProducts, ...newProducts];
-            categoriesCache = [...allLoadedProducts];
-            lastVisibleProduct = snap.docs[snap.docs.length - 1]; 
             
+            // Fir se sort karo taaki naya product upar aaye
+            allLoadedProducts.sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+            categoriesCache = [...allLoadedProducts];
+            
+            lastVisibleProduct = snap.docs[snap.docs.length - 1]; 
             renderShop(); 
+            renderAdminCategories(); // Admin panel bhi update karo
         } else {
-            lastVisibleProduct = null; // Aur products nahi hain
+            lastVisibleProduct = null; 
         }
     } catch(e) { console.log("Pagination error:", e); }
     
