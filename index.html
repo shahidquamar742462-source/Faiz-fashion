@@ -2715,7 +2715,7 @@ function listenCategories(){
   if(unsubCategories) unsubCategories(); 
   
   // orderBy hata diya hai taaki bina index ke turant products load hon
-  const q = query(collection(db,'categories'), limit(20)); 
+  const q = query(collection(db,'categories'), limit(50)); 
   
   unsubCategories = onSnapshot(q, snap => {
     allLoadedProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
