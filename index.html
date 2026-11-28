@@ -2714,15 +2714,13 @@ let isFirstCategoryLoad = true; // Ye line add karni hai (agar pehle se nahi hai
 function listenCategories(){
   if(unsubCategories) unsubCategories(); 
   
-  // orderBy hata diya hai taaki bina index ke turant products load hon
-  const q = query(collection(db,'categories'), limit(50)); 
+  const q = query(collection(db,'categories'), limit(20)); 
   
   unsubCategories = onSnapshot(q, snap => {
-    allLoadedProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
-    categoriesCache = [...allLoadedProducts]; 
+    categoriesCache = snap.docs.map(d => ({id:d.id, ...d.data()}));
     
     if(snap.docs.length > 0) {
-        lastVisibleProduct = snap.docs[snap.docs.length - 1]; // Last doc save karo
+        lastVisibleProduct = snap.docs[snap.docs.length - 1]; 
     }
     
     displayLimit = 20;
@@ -2740,14 +2738,14 @@ async function loadMoreCategories() {
     isFetchingMore = true;
     
     try {
-        // Yahan se bhi orderBy hata diya hai
         const q = query(collection(db,'categories'), startAfter(lastVisibleProduct), limit(20));
         const snap = await getDocs(q);
         
         if(!snap.empty) {
             const newProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
-            allLoadedProducts = [...allLoadedProducts, ...newProducts];
-            categoriesCache = [...allLoadedProducts];
+            
+            // Naye products ko seedha categoriesCache me daal rahe hain
+            categoriesCache = [...categoriesCache, ...newProducts];
             lastVisibleProduct = snap.docs[snap.docs.length - 1]; 
             
             renderShop(); 
