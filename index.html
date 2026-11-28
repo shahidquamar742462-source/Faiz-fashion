@@ -1356,15 +1356,36 @@ body.light {
         <button class="voice-search-btn" onclick="startVoiceSearch()" id="voiceSearchBtn" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; box-shadow: none; font-size: 18px; width: 30px; height: 30px; padding: 0; color: #888;">🎤</button>
     </div>
     
-    <!-- Compact Categories (Flipkart Style) -->
-    <div class="horizontal-scroll-row" id="mainTabs" style="gap: 18px; padding: 5px 0 0 0; margin-top: 5px;">
-      <div class="cat-icon-item active" onclick="setMainCategory('All')"><span class="cat-icon-text">For You</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Men')"><span class="cat-icon-text">Men</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Women')"><span class="cat-icon-text">Women</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Kids')"><span class="cat-icon-text">Kids</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Grocery')"><span class="cat-icon-text">Grocery</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Beauty')"><span class="cat-icon-text">Beauty</span></div>
-      <div class="cat-icon-item" onclick="setMainCategory('Stationery')"><span class="cat-icon-text">Stationery</span></div>
+<!-- Compact Categories with Icons -->
+    <div class="horizontal-scroll-row" id="mainTabs" style="gap: 15px; padding: 5px 0 0 0; margin-top: 5px;">
+      <div class="cat-icon-item active" onclick="setMainCategory('All')">
+        <div class="cat-icon-box">✨</div>
+        <span class="cat-icon-text">For You</span>
+      </div>
+      <div class="cat-icon-item" onclick="setMainCategory('Men')">
+        <div class="cat-icon-box">👔</div>
+        <span class="cat-icon-text">Men</span>
+      </div>
+      <div class="cat-icon-item" onclick="setMainCategory('Women')">
+        <div class="cat-icon-box">👗</div>
+        <span class="cat-icon-text">Women</span>
+      </div>
+      <div class="cat-icon-item" onclick="setMainCategory('Kids')">
+        <div class="cat-icon-box">🧸</div>
+        <span class="cat-icon-text">Kids</span>
+      </div>
+      <div class="cat-icon-item" onclick="setMainCategory('Grocery')">
+        <div class="cat-icon-box">🥦</div>
+        <span class="cat-icon-text">Grocery</span>
+      </div>
+      <div class="cat-icon-item" onclick="setMainCategory('Beauty')">
+        <div class="cat-icon-box">💄</div>
+        <span class="cat-icon-text">Beauty</span>
+      </div>
+      <div class="cat-icon-item" onclick="setMainCategory('Stationery')">
+        <div class="cat-icon-box">✏️</div>
+        <span class="cat-icon-text">Stationery</span>
+      </div>
     </div>
   </div>
    <!-- NEW SEARCH FILTER BAR (Single Filter Button) -->
