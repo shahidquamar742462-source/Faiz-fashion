@@ -973,76 +973,7 @@ body.light {
     background-attachment: fixed;
     background-repeat: no-repeat;
 }
-  /* =========================================
-   AMAZON STYLE TOP BAR GRADIENT (LIGHT SAFFRON)
-========================================= */
-
-/* 1. Poore app ka background gradient set karo (Status bar cover karne ke liye) */
-body.light {
-    /* Upar gehra saffron, neeche halka peach/yellow */
-    background: linear-gradient(180deg, #ff7e00 0%, #ffc061 180px, var(--bg) 180px) !important;
-    background-attachment: fixed !important;
-    background-repeat: no-repeat !important;
-}
-
-/* 2. Screen ke default padding ko reset karo */
-#screen-shop {
-    padding-top: 0 !important;
-    margin-top: 0 !important;
-}
-
-/* 3. Top Bar ko transparent karo taaki body ka gradient dikhe */
-body.light #screen-shop .top-bar {
-    background: transparent !important; 
-    border-bottom: none !important;
-    box-shadow: none !important;
-    margin: -15px -15px 10px -15px !important; 
-    
-    /* Mobile ke notch/status bar se bachne ke liye padding */
-    padding-top: env(safe-area-inset-top, 25px) !important; 
-    padding-bottom: 10px !important;
-}
-
-/* 4. Text colors white rahenge */
-body.light #screen-shop .top-bar h2,
-body.light #screen-shop .top-bar .icon-btn,
-body.light #screen-shop .top-bar .cat-icon-text {
-    color: #ffffff !important;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.15) !important;
-}
-
-body.light #screen-shop .top-bar .cat-icon-item.active .cat-icon-text {
-    color: #ffffff !important;
-    font-weight: 900 !important;
-}
-
-body.light #screen-shop .top-bar .cat-icon-item::after {
-    background: #ffffff !important; 
-}
-
-/* Search bar styling */
-body.light #screen-shop .top-bar .search-bar {
-    background: #ffffff !important;
-    color: #333333 !important;
-    border: none !important;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.1) !important;
-}
-
-body.light #screen-shop .top-bar .search-bar::placeholder {
-    color: #888888 !important;
-}
-
-body.light #screen-shop .top-bar .voice-search-btn {
-    color: #555555 !important;
-}
-
-/* Banner aur Flash sale */
-#shopBanner, #flashSaleBanner {
-    margin-top: 15px !important;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important;
-    border-radius: 12px !important;
-}
-
+ 
 </style>
 </head>
 <body class="light">
@@ -1456,6 +1387,12 @@ body.light #screen-shop .top-bar .voice-search-btn {
         <span class="cat-icon-text">Stationery</span>
       </div>
     </div>
+  </div>
+  <!-- Wapas laaye gaye Filter Tabs -->
+  <div class="filter-tabs" style="padding: 0 15px 10px 15px;">
+    <div class="filter-chip" id="inStockFilterBtn" onclick="toggleInStockFilter()">✅ In Stock</div>
+    <div class="filter-chip" onclick="openPriceRange()" id="priceFilterBtn">💰 Price</div>
+    <div class="filter-chip" onclick="clearAllFilters()" id="clearFilterBtn" style="display:none;color:var(--danger);border-color:var(--danger)">❌ Clear</div>
   </div>
    <!-- NEW SEARCH FILTER BAR (Single Filter Button) -->
   <div id="searchFilterBar" style="display:none; margin-bottom:15px;">
