@@ -1781,7 +1781,7 @@ body:not(.light) .filter-sidebar {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, addDoc, query, where, updateDoc, increment, orderBy, runTransaction, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, addDoc, query, where, updateDoc, increment, orderBy, runTransaction, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e"};
 const ADMIN_EMAIL="shahidquamar72@gmail.com";
@@ -1853,6 +1853,8 @@ let myStockAlerts=new Set();
 let allowedAdmins = [];
 let displayLimit = 20; 
 let isFetchingMore = false;
+let lastVisibleProduct = null;
+let alloadedProducts = [];
 // NEW: Search Filter Variables
 let searchFilterBrand = '';
 let searchFilterSize = '';
@@ -2368,13 +2370,21 @@ async function lookupPincode(pin){
     const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
     const data = await res.json();
     if(data[0]?.Status === 'Success' && data[0].PostOffice?.length > 0){
-      box.innerHTML = data[0].PostOffice.map(o => {
-        // Area ke naam me agar ' hai toh use theek kar rahe hain
+      
+      // 👇 YAHAN HEADER AUR CLOSE BUTTON ADD KIYA HAI 👇
+      let html = `<div class="autocomplete-header" style="display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10; background:var(--card2);">
+          <span>Select Area</span>
+          <span onclick="document.getElementById('pincodeSuggestions').style.display='none'" style="cursor:pointer; color:var(--danger); font-weight:900; padding:5px;">✕ Close</span>
+      </div>`;
+      
+      html += data[0].PostOffice.map(o => {
         const n = escapeHtml(o.Name).replace(/'/g, "\\'");
         const d = escapeHtml(o.District).replace(/'/g, "\\'");
         const s = escapeHtml(o.State).replace(/'/g, "\\'");
         return `<div class="autocomplete-item" onclick="selectPincode('${n}','${d}','${s}')"><span>📍 ${escapeHtml(o.Name)}</span><span style="color:var(--text-dim);font-size:11px">${escapeHtml(o.District)}</span></div>`;
       }).join('');
+      
+      box.innerHTML = html;
     } else { 
       box.innerHTML = '<div class="autocomplete-item" style="color:var(--danger)">No results for this pincode</div>'; 
     }
@@ -2389,11 +2399,14 @@ function selectPincode(name, district, state){
   
   // Landmark box me bhi bhar do
   const lm = document.getElementById('chkLandmark'); 
-  if(lm && !lm.value) lm.value = name; 
+  if(lm) lm.value = name; 
   
-  // Dropdown band karo
+  // Dropdown turant band karo
   const box = document.getElementById('pincodeSuggestions'); 
   if(box) box.style.display = 'none'; 
+
+  // User ko confirm karne ke liye toast
+  showToast('📍 Address auto-filled');
 }
 async function trackProductView(productId){ try{ await updateDoc(doc(db,'categories',productId), { views: increment(1) }); }catch(e){} }
 async function trackCartAdd(productId){ try{ await updateDoc(doc(db,'categories',productId), { cartAdds: increment(1) }); }catch(e){} }
@@ -2699,29 +2712,45 @@ function renderFlashSaleBanner(){
 let isFirstCategoryLoad = true; // Ye line add karni hai (agar pehle se nahi hai)
 
 function listenCategories(){
-  if(unsubCategories) unsubCategories(); // Memory leak fix
-  const q = query(collection(db,'categories'), limit(50)); // Performance fix
+  if(unsubCategories) unsubCategories(); 
+  const q = query(collection(db,'categories'), orderBy('createdAt', 'desc'), limit(20)); 
+  
   unsubCategories = onSnapshot(q, snap => {
-    if (isFirstCategoryLoad) {
-        categoriesCache = snap.docs.map(d => ({id:d.id, ...d.data()}));
-        isFirstCategoryLoad = false;
-    } else {
-        snap.docChanges().forEach(change => {
-            const data = { id: change.doc.id, ...change.doc.data() };
-            if (change.type === 'added') {
-                if (!categoriesCache.find(c => c.id === data.id)) categoriesCache.unshift(data); 
-            } else if (change.type === 'modified') {
-                const idx = categoriesCache.findIndex(c => c.id === data.id);
-                if (idx > -1) categoriesCache[idx] = data; 
-            } else if (change.type === 'removed') {
-                categoriesCache = categoriesCache.filter(c => c.id !== data.id); 
-            }
-        });
+    allLoadedProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    categoriesCache = [...allLoadedProducts]; 
+    
+    if(snap.docs.length > 0) {
+        lastVisibleProduct = snap.docs[snap.docs.length - 1]; // Last doc save karo
     }
+    
+    displayLimit = 20;
     renderAdminCategories(); renderShop(); renderWatchlistGrid(); renderNewArrivalsAndHot(); renderDealsAndSuggested(); renderFlashSaleBanner();
     if(document.getElementById('screen-cart').classList.contains('active')) renderCart();
-    if(document.getElementById('screen-product-details').classList.contains('active') && currentDetailProduct) loadFrequentlyBought(currentDetailProduct);
   });
+}
+
+// 👇 NAYA FUNCTION: Scroll karne par aage ke products load karega
+async function loadMoreCategories() {
+    if (!lastVisibleProduct) return; 
+    isFetchingMore = true;
+    
+    try {
+        const q = query(collection(db,'categories'), orderBy('createdAt', 'desc'), startAfter(lastVisibleProduct), limit(20));
+        const snap = await getDocs(q);
+        
+        if(!snap.empty) {
+            const newProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
+            allLoadedProducts = [...allLoadedProducts, ...newProducts];
+            categoriesCache = [...allLoadedProducts];
+            lastVisibleProduct = snap.docs[snap.docs.length - 1]; 
+            
+            renderShop(); 
+        } else {
+            lastVisibleProduct = null; // Aur products nahi hain
+        }
+    } catch(e) { console.log("Pagination error:", e); }
+    
+    isFetchingMore = false;
 }
 function listenCart(){
   if(unsubCart) unsubCart();
@@ -3684,20 +3713,22 @@ function renderShop(){
       }
   }
 }
-  function setupInfiniteScroll() {
-    const sentinel = document.getElementById('infiniteScrollSentinel');
-    if (!sentinel) return;
+  let scrollObserver = null; // Global observer
 
-    const observer = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting && !isFetchingMore) {
-            isFetchingMore = true;
-            displayLimit += 20; // 20 naye products add karo
-            renderShop();       
-            setTimeout(() => { isFetchingMore = false; }, 500); 
-        }
-    }, { rootMargin: '200px' }); 
+let scrollObserver = null;
+function setupInfiniteScroll() {
+  const sentinel = document.getElementById('infiniteScrollSentinel');
+  if (!sentinel) return;
+  if (scrollObserver) scrollObserver.disconnect();
 
-    observer.observe(sentinel);
+  scrollObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !isFetchingMore) {
+          // Naye products Firebase se mangwao
+          loadMoreCategories(); 
+      }
+  }, { rootMargin: '200px' }); 
+
+  scrollObserver.observe(sentinel);
 }
 function shareProductCard(id){
   const c=categoriesCache.find(x=>x.id===id);if(!c)return;
@@ -4427,6 +4458,17 @@ const allHtmlFunctions = {
 Object.keys(allHtmlFunctions).forEach(key => {
     if (typeof allHtmlFunctions[key] === 'function') {
         window[key] = allHtmlFunctions[key];
+    }
+});
+  // Screen pe kahin aur click karne par pincode dropdown band ho jaye
+document.addEventListener('click', function(e) {
+    const box = document.getElementById('pincodeSuggestions');
+    const input = document.getElementById('chkPincode');
+    // Agar dropdown open hai aur click input ya dropdown ke bahar hua hai
+    if (box && box.style.display === 'block') {
+        if (!box.contains(e.target) && e.target !== input) {
+            box.style.display = 'none';
+        }
     }
 });
 initTheme();
