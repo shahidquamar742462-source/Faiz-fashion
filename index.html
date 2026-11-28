@@ -973,37 +973,41 @@ body.light {
     background-attachment: fixed;
     background-repeat: no-repeat;
 }
- /* QUMO Premium Saffron Header */
+/* =========================================
+   PREMIUM SMOOTH GRADIENT (AMAZON STYLE)
+========================================= */
+
+/* 1. Mobile Status bar (Time/Battery) ka color */
 html {
     background: #F57C00 !important;
 }
 
+/* 2. Background me gradient lagao (Pixels me, taaki percentage se solid na lage) */
 body.light {
-    background: #F7F7F7 !important;
+    background: linear-gradient(
+        180deg,
+        #F57C00 0px,
+        #FF8F00 60px,
+        #FFAB35 120px,
+        #FFE0B2 180px,
+        #F7F7F7 230px
+    ) !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+    margin: 0;
 }
 
-/* Top bar par gradient apply karo */
+/* 3. Top Bar ko Transparent karo taaki peeche ka gradient dikhe */
 body.light #screen-shop .top-bar {
-    /* Mobile notch ke liye padding */
-    padding-top: env(safe-area-inset-top, 25px) !important;
-    padding-bottom: 10px !important;
-    
-    /* Aapka diya hua premium gradient */
-    background: linear-gradient(
-        to bottom,
-        #F57C00 0%,
-        #FF8F00 35%,
-        #FFAB35 65%,
-        #FFE0B2 90%,
-        #F7F7F7 100%
-    ) !important;
-    
-    margin: -15px -15px 0 -15px !important;
+    background: transparent !important;
     border-bottom: none !important;
     box-shadow: none !important;
+    margin: -15px -15px 0 -15px !important;
+    padding-top: env(safe-area-inset-top, 20px) !important;
+    padding-bottom: 10px !important;
 }
 
-/* Text white rahe */
+/* 4. Saara text white karo taaki orange ke upar chamke */
 body.light #screen-shop .top-bar h2,
 body.light #screen-shop .top-bar .icon-btn,
 body.light #screen-shop .top-bar .cat-icon-text {
@@ -1016,7 +1020,11 @@ body.light #screen-shop .top-bar .cat-icon-item.active .cat-icon-text {
     font-weight: 900 !important;
 }
 
-/* Search bar aur active line */
+body.light #screen-shop .top-bar .cat-icon-item::after {
+    background: #ffffff !important; 
+}
+
+/* 5. Search bar ko white aur premium look do */
 body.light #screen-shop .top-bar .search-bar {
     background: #ffffff !important;
     color: #333333 !important;
@@ -1024,8 +1032,8 @@ body.light #screen-shop .top-bar .search-bar {
     box-shadow: 0 3px 12px rgba(0,0,0,0.1) !important;
 }
 
-body.light #screen-shop .top-bar .cat-icon-item::after {
-    background: #ffffff !important; 
+body.light #screen-shop .top-bar .voice-search-btn {
+    color: #555555 !important;
 }
 </style>
 </head>
