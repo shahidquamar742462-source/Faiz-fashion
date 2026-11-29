@@ -1925,6 +1925,13 @@ body.light #screen-shop .top-bar .voice-search-btn {
 
 <div id="screen-cart" class="screen">
   <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>Cart</h2></div>
+  <div id="freeDeliveryBanner" style="display:none; background:var(--card); padding:15px; border-radius:12px; margin-bottom:15px; border:1px dashed var(--gold); text-align:center; box-shadow:var(--shadow-sm);">
+    <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:10px;" id="freeDeliveryText"></div>
+    <div style="width:100%; height:8px; background:var(--card2); border-radius:4px; overflow:hidden; margin-bottom:12px;">
+      <div id="freeDeliveryProgress" style="height:100%; background:linear-gradient(90deg, #ff9800, #4caf50); width:0%; transition:width 0.3s ease;"></div>
+    </div>
+    <button class="btn-small" onclick="goToShopHome()" style="background:var(--grad-fk); color:#fff; border:none; padding:10px 20px; font-weight:800; width:auto; border-radius:25px; font-size:13px; box-shadow:0 4px 10px rgba(229,45,39,0.3);">🛒 Add More Items</button>
+  </div>
   <div id="cartList"></div>
   <div class="coupon-box"><input type="text" id="couponInput" placeholder="Coupon Code"><button class="btn-small" style="flex:0;padding:0 20px;background:var(--card);border:1px solid var(--border);color:var(--text);font-weight:800" onclick="applyCoupon()">Apply</button></div>
   <div class="cart-summary">
@@ -4329,23 +4336,52 @@ function calculateTotal(){
   let subtotal=cartItems.reduce((s,item)=>{const c=categoriesCache.find(x=>x.id===item.productId);return s+(c?calculateItemPrice(item,c):0)},0);
   const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;
   const ac=subtotal-cd;
-let del=(ac>0 && ac < Number(freeDeliveryAbove)) ? Number(deliveryCharge) : 0;
-let pf = ac>0 ? Number(platformFee) : 0;
-let hc = ac>0 ? Number(handlingCharge) : 0;
+  
+  let del=(ac>0&&ac<freeDeliveryAbove)?deliveryCharge:0;
+  let pf=ac>0?platformFee:0,hc=ac>0?handlingCharge:0;
+  
   const rEl=document.getElementById('chkRedeemPoints');let rp=rEl?(parseInt(rEl.value)||0):0;
   const maxR=Math.min(userPoints,Math.floor(ac*0.5));if(rp>maxR)rp=maxR;
   const afterPoints=Math.max(0,ac+del+pf+hc-rp);
+  
   const wEl=document.getElementById('chkWalletAmount');let wp=wEl?(parseFloat(wEl.value)||0):0;
   const maxW=Math.min(userWallet,afterPoints);if(wp>maxW)wp=maxW;
+  
   const ft=Math.max(0,afterPoints-wp);
+  
   document.getElementById('cartSubtotal').textContent='₹'+Math.round(subtotal);
   document.getElementById('cartDelivery').textContent=del===0&&ac>0?'FREE':'₹'+del;
   document.getElementById('cartPlatformFee').textContent='₹'+pf;
   document.getElementById('cartHandlingFee').textContent='₹'+hc;
   document.getElementById('cartTotal').textContent='₹'+Math.round(ft);
-  document.getElementById('chkTotal').textContent='₹'+Math.round(ft);
+  if(document.getElementById('chkTotal')) document.getElementById('chkTotal').textContent='₹'+Math.round(ft);
+  
   const cr=document.getElementById('couponRow');
   if(cd>0){cr.style.display='flex';document.getElementById('couponDiscountAmt').textContent='-₹'+cd}else cr.style.display='none';
+
+  // 👇 NAYA LOGIC: Free Delivery Progress Bar ke liye 👇
+  const fdBanner = document.getElementById('freeDeliveryBanner');
+  const fdText = document.getElementById('freeDeliveryText');
+  const fdProgress = document.getElementById('freeDeliveryProgress');
+
+  if (fdBanner && fdText && fdProgress) {
+      if (ac > 0 && freeDeliveryAbove > 0) {
+          fdBanner.style.display = 'block';
+          if (ac >= freeDeliveryAbove) {
+              fdBanner.style.borderColor = 'var(--success)';
+              fdText.innerHTML = `🎉 <b>Badhai ho!</b> Aapko FREE Delivery mil gayi hai.`;
+              fdProgress.style.width = '100%';
+          } else {
+              fdBanner.style.borderColor = 'var(--gold)';
+              let remaining = freeDeliveryAbove - ac;
+              fdText.innerHTML = `🚚 <b>₹${Math.round(remaining)}</b> aur add karein aur paayein <b>FREE Delivery!</b>`;
+              let percent = (ac / freeDeliveryAbove) * 100;
+              fdProgress.style.width = `${percent}%`;
+          }
+      } else {
+          fdBanner.style.display = 'none';
+      }
+  }
 }
 function calculateRedemption(){const inp=parseInt(document.getElementById('chkRedeemPoints').value)||0;let subtotal=cartItems.reduce((s,item)=>{const c=categoriesCache.find(x=>x.id===item.productId);return s+(c?calculateItemPrice(item,c):0)},0);const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;const ac=subtotal-cd;const maxR=Math.min(userPoints,Math.floor(ac*0.5));if(inp>maxR)document.getElementById('chkRedeemPoints').value=maxR;calculateTotal()}
 function useMaxPoints(){let subtotal=cartItems.reduce((s,item)=>{const c=categoriesCache.find(x=>x.id===item.productId);return s+(c?calculateItemPrice(item,c):0)},0);const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;const ac=subtotal-cd;const maxR=Math.min(userPoints,Math.floor(ac*0.5));document.getElementById('chkRedeemPoints').value=maxR;calculateTotal()}
