@@ -1937,6 +1937,8 @@ body.light #screen-shop .top-bar .voice-search-btn {
     </div>
     
     <button class="btn-primary" id="btnSubmitPreOrder" onclick="submitPreOrder(this)">Submit Pre-Order</button>
+  </div>
+</div>
 
 <div id="screen-my-preorders" class="screen" style="padding-bottom:100px">
   <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>My Pre-Orders</h2></div>
@@ -2108,7 +2110,7 @@ let editingCouponCode=null,editingId=null,currentPhotoFiles=[],existingPhotoUrls
 let currentPrePhotoFile=null,mediaRecorder=null,audioChunks=[],audioBlob=null;
 let unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubReviews,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds;
 let previousScreenForDetails='shop';
-let orderFilter='all',savedAddressesCache=[],allOrdersCache=[],allAdminOrdersCache=[],allAdminPreOrdersCache=[],countdownInterval=null;
+let orderFilter='all',savedAddressesCache=[],allOrdersCache=[],allMyPreOrdersCache=[],allAdminOrdersCache=[],allAdminPreOrdersCache=[],countdownInterval=null;
 let filterInStock=false,filterMaxPrice=null;
 let bannerUrls=[],sizeGuideUrl='';
 let userPoints=0,userRefCode='',userWallet=0,lifetimePoints=0;
