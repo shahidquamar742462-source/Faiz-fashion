@@ -1912,11 +1912,31 @@ body.light #screen-shop .top-bar .voice-search-btn {
     <div class="input-group"><label>Approx Budget (₹)</label><input type="number" id="preBudget"></div>
     <div class="input-group"><label>Photo (Optional)</label><div class="photo-upload" onclick="document.getElementById('prePhoto').click()"><input type="file" id="prePhoto" accept="image/*" hidden onchange="previewPrePhoto(event)"><img id="prePhotoPreview" style="max-width:100%;max-height:100px;border-radius:8px;display:none;margin:0 auto"><div id="prePhotoPlaceholder">📷 Upload photo</div></div></div>
     <div class="input-group"><label>Voice Note</label><button class="voice-btn" id="voiceRecordBtn" onclick="toggleVoiceRecord()">🎤 Start Recording</button><audio id="voicePlayback" controls style="display:none;width:100%;margin-top:10px"></audio></div>
-    <div class="input-group"><label>Phone</label><input type="tel" id="prePhone" maxlength="10"></div>
-    <div class="input-group"><label>Address</label><textarea id="preAddress" rows="2"></textarea></div>
+    <div class="input-group"><label>Full Name</label><input type="text" id="preName" placeholder="Your Name"></div>
+    <div class="input-group"><label>Phone</label><input type="tel" id="prePhone" maxlength="10" placeholder="10-digit mobile number"></div>
+    <div class="input-group"><label>Building / House No.</label><input type="text" id="preBuilding" placeholder="Building name"></div>
+    <div class="input-group"><label>Address</label><textarea id="preAddress" rows="2" placeholder="Full address"></textarea></div>
+    
+    <div class="input-group" id="prePincodeGroup" style="position:relative">
+      <label>Pincode (Auto-suggest Area)</label>
+      <input type="text" id="prePincode" maxlength="6" placeholder="6-digit pincode" oninput="lookupPrePincodeDebounced(this.value)" onfocus="lookupPrePincode(this.value)" autocomplete="off">
+      <div class="autocomplete-box" id="prePincodeSuggestions"></div>
+    </div>
+    <div class="input-group"><label>Landmark / Area</label><input type="text" id="preLandmark" placeholder="Auto-filled from pincode"></div>
+    
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+      <input type="checkbox" id="preSaveAddress" style="width:20px;height:20px;accent-color:var(--text)">
+      <label for="preSaveAddress" style="font-size:14px;color:var(--text-dim)">Save this address</label>
+    </div>
+    
+    <div class="input-group" style="background:rgba(212,175,55,0.1);border:1px dashed var(--gold);padding:12px;border-radius:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:13px;font-weight:700;color:var(--gold-dark)">📍 Share Location</div><div style="font-size:11px;color:var(--text-dim)" id="preLocStatus">Not shared</div></div>
+        <button class="btn-small" style="flex:0;background:var(--gold);color:#000;padding:6px 12px" onclick="requestPreOrderLocation()">Share</button>
+      </div>
+    </div>
+    
     <button class="btn-primary" id="btnSubmitPreOrder" onclick="submitPreOrder(this)">Submit Pre-Order</button>
-  </div>
-</div>
 
 <div id="screen-my-preorders" class="screen" style="padding-bottom:100px">
   <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>My Pre-Orders</h2></div>
@@ -2668,6 +2688,58 @@ function selectPincode(name, district, state){
 
   // User ko confirm karne ke liye toast
   showToast('📍 Address auto-filled');
+}
+  // 👇 PRE-ORDER KE LIYE NAYA PINCODE SYSTEM 👇
+
+let prePincodeTimer = null;
+function lookupPrePincodeDebounced(val){ 
+    clearTimeout(prePincodeTimer); 
+    prePincodeTimer = setTimeout(() => lookupPrePincode(val), 500); 
+}
+
+async function lookupPrePincode(pin){
+  const box = document.getElementById('prePincodeSuggestions'); if(!box) return;
+  if(!/^\d{6}$/.test(pin)){ box.style.display='none'; return; }
+  
+  box.innerHTML = '<div class="autocomplete-item">Searching...</div>'; box.style.display = 'block';
+  
+  try{
+    const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+    const data = await res.json();
+    if(data[0]?.Status === 'Success' && data[0].PostOffice?.length > 0){
+      let html = `<div class="autocomplete-header" style="display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10; background:var(--card2);">
+          <span>Select Area</span>
+          <span onclick="document.getElementById('prePincodeSuggestions').style.display='none'" style="cursor:pointer; color:var(--danger); font-weight:900; padding:5px;">✕ Close</span>
+      </div>`;
+      
+      html += data[0].PostOffice.map(o => {
+        const n = escapeHtml(o.Name).replace(/'/g, "\\'");
+        const d = escapeHtml(o.District).replace(/'/g, "\\'");
+        const s = escapeHtml(o.State).replace(/'/g, "\\'");
+        return `<div class="autocomplete-item" onclick="selectPrePincode('${n}','${d}','${s}')"><span>📍 ${escapeHtml(o.Name)}</span><span style="color:var(--text-dim);font-size:11px">${escapeHtml(o.District)}</span></div>`;
+      }).join('');
+      
+      box.innerHTML = html;
+    } else { 
+      box.innerHTML = '<div class="autocomplete-item" style="color:var(--danger)">No results</div>'; 
+    }
+  }catch(e){ box.style.display = 'none'; }
+}
+
+function selectPrePincode(name, district, state){ 
+  // Pre-order wale address box me fill karo
+  const addrInput = document.getElementById('preAddress');
+  if(addrInput) {
+      addrInput.value = `${name}, ${district}, ${state}`;
+  }
+  
+  // Pre-order wale landmark me fill karo
+  const lm = document.getElementById('preLandmark'); 
+  if(lm) lm.value = name; 
+  
+  // Dropdown band karo
+  const box = document.getElementById('prePincodeSuggestions'); 
+  if(box) box.style.display = 'none'; 
 }
 async function trackProductView(productId){ try{ await updateDoc(doc(db,'categories',productId), { views: increment(1) }); }catch(e){} }
 async function trackCartAdd(productId){ try{ await updateDoc(doc(db,'categories',productId), { cartAdds: increment(1) }); }catch(e){} }
@@ -3838,6 +3910,8 @@ async function deletePreOrder(id){
   if(confirm('Delete?')) await deleteDoc(doc(db,'pre_orders',id));
 }
 
+let allMyPreOrdersCache = []; // Part 3 me variables me agar nahi hai toh add kar lena
+
 function loadMyPreOrders(){
   const list=document.getElementById('myPreOrdersList');if(!list)return;
   if(unsubMyPreOrders)unsubMyPreOrders();
@@ -3845,6 +3919,8 @@ function loadMyPreOrders(){
     if(snap.empty){list.innerHTML='<div class="loading-row">No pre-orders</div>';return}
     let arr=snap.docs.map(d=>({id:d.id,...d.data()}));
     arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));
+    allMyPreOrdersCache = arr; // 👈 YE LINE ADD KARNI HAI
+    // ... baaki render code waisa hi rahega
     list.innerHTML=arr.map(o=>{
       const date=o.date?new Date(o.date.toMillis()).toLocaleDateString():'Recent';
       const s=o.status||'Pending';const cls='status-'+s;
@@ -3886,7 +3962,36 @@ function loadMyPreOrders(){
   } catch(e) { alert('❌ GPS failed.'); }
   hideLoading();
 }
-async function acceptPreOrderPrice(id){if(!confirm('Accept this price?'))return;showLoading();try{const code='PRE-'+Math.floor(1000+Math.random()*9000);await updateDoc(doc(db,'pre_orders',id),{status:'Accepted',orderCode:code});alert('✅ Confirmed!')}catch(e){alert('Error: '+e.message)}hideLoading()}
+async function acceptPreOrderPrice(id){
+  const o = allMyPreOrdersCache.find(x => x.id === id);
+  if(!o) return;
+  
+  const payMethod = prompt(`Total Amount: ₹${o.totalPrice}\n\nSelect Payment Method:\n1. Cash on Delivery (Type 1)\n2. UPI / Online (Type 2)`, "1");
+  if(payMethod === null) return; // Cancel dabaya
+  
+  let method = 'cod';
+  if(payMethod === '2') method = 'upi';
+
+  showLoading();
+  try {
+    const code = 'PRE-'+Math.floor(1000+Math.random()*9000);
+    await updateDoc(doc(db,'pre_orders',id), {
+        status: 'Accepted', 
+        orderCode: code,
+        paymentMethod: method,
+        paymentStatus: 'Pending'
+    });
+    
+    if(method === 'upi') {
+        setTimeout(() => {
+            alert(`UPI Payment: Pay ₹${o.totalPrice} to: ${upiId || 'Contact admin'}\nOrder ID: ${code}`);
+        }, 500);
+    } else {
+        alert('✅ Order Confirmed! You will pay via Cash on Delivery.');
+    }
+  } catch(e) { alert('Error: '+e.message); }
+  hideLoading();
+}
 
 function loadAdminReviews(){const list=document.getElementById('adminReviewsList');if(!list)return;if(unsubAdminReviews)unsubAdminReviews();unsubAdminReviews=onSnapshot(collection(db,'reviews'),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No reviews</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=arr.map(r=>{let stars='';for(let i=0;i<5;i++)stars+=i<r.rating?'★':'☆';const prod=categoriesCache.find(c=>c.id===r.productId);return`<div class="order-card"><div style="display:flex;justify-content:space-between"><div style="color:var(--star)">${stars}</div><button onclick="deleteReview('${r.id}')" style="background:none;border:none;color:var(--danger)">🗑️</button></div><p style="margin:8px 0">${escapeHtml(r.text)}</p><p style="font-size:11px">- ${escapeHtml(r.name)} | ${prod?escapeHtml(prod.name):'(deleted)'}</p></div>`}).join('')})}
 async function deleteReview(id){if(confirm('Delete?'))await deleteDoc(doc(db,'reviews',id))}
@@ -4675,27 +4780,63 @@ function loadRelatedProducts(cat,cid){const cur=categoriesCache.find(x=>x.id===c
 
 function previewPrePhoto(e){const f=e.target.files[0];if(!f)return;currentPrePhotoFile=f;document.getElementById('prePhotoPreview').src=URL.createObjectURL(f);document.getElementById('prePhotoPreview').style.display='block';document.getElementById('prePhotoPlaceholder').style.display='none'}
 async function toggleVoiceRecord(){const btn=document.getElementById('voiceRecordBtn');if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();btn.textContent='🎤 Start Recording';btn.classList.remove('recording');return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});mediaRecorder=new MediaRecorder(stream);audioChunks=[];mediaRecorder.ondataavailable=e=>{audioChunks.push(e.data)};mediaRecorder.onstop=()=>{audioBlob=new Blob(audioChunks,{type:'audio/webm'});const url=URL.createObjectURL(audioBlob);document.getElementById('voicePlayback').src=url;document.getElementById('voicePlayback').style.display='block'};mediaRecorder.start();btn.textContent='⏹️ Stop Recording';btn.classList.add('recording')}catch(e){alert('Microphone denied')}}
-async function submitPreOrder(btn){
-  const desc=document.getElementById('preDesc').value.trim();const budget=parseFloat(document.getElementById('preBudget').value)||0;const phone=document.getElementById('prePhone').value.trim(),address=document.getElementById('preAddress').value.trim();
-  if(!desc||!phone||!address){alert('Required fields');return}if(!/^\d{10}$/.test(phone)){alert('10 digit phone');return}
-  btn.disabled=true;btn.textContent='Fetching Location...';showLoading();
-  let preLat=null,preLng=null;
-  try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:10000,enableHighAccuracy:true}));preLat=pos.coords.latitude;preLng=pos.coords.longitude}catch(e){hideLoading();btn.disabled=false;btn.textContent='Submit Pre-Order';return alert('❌ Location required')}
-  btn.textContent='Submitting...';
+// Pre-Order Location Share
+async function requestPreOrderLocation(){
+  const el=document.getElementById('preLocStatus');el.textContent='Fetching...';
   try{
-    let photoUrl='';
-    if(currentPrePhotoFile){
-      photoUrl = await uploadToCloudinary(currentPrePhotoFile, 'image');
-    }
-    let audioUrl='';
-    if(audioBlob){
-      audioUrl = await uploadToCloudinary(audioBlob, 'video');
-    }
-    await addDoc(collection(db,'pre_orders'),{userId:currentUid,description:desc,budget,phone,address,photoUrl,audioUrl,latitude:preLat,longitude:preLng,status:'Pending',date:serverTimestamp()});
-    alert('✅ aapka order mil gya hai! jald hi hum aapse contact karenge.');['preDesc','prePhone','preAddress','preBudget'].forEach(id=>document.getElementById(id).value='');document.getElementById('prePhotoPreview').style.display='none';document.getElementById('prePhotoPlaceholder').style.display='block';document.getElementById('voicePlayback').style.display='none';audioBlob=null;currentPrePhotoFile=null;showScreen('my-preorders');
-  }catch(e){alert('Error: '+e.message)}finally{hideLoading();btn.disabled=false;btn.textContent='Submit Pre-Order'}
+    const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:10000,enableHighAccuracy:true}));
+    window.preOrderLat=pos.coords.latitude; window.preOrderLng=pos.coords.longitude;
+    el.textContent='✅ Shared!';el.style.color='var(--success)';
+  }catch(e){el.textContent='❌ Failed';el.style.color='var(--danger)'}
 }
 
+async function submitPreOrder(btn){
+  const desc=document.getElementById('preDesc').value.trim();
+  const budget=parseFloat(document.getElementById('preBudget').value)||0;
+  const name=document.getElementById('preName').value.trim();
+  const phone=document.getElementById('prePhone').value.trim();
+  const building=document.getElementById('preBuilding').value.trim();
+  const address=document.getElementById('preAddress').value.trim();
+  const pincode=document.getElementById('prePincode').value.trim();
+  const landmark=document.getElementById('preLandmark').value.trim();
+  const saveAddr=document.getElementById('preSaveAddress').checked;
+
+  if(!desc||!name||!phone||!address){alert('Required fields missing');return}
+  if(!/^\d{10}$/.test(phone)){alert('10 digit phone');return}
+
+  btn.disabled=true;btn.textContent='Submitting...';showLoading();
+  
+  let preLat=window.preOrderLat||null, preLng=window.preOrderLng||null;
+  if(!preLat){
+    try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000,enableHighAccuracy:true}));preLat=pos.coords.latitude;preLng=pos.coords.longitude}catch(e){}
+  }
+  
+  try{
+    let photoUrl='';
+    if(currentPrePhotoFile){ photoUrl = await uploadToCloudinary(currentPrePhotoFile, 'image'); }
+    let audioUrl='';
+    if(audioBlob){ audioUrl = await uploadToCloudinary(audioBlob, 'video'); }
+    
+    // Agar save address tick kiya hai
+    if(saveAddr) {
+        await setDoc(doc(db,'users',currentUid,'addresses',Date.now().toString()),{name,phone,building,address,landmark,pincode});
+    }
+
+    await addDoc(collection(db,'pre_orders'),{
+        userId:currentUid, description:desc, budget, name, phone, building, address, landmark, pincode,
+        photoUrl, audioUrl, latitude:preLat, longitude:preLng,
+        status:'Pending', date:serverTimestamp()
+    });
+    
+    alert('✅ Pre-Order submitted! Admin will contact you soon.');
+    ['preDesc','prePhone','preAddress','preBudget','preName','preBuilding','prePincode','preLandmark'].forEach(id=>{if(document.getElementById(id))document.getElementById(id).value=''});
+    document.getElementById('prePhotoPreview').style.display='none';
+    document.getElementById('prePhotoPlaceholder').style.display='block';
+    document.getElementById('voicePlayback').style.display='none';
+    audioBlob=null;currentPrePhotoFile=null;
+    showScreen('my-preorders');
+  }catch(e){alert('Error: '+e.message)}finally{hideLoading();btn.disabled=false;btn.textContent='Submit Pre-Order'}
+}
 function renderAdminCoupons(){const list=document.getElementById('couponList');if(!list)return;if(couponsCache.length===0){list.innerHTML='<div style="text-align:center;font-size:12px;color:var(--text-dim)">No coupons</div>';return}list.innerHTML=couponsCache.map(c=>`<div class="coupon-item"><div><div class="coupon-code">${escapeHtml(c.code)} ${c.isWelcome?'<span style="font-size:9px;color:var(--success)">(WELCOME)</span>':''}</div><div class="coupon-disc">${c.discountPercent}% OFF</div></div><div>${c.isWelcome?'<span style="font-size:10px;color:var(--text-dim)">Auto</span>':`<button style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer" onclick="deleteCoupon('${c.id}')">✕</button>`}</div></div>`).join('')}
 async function saveCoupon(){const code=document.getElementById('newCouponCode').value.trim().toUpperCase(),disc=parseFloat(document.getElementById('newCouponDisc').value);if(!code||!disc||disc<=0||disc>100){alert('Valid code & 1-100');return}try{await setDoc(doc(db,'coupons',code),{code,discountPercent:disc,createdAt:serverTimestamp()});document.getElementById('newCouponCode').value='';document.getElementById('newCouponDisc').value='';alert('✅ Saved!')}catch(e){alert('Error: '+e.message)}}
 async function deleteCoupon(id){if(confirm('Delete?'))await deleteDoc(doc(db,'coupons',id))}
