@@ -3046,12 +3046,55 @@ function updateShopStatusUI(){
 }
 async function toggleShopStatus(){if(!isAdminUser)return;showLoading();try{await setDoc(doc(db,'settings','config'),{shopOpen:!isShopOpen},{merge:true})}catch(e){alert('Error: '+e.message)}hideLoading()}
 
+let frontBannerInterval = null;
+
 function renderBannerCarousel(){
-  const c=document.getElementById('shopBanner');if(!c)return;
-  if(bannerUrls.length===0){c.style.display='none';return}
-  c.style.display='flex';
-  c.innerHTML=bannerUrls.map(u=>`<div class="banner-slide"><img src="${u}"></div>`).join('');
-  if(saleEndTime)c.innerHTML+=`<div class="countdown-badge" id="countdownBadge">⏰ <span id="countdownText">--:--:--</span></div>`;
+  const c = document.getElementById('shopBanner');
+  if(!c) return;
+  
+  // Purana timer band karo
+  if(frontBannerInterval) { 
+      clearInterval(frontBannerInterval); 
+      frontBannerInterval = null; 
+  }
+
+  if(bannerUrls.length === 0) {
+      c.style.display = 'none';
+      return;
+  }
+  
+  c.style.display = 'flex';
+  c.innerHTML = bannerUrls.map(u => `<div class="banner-slide"><img src="${u}" style="width:100%; height:100%; object-fit:cover;"></div>`).join('');
+  
+  if(saleEndTime) {
+      c.innerHTML += `<div class="countdown-badge" id="countdownBadge">⏰ <span id="countdownText">--:--:--</span></div>`;
+  }
+  
+  // Auto Slide Logic
+  if(bannerUrls.length > 1) {
+      const startSlide = () => {
+          frontBannerInterval = setInterval(() => {
+              const screen = document.getElementById('screen-shop');
+              if (!screen || !screen.classList.contains('active')) return; 
+              
+              // Har slide ki width nikalo (gap ke sath)
+              const slideWidth = c.firstElementChild ? c.firstElementChild.offsetWidth + 10 : c.offsetWidth;
+              let nextScroll = c.scrollLeft + slideWidth;
+              
+              // Agar last slide aagayi toh wapas pehli pe jao
+              if (nextScroll >= c.scrollWidth - 10) {
+                  nextScroll = 0; 
+              }
+              c.scrollTo({ left: nextScroll, behavior: 'smooth' });
+          }, 3500); // Har 3.5 second me change hoga
+      };
+
+      startSlide();
+
+      // Agar user hath se swipe kare toh timer reset ho jaye
+      c.ontouchstart = () => { if(frontBannerInterval) clearInterval(frontBannerInterval); };
+      c.ontouchend = () => { startSlide(); };
+  }
 }
 
 function renderFlashSaleBanner(){
