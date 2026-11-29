@@ -1035,6 +1035,91 @@ body.light #screen-shop .top-bar .search-bar {
 body.light #screen-shop .top-bar .voice-search-btn {
     color: #555555 !important;
 }
+  /* =========================================
+   PREMIUM AD CAROUSEL
+========================================= */
+.ad-carousel-container {
+    position: relative;
+    width: 100%;
+    height: 140px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--card2);
+    margin-bottom: 15px;
+}
+
+.ad-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+    z-index: 1;
+}
+
+.ad-slide.active {
+    opacity: 1;
+    z-index: 2;
+}
+
+.ad-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Next / Prev Buttons */
+.ad-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    font-size: 16px;
+    backdrop-filter: blur(4px);
+    transition: background 0.2s;
+}
+
+.ad-nav-btn:active {
+    background: rgba(0,0,0,0.7);
+}
+
+.ad-prev { left: 10px; }
+.ad-next { right: 10px; }
+
+/* Dots */
+.ad-dots {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    z-index: 10;
+}
+
+.ad-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.ad-dot.active {
+    background: #fff;
+    width: 20px;
+    border-radius: 10px;
+}
 </style>
 </head>
 <body class="light">
@@ -2835,22 +2920,125 @@ function listenAds(){
   });
 }
 
+let currentAdIndex = 0;
+
 function renderAdsCarousel(){
   const el=document.getElementById('ordersAdsCarousel'); if(!el)return;
-  if(adsCache.length===0){ el.style.display='none'; if(adRotationInterval){clearInterval(adRotationInterval);adRotationInterval=null;} return; }
-  el.style.display='block';
-  el.innerHTML=adsCache.map((a,i)=>`<div class="ad-slide" style="position:absolute;inset:0;opacity:${i===0?'1':'0'};transition:opacity 0.6s ease;"><img src="${a.imageUrl}" style="width:100%;height:100%;object-fit:cover;">${a.title?`<div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.8));padding:10px;color:#fff;font-size:13px;font-weight:700">${escapeHtml(a.title)}</div>`:''}</div>`).join('');
-  if(adRotationInterval){clearInterval(adRotationInterval);adRotationInterval=null;}
-  if(adsCache.length>1){
-    let idx=0;
-    adRotationInterval=setInterval(()=>{
-      const screen=document.getElementById('screen-orders'); if(!screen||!screen.classList.contains('active'))return;
-      const slides=el.querySelectorAll('.ad-slide'); if(slides.length<=1)return;
-      idx=(idx+1)%slides.length; slides.forEach((s,i)=>{s.style.opacity=i===idx?'1':'0';});
-    },3000);
+  
+  if(adsCache.length===0){ 
+      el.style.display='none'; 
+      if(adRotationInterval){clearInterval(adRotationInterval);adRotationInterval=null;} 
+      return; 
   }
+  
+  el.style.display='block';
+  el.classList.add('ad-carousel-container'); 
+  
+  let html = `<div class="ad-slides-wrapper" style="width:100%; height:100%; position:relative;">`;
+  
+  adsCache.forEach((a, i) => {
+    html += `<div class="ad-slide ${i===0?'active':''}" data-index="${i}">
+      <img src="${a.imageUrl}" style="pointer-events: none; user-select: none;">
+      ${a.title?`<div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.8));padding:10px;color:#fff;font-size:13px;font-weight:700">${escapeHtml(a.title)}</div>`:''}
+    </div>`;
+  });
+  
+  html += `</div>`;
+
+  // Sirf Dots rakhe hain, buttons hata diye hain
+  if (adsCache.length > 1) {
+    html += `
+      <div class="ad-dots">
+        ${adsCache.map((_, i) => `<div class="ad-dot ${i===0?'active':''}" onclick="goToAd(${i})"></div>`).join('')}
+      </div>
+    `;
+  }
+
+  el.innerHTML = html;
+  currentAdIndex = 0;
+  
+  startAdAutoRotation(); 
+  setupAdSwipe(el); // Swipe function call kiya
 }
 
+// 👇 NAYA FUNCTION: Hath se slide (swipe) karne ke liye
+function setupAdSwipe(el) {
+    let startX = 0;
+    let endX = 0;
+
+    // Touch (Mobile)
+    el.addEventListener('touchstart', e => {
+        startX = e.touches[0].clientX;
+    }, { passive: true });
+
+    el.addEventListener('touchend', e => {
+        endX = e.changedTouches[0].clientX;
+        handleSwipe();
+    }, { passive: true });
+
+    // Mouse Drag (Desktop testing ke liye)
+    el.addEventListener('mousedown', e => {
+        startX = e.clientX;
+    });
+
+    el.addEventListener('mouseup', e => {
+        endX = e.clientX;
+        handleSwipe();
+    });
+
+    function handleSwipe() {
+        const threshold = 40; // Kam se kam 40px swipe karna padega
+        if (startX - endX > threshold) {
+            // Left swipe (Next)
+            changeAd(1);
+        } else if (endX - startX > threshold) {
+            // Right swipe (Previous)
+            changeAd(-1);
+        }
+    }
+}
+
+// Baaki functions (changeAd, goToAd, updateAdUI, startAdAutoRotation, resetAdTimer) same rahenge
+function changeAd(direction) {
+    currentAdIndex += direction;
+    if (currentAdIndex >= adsCache.length) currentAdIndex = 0;
+    if (currentAdIndex < 0) currentAdIndex = adsCache.length - 1;
+    updateAdUI();
+    resetAdTimer();
+}
+
+function goToAd(index) {
+    currentAdIndex = index;
+    updateAdUI();
+    resetAdTimer();
+}
+
+function updateAdUI() {
+    const slides = document.querySelectorAll('#ordersAdsCarousel .ad-slide');
+    const dots = document.querySelectorAll('#ordersAdsCarousel .ad-dot');
+    if (!slides.length) return;
+    
+    slides.forEach((s, i) => s.classList.toggle('active', i === currentAdIndex));
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentAdIndex));
+}
+
+function startAdAutoRotation() {
+    if (adRotationInterval) clearInterval(adRotationInterval);
+    if (adsCache.length <= 1) return;
+    
+    adRotationInterval = setInterval(() => {
+        const screen = document.getElementById('screen-orders');
+        if (!screen || !screen.classList.contains('active')) return; 
+        
+        currentAdIndex = (currentAdIndex + 1) % adsCache.length;
+        updateAdUI();
+    }, 3500); 
+}
+
+function resetAdTimer() {
+    if (adRotationInterval) clearInterval(adRotationInterval);
+    startAdAutoRotation(); 
+}
 function updateShopStatusUI(){
   const a=document.getElementById('shopStatusBtn');
   if(a){a.textContent=isShopOpen?'🟢 Shop is OPEN':'🔴 Shop is CLOSED';a.style.background=isShopOpen?'var(--success)':'var(--danger)';a.style.color='#fff'}
