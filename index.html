@@ -2060,7 +2060,37 @@ body.light #screen-shop .top-bar .voice-search-btn {
     <span id="navAccLabel">Account</span>
   </button>
 </div>
-
+<!-- PRE-ORDER PAYMENT MODAL -->
+<div id="preOrderPayModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--card);padding:20px;border-radius:16px;width:100%;max-width:400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+    <h3 style="margin-bottom:15px;color:var(--text); font-size: 18px;">💳 Select Payment Method</h3>
+    
+    <div class="input-group" style="margin-bottom: 20px;">
+      <label style="font-size: 12px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Final Amount</label>
+      <div style="font-size:28px;font-weight:900;color:var(--primary);" id="prePayAmount">₹0</div>
+    </div>
+    
+    <div id="prePayOptions">
+      <div class="payment-option selected" onclick="selectPrePayMethod('cod')" id="pre-pay-cod">
+        <input type="radio" name="prepay" checked>
+        <div style="font-size:14px;font-weight:700">💵 Cash on Delivery</div>
+      </div>
+      <div class="payment-option" onclick="selectPrePayMethod('upi')" id="pre-pay-upi">
+        <input type="radio" name="prepay">
+        <div style="font-size:14px;font-weight:700">📱 UPI Direct</div>
+      </div>
+      <div class="payment-option" onclick="selectPrePayMethod('razorpay')" id="pre-pay-razorpay">
+        <input type="radio" name="prepay">
+        <div style="font-size:14px;font-weight:700">💳 Online (Razorpay)</div>
+      </div>
+    </div>
+    
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn-small" onclick="closePrePayModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text);">Cancel</button>
+      <button class="btn-primary" style="flex:1;padding:12px;background:var(--grad-fk);color:#fff; font-size: 15px;" onclick="confirmPreOrderPayment()">Place Order</button>
+    </div>
+  </div>
+</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -3961,34 +3991,71 @@ function loadMyPreOrders(){
   } catch(e) { alert('❌ GPS failed.'); }
   hideLoading();
 }
+let pendingPreOrderId = null;
+let selectedPrePayMethod = 'cod';
+
 async function acceptPreOrderPrice(id){
   const o = allMyPreOrdersCache.find(x => x.id === id);
   if(!o) return;
   
-  const payMethod = prompt(`Total Amount: ₹${o.totalPrice}\n\nSelect Payment Method:\n1. Cash on Delivery (Type 1)\n2. UPI / Online (Type 2)`, "1");
-  if(payMethod === null) return; // Cancel dabaya
+  pendingPreOrderId = id;
+  selectedPrePayMethod = 'cod';
   
-  let method = 'cod';
-  if(payMethod === '2') method = 'upi';
+  document.getElementById('prePayAmount').textContent = `₹${o.totalPrice}`;
+  selectPrePayMethod('cod'); // Default select COD
+  
+  document.getElementById('preOrderPayModal').style.display = 'flex';
+}
+
+function selectPrePayMethod(method) {
+  selectedPrePayMethod = method;
+  document.querySelectorAll('#prePayOptions .payment-option').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`pre-pay-${method}`).classList.add('selected');
+  document.querySelector(`#pre-pay-${method} input`).checked = true;
+}
+
+function closePrePayModal() {
+  document.getElementById('preOrderPayModal').style.display = 'none';
+  pendingPreOrderId = null;
+}
+
+async function confirmPreOrderPayment() {
+  if(!pendingPreOrderId) return;
+  
+  const o = allMyPreOrdersCache.find(x => x.id === pendingPreOrderId);
+  if(!o) return;
 
   showLoading();
   try {
     const code = 'PRE-'+Math.floor(1000+Math.random()*9000);
-    await updateDoc(doc(db,'pre_orders',id), {
+    
+    // Database update
+    await updateDoc(doc(db,'pre_orders',pendingPreOrderId), {
         status: 'Accepted', 
         orderCode: code,
-        paymentMethod: method,
+        paymentMethod: selectedPrePayMethod,
         paymentStatus: 'Pending'
     });
     
-    if(method === 'upi') {
+    closePrePayModal();
+
+    if(selectedPrePayMethod === 'upi') {
         setTimeout(() => {
-            alert(`UPI Payment: Pay ₹${o.totalPrice} to: ${upiId || 'Contact admin'}\nOrder ID: ${code}`);
-        }, 500);
+            alert(`📱 UPI Payment: Pay ₹${o.totalPrice} to: ${upiId || 'Contact admin'}\nOrder ID: ${code}\n\nPayment ke baad screenshot admin ko bhejein.`);
+        }, 300);
+    } else if(selectedPrePayMethod === 'razorpay') {
+        setTimeout(() => {
+            alert(`Online Payment (Razorpay) for ₹${o.totalPrice}\nOrder ID: ${code}\n\n(Note: Razorpay integration backend check karega)`);
+        }, 300);
     } else {
-        alert('✅ Order Confirmed! You will pay via Cash on Delivery.');
+        setTimeout(() => {
+            alert('✅ Order Confirmed! You will pay via Cash on Delivery.');
+        }, 300);
     }
-  } catch(e) { alert('Error: '+e.message); }
+    
+  } catch(e) { 
+      alert('Error: ' + e.message); 
+  }
   hideLoading();
 }
 
