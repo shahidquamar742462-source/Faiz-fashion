@@ -3911,9 +3911,6 @@ async function deletePreOrder(id){
   }
   if(confirm('Delete?')) await deleteDoc(doc(db,'pre_orders',id));
 }
-
-let allMyPreOrdersCache = []; // Part 3 me variables me agar nahi hai toh add kar lena
-
 function loadMyPreOrders(){
   const list=document.getElementById('myPreOrdersList');if(!list)return;
   if(unsubMyPreOrders)unsubMyPreOrders();
