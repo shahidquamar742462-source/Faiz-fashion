@@ -3999,14 +3999,29 @@ async function acceptPreOrderPrice(id){
   if(!o) return;
   
   pendingPreOrderId = id;
-  selectedPrePayMethod = 'cod';
-  
   document.getElementById('prePayAmount').textContent = `₹${o.totalPrice}`;
-  selectPrePayMethod('cod'); // Default select COD
   
+  // Admin settings ke hisaab se options hide/show karo
+  const upiOpt = document.getElementById('pre-pay-upi');
+  const rpOpt = document.getElementById('pre-pay-razorpay');
+  
+  if (paymentMode === 'cod') {
+      upiOpt.style.display = 'none';
+      rpOpt.style.display = 'none';
+  } else if (paymentMode === 'cod_upi') {
+      upiOpt.style.display = 'flex';
+      rpOpt.style.display = 'none';
+  } else if (paymentMode === 'cod_razorpay') {
+      upiOpt.style.display = 'none';
+      rpOpt.style.display = 'flex';
+  } else {
+      upiOpt.style.display = 'flex';
+      rpOpt.style.display = 'flex';
+  }
+  
+  selectPrePayMethod('cod'); // Default COD select hoga
   document.getElementById('preOrderPayModal').style.display = 'flex';
 }
-
 function selectPrePayMethod(method) {
   selectedPrePayMethod = method;
   document.querySelectorAll('#prePayOptions .payment-option').forEach(el => el.classList.remove('selected'));
@@ -4039,10 +4054,11 @@ async function confirmPreOrderPayment() {
     
     closePrePayModal();
 
-    if(selectedPrePayMethod === 'upi') {
+if(selectedPrePayMethod === 'upi') {
         setTimeout(() => {
-            alert(`📱 UPI Payment: Pay ₹${o.totalPrice} to: ${upiId || 'Contact admin'}\nOrder ID: ${code}\n\nPayment ke baad screenshot admin ko bhejein.`);
+            alert(`📱 UPI Payment: Pay ₹${o.totalPrice} to: ${upiId || 'Contact admin'}\nOrder ID: ${code}\n\nPayment ke baad screenshot bhejein:\n👉 Account👤 > Contact Us🎧 > WhatsApp Us`);
         }, 300);
+    
     } else if(selectedPrePayMethod === 'razorpay') {
         setTimeout(() => {
             alert(`Online Payment (Razorpay) for ₹${o.totalPrice}\nOrder ID: ${code}\n\n(Note: Razorpay integration backend check karega)`);
@@ -4678,7 +4694,7 @@ try {
   if(selectedPaymentMethod==='cod'){await finalizeOrder()}
   else if(selectedPaymentMethod==='upi'){
     hideLoading();btn.disabled=false;btn.textContent='Place Order';
-    const upiMsg=`📱 *UPI PAYMENT*\n\nPay ₹${Math.round(total)} to: ${upiId||'Contact admin'}\n\nAfter payment, screenshot WhatsApp karein: ${whatsappNumber}\n\nOrder ID: ${orderCode}`;
+    const upiMsg=`📱 *UPI PAYMENT*\n\nPay ₹${Math.round(total)} to: ${upiId||'Contact admin'}\n\nOrder ID: ${orderCode}\n\nAfter payment, screenshot bhejein:\n👉 Account👤 > Contact Us🎧 > WhatsApp Us`;
     if(confirm(upiMsg+'\n\nAapne payment kar diya? (OK = Order place karein)')){showLoading();btn.disabled=true;btn.textContent='Placing...';await finalizeOrder({paymentStatus:'Pending Verification',paymentMethod:'UPI'})}
   } else if(selectedPaymentMethod==='razorpay'){
     if(!razorpayKey){
@@ -5100,7 +5116,7 @@ const allHtmlFunctions = {
     updateReturnTracking, clearRecentSearches, showRecentSearches, openAdminChat, sendAdminChatMsg, answerQuestion, deleteQuestion,
     switchFilterTab, updateTempFilter, updateApplyButtonText, spinWheel, closeSpinWheel, loadAdminAds, toggleAdActive, deleteAd,
     selectDetailSize, selectDetailColor, handleCSVUpload, requestPreOrderLocation, lookupPrePincodeDebounced, lookupPrePincode, selectPrePincode,
-    selectPrePayMethod, closePrePayModal, confirmPreOrderPayment
+    selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode
 };
 
 Object.keys(allHtmlFunctions).forEach(key => {
