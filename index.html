@@ -4736,18 +4736,20 @@ try {
   };
   
   if(selectedPaymentMethod==='cod'){await finalizeOrder()}
-  else if(selectedPaymentMethod==='upi'){
-    hideLoading();btn.disabled=false;btn.textContent='Place Order';
-    else if(selectedPaymentMethod==='upi'){
-if(!upiId) { hideLoading(); btn.disabled=false; btn.textContent='Place Order'; return alert('❌ UPI ID not configured.'); }
-hideLoading(); btn.disabled=false; btn.textContent='Place Order';
-document.getElementById('upiDirectAmount').textContent = `₹${Math.round(total)}`;
-document.getElementById('upiDirectId').textContent = upiId;
-document.getElementById('upiDirectModal').style.display = 'flex';
-
-window.pendingUpiOrder = { type: 'normal', data: orderData, total: total, finalize: finalizeOrder }
-    if(confirm(upiMsg+'\n\nAapne payment kar diya? (OK = Order place karein)')){showLoading();btn.disabled=true;btn.textContent='Placing...';await finalizeOrder({paymentStatus:'Pending Verification',paymentMethod:'UPI'})}
+else if(selectedPaymentMethod==='upi'){
+    if(!upiId) { 
+        hideLoading(); btn.disabled=false; btn.textContent='Place Order'; 
+        return alert('❌ UPI ID not configured.'); 
+    }
+    hideLoading(); btn.disabled=false; btn.textContent='Place Order';
+    
+    document.getElementById('upiDirectAmount').textContent = `₹${Math.round(total)}`;
+    document.getElementById('upiDirectId').textContent = upiId;
+    document.getElementById('upiDirectModal').style.display = 'flex';
+    
+    window.pendingUpiOrder = { type: 'normal', data: orderData, total: total, finalize: finalizeOrder };
   } else if(selectedPaymentMethod==='razorpay'){
+
     if(!razorpayKey){
         hideLoading(); btn.disabled=false; btn.textContent='Place Order'; 
         return alert('❌ Razorpay not configured. Please set the key in Admin Settings.');
