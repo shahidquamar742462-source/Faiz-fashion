@@ -5288,19 +5288,28 @@ setTimeout(() => {
     }
 }, 1000);
 </script>
-  <div style="background:var(--card2); padding:15px; border-radius:12px; margin-bottom:20px; border:1px dashed var(--border);">
-  <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700;">Amount to Pay</div>
-  <div style="font-size:32px;font-weight:900;color:var(--success);" id="upiDirectAmount">₹0</div>
-  <div style="font-size:12px; color:var(--text); margin-top:5px; font-weight:600;">To: <span id="upiDirectId">---</span></div>
+<!-- UPI DIRECT PAYMENT MODAL -->
+<div id="upiDirectModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--card);padding:20px;border-radius:16px;width:100%;max-width:400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align:center;">
+    <h3 style="margin-bottom:10px;color:var(--text); font-size: 18px;">📱 UPI Payment</h3>
+    <p style="font-size:13px; color:var(--text-dim); margin-bottom:15px;">Click below to pay via your UPI App.</p>
+    
+    <div style="background:var(--card2); padding:15px; border-radius:12px; margin-bottom:20px; border:1px dashed var(--border);">
+      <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700;">Amount to Pay</div>
+      <div style="font-size:32px;font-weight:900;color:var(--success);" id="upiDirectAmount">₹0</div>
+      <div style="font-size:12px; color:var(--text); margin-top:5px; font-weight:600;">To: <span id="upiDirectId">---</span></div>
+    </div>
+    
+    <button class="btn-primary" onclick="triggerUpiPayment()" style="width:100%; padding:15px; font-size:16px; margin-bottom:10px; background:linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); box-shadow:0 4px 15px rgba(79,172,254,0.3);">
+      Open UPI App to Pay
+    </button>
+    
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn-small" onclick="closeUpiModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text); width:100%; padding:12px;">Cancel</button>
+      <button class="btn-small" style="background:var(--success); color:#fff; width:100%; padding:12px; font-weight:800; border:none;" onclick="confirmUpiPaid()">I have Paid</button>
+    </div>
+  </div>
 </div>
-
-<button class="btn-primary" onclick="triggerUpiPayment()" style="width:100%; padding:15px; font-size:16px; margin-bottom:10px; background:linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); box-shadow:0 4px 15px rgba(79,172,254,0.3);">
-  Open UPI App to Pay
-</button>
-
-<div style="display:flex;gap:10px;margin-top:20px">
-  <button class="btn-small" onclick="closeUpiModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text); width:100%; padding:12px;">Cancel</button>
-  <button class="btn-small" style="background:var(--success); color:#fff; width:100%; padding:12px; font-weight:800; border:none;" onclick="confirmUpiPaid()">I have Paid</button>
-</div>
+<!-- UPI MODAL KHATAM -->
 </body>
 </html>
