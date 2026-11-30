@@ -4079,7 +4079,7 @@ let finalCodFee = (selectedPrePayMethod === 'cod') ? codFee : 0;
 
 if(selectedPrePayMethod === 'upi') {
 closePrePayModal();
-document.getElementById('upiDirectAmount').textContent = ₹${finalAmount};
+document.getElementById('upiDirectAmount').textContent = `₹${finalAmount}`;
 document.getElementById('upiDirectId').textContent = upiId;
 document.getElementById('upiDirectModal').style.display = 'flex';
 window.pendingUpiOrder = { 
