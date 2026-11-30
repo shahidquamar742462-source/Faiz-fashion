@@ -4044,7 +4044,7 @@ pendingPreOrderId = id;
 let displayAmount = o.totalPrice;
 if(codFee > 0) displayAmount += codFee;
 
-document.getElementById('prePayAmount').textContent = ₹${displayAmount};
+document.getElementById('prePayAmount').textContent = `₹${displayAmount}`;
 
 const upiOpt = document.getElementById('pre-pay-upi');
 const rpOpt = document.getElementById('pre-pay-razorpay');
