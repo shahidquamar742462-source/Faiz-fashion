@@ -118,7 +118,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;t
 
 /* FLIPKART STYLE TOP BAR WITH GRADIENT */
 .top-bar{
-  background: linear-gradient(180deg, #8a0b0b 0%, #d32f2f 40%, #ff7043 75%, #f5f5f6 100%); !important;
+  background: linear-gradient(180deg, #8a0b0b 0%, #d32f2f 40%, #ff7043 75%, #f5f5f6 100%) !important;
   padding:16px 16px 12px;
   margin:-15px -15px 15px -15px;
   position:sticky;
@@ -3131,7 +3131,7 @@ function setupAdSwipe(el) {
         endX = e.clientX;
         handleSwipe();
     });
-
+}
     function handleSwipe() {
         const threshold = 40; // Kam se kam 40px swipe karna padega
         if (startX - endX > threshold) {
