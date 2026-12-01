@@ -2923,7 +2923,17 @@ function getAdminOrderCardHTML(o) {
   }).join('');
   const orderIdBadge=`<div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800;margin-bottom:5px">#${o.orderCode||o.id.slice(-8).toUpperCase()}</div>`;
   const walletInfo=(o.walletUsed&&o.walletUsed>0)?`<span style="background:rgba(46,204,113,0.15);color:var(--success);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;margin-left:5px">💰-₹${Math.round(o.walletUsed)}</span>`:'';
-  const payBadge=o.paymentStatus==='Paid'?`<span style="background:var(--success);color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:800">💳PAID</span>`:`<span style="background:#f39c12;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:800">COD</span>`;
+  let payBadge = '';
+  const pMethod = o.paymentMethod || 'cod';
+  const pStatus = o.paymentStatus || 'Pending';
+  
+  if (pStatus === 'Paid') {
+      payBadge = `<span style="background:var(--success);color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:800">💳 PAID</span>`;
+  } else if (pMethod === 'upi' || pMethod === 'razorpay') {
+      payBadge = `<span style="background:#339af0;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:800">📱 ${pMethod.toUpperCase()} (VERIFY)</span>`;
+  } else {
+      payBadge = `<span style="background:#f39c12;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:800">💵 COD</span>`;
+  }
   const isUnlocked = unlockedOtps.includes(o.id); let otpDisplay = ''; let verifyOtpBtn = '';
   if (o.deliveryOtp && o.status !== 'Delivered') {
       if (isUnlocked) { otpDisplay = `<span style="background:rgba(52,152,219,0.15);color:#3498db;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:800">OTP: ${o.deliveryOtp}</span>`; }
@@ -3987,13 +3997,16 @@ function loadMyPreOrders(){
     if(snap.empty){list.innerHTML='<div class="loading-row">No pre-orders</div>';return}
     let arr=snap.docs.map(d=>({id:d.id,...d.data()}));
     arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));
-    allMyPreOrdersCache = arr; // 👈 YE LINE ADD KARNI HAI
-    // ... baaki render code waisa hi rahega
+    allMyPreOrdersCache = arr;
+    
     list.innerHTML=arr.map(o=>{
       const date=o.date?new Date(o.date.toMillis()).toLocaleDateString():'Recent';
-      const s=o.status||'Pending';const cls='status-'+s;
+      const s = o.status || 'Pending';
+      const cls = 'status-'+s;
       const steps=['Pending','Priced','Accepted','Processing','Packed','Shipped','Delivered'];
-      const ci=steps.indexOf(s);let timelineHtml='';
+      const ci = steps.indexOf(s); // 👈 Fix: steps.indexOf(s)
+      
+      let timelineHtml='';
       if(s!=='Cancelled'){
         timelineHtml=`<div class="timeline">${steps.map((st,idx)=>{let tc='';if(idx<ci)tc='completed';else if(idx===ci)tc='active';const icons={Pending:'⏳',Priced:'💰',Accepted:'🤝',Processing:'📦',Packed:'🎁',Shipped:'🚚',Delivered:'🏠'};const icon=tc==='completed'?'✓':icons[st];return`<div class="timeline-step ${tc}"><div class="timeline-dot">${icon}</div><div class="timeline-text">${st}</div></div>`}).join('')}</div>`;
       } else {
@@ -4002,13 +4015,14 @@ function loadMyPreOrders(){
       
       let priceHtml='';
       if(o.totalPrice){
-        priceHtml=`<div style="background:var(--card2);padding:10px;border-radius:8px;margin-top:10px;font-size:13px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>Product:</span><span>₹${o.productPrice}</span></div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>Delivery:</span><span>₹${o.deliveryFee}</span></div><div style="display:flex;justify-content:space-between;font-weight:800;color:var(--text);border-top:1px solid var(--border);padding-top:5px;margin-top:5px"><span>Total:</span><span>₹${o.totalPrice}</span></div></div>`;
+        priceHtml=`<div style="background:var(--card2);padding:10px;border-radius:8px;margin-top:10px;font-size:13px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>Product:</span><span>₹${o.productPrice||0}</span></div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>Delivery:</span><span>₹${o.deliveryFee||0}</span></div><div style="display:flex;justify-content:space-between;font-weight:800;color:var(--text);border-top:1px solid var(--border);padding-top:5px;margin-top:5px"><span>Total:</span><span>₹${o.totalPrice}</span></div></div>`;
       }
 
       let otpHtml = '';
       if (o.deliveryOtp && ['Shipped', 'Out for Delivery'].includes(o.status)) {
           otpHtml = `<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${o.deliveryOtp}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Delivery boy ko ye code batayein</div></div>`;
       }
+      
       let locHtml = '';
       if (!o.latitude || !o.longitude) {
           locHtml = `<button onclick="sharePreOrderLocation('${o.id}')" style="width:100%;background:var(--gold);color:#000;border:none;padding:8px;border-radius:8px;margin-top:8px;font-weight:800;font-size:12px;cursor:pointer">📍 Share Current Location</button>`;
@@ -4017,6 +4031,7 @@ function loadMyPreOrders(){
       }
       
       const acceptBtn=s==='Priced'?`<button class="btn-primary" style="margin-top:10px;padding:10px;font-size:14px;background:var(--grad-fk);color:#fff" onclick="acceptPreOrderPrice('${o.id}')">✅ Accept & Order</button>`:'';
+      
       return`<div class="order-card"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800">#${o.orderCode||'Pending'}</div><span class="order-status ${cls}">${s}</span></div><div style="font-size:11px;color:var(--text-dim);margin-bottom:5px">${date}</div>${timelineHtml}<p>${escapeHtml(o.description)}</p><div style="font-size:12px;color:var(--text-dim);margin-bottom:5px">Budget: ₹${o.budget||'N/A'}</div>${otpHtml}${priceHtml}${locHtml}${acceptBtn}</div>`;
     }).join('');
   });
@@ -5299,12 +5314,14 @@ setTimeout(() => {
     </div>
     
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
-      <button onclick="triggerUpiPayment('gpay')" class="btn-primary" style="background:#4285F4; padding:10px; font-size:14px; border-radius:8px;">GPay</button>
-      <button onclick="triggerUpiPayment('phonepe')" class="btn-primary" style="background:#5f259f; padding:10px; font-size:14px; border-radius:8px;">PhonePe</button>
-      <button onclick="triggerUpiPayment('paytm')" class="btn-primary" style="background:#00baf2; padding:10px; font-size:14px; border-radius:8px;">Paytm</button>
-      <button onclick="triggerUpiPayment('other')" class="btn-primary" style="background:#333; padding:10px; font-size:14px; border-radius:8px;">Other UPI</button>
+     <!-- Direct App buttons ki jagah ye message -->
+    <div style="background:rgba(229,45,39,0.1); border:1px dashed var(--danger); padding:15px; border-radius:8px; margin-bottom:20px; font-size:13px; font-weight:600; color:var(--text); text-align:left; line-height:1.6;">
+      <b style="color:var(--danger); font-size:14px;">⚠️ Payment kaise karein?</b><br>
+      1. Niche diye gaye <b>Cancel</b> button ko dabayein.<br>
+      2. Apne app me <b>Account 👤</b> section me jayein.<br>
+      3. Niche scroll karke <b>Pay through QR code</b> se payment karein.<br>
+      4. Payment ke baad wapas aakar <b>I have Paid</b> dabayein.
     </div>
-    
     <div style="display:flex;gap:10px;margin-top:20px">
       <button class="btn-small" onclick="closeUpiModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text); width:100%; padding:12px;">Cancel</button>
       <button class="btn-small" style="background:var(--success); color:#fff; width:100%; padding:12px; font-weight:800; border:none;" onclick="confirmUpiPaid()">I have Paid</button>
