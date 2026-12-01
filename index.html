@@ -1689,13 +1689,7 @@ body.light #screen-shop .top-bar .voice-search-btn {
       <span style="font-size:24px">📍</span>
       <div><div style="font-size:16px; font-weight:800;">Share Location</div><div style="font-size:13px;color:var(--text-dim)" id="globalLocStatus">Tap to allow GPS</div></div>
     </button>
-
-    <!-- NEW: Install App Button Moved Here -->
-    <button class="btn-primary" style="background:var(--card); border:1px solid var(--border); color:var(--text); display:flex; align-items:center; gap:15px; margin-bottom:15px; padding:15px; text-align:left; border-radius:16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);" onclick="installPWA()">
-      <span style="font-size:24px">📥</span>
-      <div><div style="font-size:16px; font-weight:800;">Install App</div><div style="font-size:13px;color:var(--text-dim)">Add to Home Screen</div></div>
-    </button>
-    <div class="settings-section" style="margin-top: 20px; border: 1px solid var(--border); text-align: center;">
+<div class="settings-section" style="margin-top: 20px; border: 1px solid var(--border); text-align: center;">
       <h3 style="margin-bottom: 15px; color: var(--text);">💳 Pay via UPI / Scan QR</h3>
       <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 15px;">Scan this QR code with GPay, PhonePe, Paytm or any UPI app.</p>
       <div style="background: #fff; padding: 10px; border-radius: 12px; display: inline-block; margin-bottom: 15px; box-shadow: var(--shadow-sm);">
@@ -2032,9 +2026,7 @@ body.light #screen-shop .top-bar .voice-search-btn {
     <div class="input-group" id="paymentGroup">
       <label>💳 Payment Method</label>
       <div id="paymentOptions"></div>
-    </div>
-    <div class="summary-row" id="chkCodFeeRow" style="display:none; color:var(--danger); font-weight:bold;">
-  <span>COD Fee</span><span id="chkCodFeeAmt">₹0</span>
+
 </div>
     <div class="cart-summary"><div class="summary-row total"><span>Final Amount</span><span id="chkTotal">₹0</span></div></div>
     <button class="btn-wa" id="btnPlaceOrder" onclick="submitOrder()">Place Order</button>
@@ -4585,17 +4577,17 @@ function calculateTotal(){
   document.getElementById('cartPlatformFee').textContent='₹'+pf;
   document.getElementById('cartHandlingFee').textContent='₹'+hc;
   document.getElementById('cartTotal').textContent='₹'+Math.round(ft);
-  if(document.getElementById('chkTotal'));
-let currentCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
-let finalAmountWithCod = ft + currentCodFee;
-document.getElementById('chkTotal').textContent='₹'+Math.round(finalAmountWithCod);
-if(selectedPaymentMethod === 'cod' && codFee > 0) {
-    document.getElementById('chkCodFeeRow').style.display = 'flex';
-    document.getElementById('chkCodFeeAmt').textContent = '₹' + codFee;
-} else {
-    document.getElementById('chkCodFeeRow').style.display = 'none';
-}
+  let currentCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
+  let finalAmountWithCod = ft + currentCodFee;
   
+  if(document.getElementById('chkTotal')) {
+      document.getElementById('chkTotal').textContent = '₹' + Math.round(finalAmountWithCod);
+  }
+
+  const codFeeDisplay = document.getElementById('codFeeDisplay');
+  if(codFeeDisplay) {
+      codFeeDisplay.textContent = codFee;
+  }
   const cr=document.getElementById('couponRow');
   if(cd>0){cr.style.display='flex';document.getElementById('couponDiscountAmt').textContent='-₹'+cd}else cr.style.display='none';
 
@@ -4631,15 +4623,38 @@ function applyCoupon(){const code=document.getElementById('couponInput').value.t
 
 function renderPaymentOptions(){
   const container=document.getElementById('paymentOptions');if(!container)return;
+  
   const options=[];
-  if(paymentMode==='cod'||paymentMode==='all')options.push({id:'cod',label:'💵 Cash on Delivery'});
-  if(paymentMode.includes('upi')||paymentMode==='all')options.push({id:'upi',label:'📱 UPI Direct'});
-  if(paymentMode.includes('razorpay')||paymentMode==='all')options.push({id:'razorpay',label:'💳 Online (Razorpay)'});
-  if(options.length===0)options.push({id:'cod',label:'💵 Cash on Delivery'});
+  // Admin ki setting ke hisaab se options show karo (Bilkul Pre-order jaisa)
+  const showUpi = (paymentMode === 'cod_upi' || paymentMode === 'all');
+  const showRazorpay = (paymentMode === 'cod_razorpay' || paymentMode === 'all');
+
+  // COD hamesha rahega
+  options.push({id:'cod', label:'💵 Cash on Delivery'});
+  if(showUpi) options.push({id:'upi', label:'📱 UPI Direct'});
+  if(showRazorpay) options.push({id:'razorpay', label:'💳 Online (Razorpay)'});
+
   selectedPaymentMethod=options[0].id;
-  container.innerHTML=options.map(o=>`<div class="payment-option ${o.id===selectedPaymentMethod?'selected':''}" onclick="selectPaymentMethod('${o.id}')" id="pay-opt-${o.id}"><input type="radio" name="payment" value="${o.id}" ${o.id===selectedPaymentMethod?'checked':''}><div style="font-size:14px;font-weight:700">${o.label}</div></div>`).join('');
+
+  container.innerHTML=options.map(o => {
+    let extraHtml = '';
+    // COD ke box ke andar charge aur text dalo
+    if(o.id === 'cod') {
+        extraHtml = `<div style="font-size:11px; color:var(--success); font-weight:700; margin-top:4px;">Pay online to remove this charge</div>`;
+        if(codFee > 0) {
+             extraHtml += `<div style="font-size:13px; color:var(--text); font-weight:800; margin-top:2px;">Convenience Charge: ₹${codFee}</div>`;
+        }
+    }
+    
+    return `<div class="payment-option ${o.id===selectedPaymentMethod?'selected':''}" onclick="selectPaymentMethod('${o.id}')" id="pay-opt-${o.id}">
+      <input type="radio" name="payment" value="${o.id}" ${o.id===selectedPaymentMethod?'checked':''}>
+      <div>
+        <div style="font-size:14px;font-weight:700">${o.label}</div>
+        ${extraHtml}
+      </div>
+    </div>`;
+  }).join('');
 }
-function selectPaymentMethod(id){selectedPaymentMethod=id;document.querySelectorAll('.payment-option').forEach(el=>{const isActive=el.id==='pay-opt-'+id;el.classList.toggle('selected',isActive);el.querySelector('input').checked=isActive})}
 
 function openCheckout(){if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();loadSavedAddresses();showScreen('checkout')}
 
