@@ -4737,7 +4737,7 @@ try {
   
     if(confirm(upiMsg+'\n\nAapne payment kar diya? (OK = Order place karein)')){showLoading();btn.disabled=true;btn.textContent='Placing...';await finalizeOrder({paymentStatus:'Pending Verification',paymentMethod:'UPI'})}
   } 
-}else if(selectedPaymentMethod==='razorpay'){
+else if(selectedPaymentMethod==='razorpay'){
     if(!razorpayKey){
         hideLoading(); btn.disabled=false; btn.textContent='Place Order'; 
         return alert('❌ Razorpay not configured. Please set the key in Admin Settings.');
