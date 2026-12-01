@@ -1453,6 +1453,7 @@ body.light #screen-shop .top-bar .voice-search-btn {
       </div>
       <div style="display:flex;gap:10px">
         <div class="input-group" style="flex:1"><label>Platform ₹</label><input type="number" id="settingsPlatformFee"></div>
+        <div class="input-group"><label>COD Convenience Fee (₹)</label><input type="number" id="settingsCodFee" placeholder="0" min="0"></div>
         <div class="input-group" style="flex:1"><label>Handling ₹</label><input type="number" id="settingsHandlingCharge"></div>
       </div>
       <div class="input-group"><label>Sale End Date</label><input type="datetime-local" id="settingsSaleEnd"></div>
@@ -1694,6 +1695,15 @@ body.light #screen-shop .top-bar .voice-search-btn {
       <span style="font-size:24px">📥</span>
       <div><div style="font-size:16px; font-weight:800;">Install App</div><div style="font-size:13px;color:var(--text-dim)">Add to Home Screen</div></div>
     </button>
+    <div class="settings-section" style="margin-top: 20px; border: 1px solid var(--border); text-align: center;">
+      <h3 style="margin-bottom: 15px; color: var(--text);">💳 Pay via UPI / Scan QR</h3>
+      <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 15px;">Scan this QR code with GPay, PhonePe, Paytm or any UPI app.</p>
+      <div style="background: #fff; padding: 10px; border-radius: 12px; display: inline-block; margin-bottom: 15px; box-shadow: var(--shadow-sm);">
+        <img id="accountUpiQr" src="" alt="UPI QR Code" style="width: 200px; height: 200px; object-fit: contain;">
+      </div>
+      <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 15px;" id="accountUpiIdText"></div>
+      <a id="downloadQrBtn" href="" download="QUMO_UPI_QR.png" class="btn-small" style="text-decoration: none; display: inline-block; padding: 10px 15px; background: var(--card2); color: var(--text); border-radius: 8px; font-weight: 700;">⬇️ Download QR</a>
+    </div>
 
   </div>
 </div>
@@ -2017,6 +2027,9 @@ body.light #screen-shop .top-bar .voice-search-btn {
       <label>💳 Payment Method</label>
       <div id="paymentOptions"></div>
     </div>
+    <div class="summary-row" id="chkCodFeeRow" style="display:none; color:var(--danger); font-weight:bold;">
+  <span>COD Fee</span><span id="chkCodFeeAmt">₹0</span>
+</div>
     <div class="cart-summary"><div class="summary-row total"><span>Final Amount</span><span id="chkTotal">₹0</span></div></div>
     <button class="btn-wa" id="btnPlaceOrder" onclick="submitOrder()">Place Order</button>
     <div id="chkError" class="error-msg"></div>
@@ -2136,6 +2149,7 @@ let discountPercent=0,appliedCoupon='',currentDetailProduct=null,bannerUrl='',sa
   let selectedDetailSize = '';
 let selectedDetailColor = '';
 let deliveryCharge=50,freeDeliveryAbove=1000,platformFee=10,handlingCharge=20;
+  let codFee = 0;
 let editingCouponCode=null,editingId=null,currentPhotoFiles=[],existingPhotoUrls=[];
 let currentPrePhotoFile=null,mediaRecorder=null,audioChunks=[],audioBlob=null;
 let unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubReviews,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds;
@@ -2488,6 +2502,7 @@ const nav = document.getElementById('bottomNav');
   if(name==='settings'&&isAdminUser)renderAdminCoupons();
   
   if(name==='customer-settings'){
+    renderAccountUPI();
     updateGlobalLocStatus();
     const user = auth.currentUser;
     if(user){
@@ -2597,6 +2612,23 @@ async function checkFirstOrderBonus(){
 }
 
 // NEW: Open Profile Details
+  function renderAccountUPI() {
+    const qrImg = document.getElementById('accountUpiQr');
+    const upiText = document.getElementById('accountUpiIdText');
+    const downloadBtn = document.getElementById('downloadQrBtn');
+
+    if (!upiId) {
+        upiText.textContent = "UPI ID not configured by Admin.";
+        qrImg.src = "https://via.placeholder.com/200?text=No+QR+Available";
+        downloadBtn.style.display = 'none';
+        return;
+    }
+    upiText.textContent = upiId;
+    const qrData = encodeURIComponent(`upi://pay?pa=${upiId}&pn=QUMO`);
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${qrData}`;
+    qrImg.src = qrUrl;
+    downloadBtn.href = qrUrl;
+}
 async function openProfileDetails() {
     if (!currentUid) return;
     showScreen('profile-details');
@@ -3008,7 +3040,7 @@ function listenConfig(){
 deliveryCharge = (d.deliveryCharge !== undefined && d.deliveryCharge !== null) ? Number(d.deliveryCharge) : 50;
 freeDeliveryAbove = (d.freeDeliveryAbove !== undefined && d.freeDeliveryAbove !== null) ? Number(d.freeDeliveryAbove) : 1000;
 platformFee = (d.platformFee !== undefined && d.platformFee !== null) ? Number(d.platformFee) : 10;
-handlingCharge = (d.handlingCharge !== undefined && d.handlingCharge !== null) ? Number(d.handlingCharge) : 20;
+handlingCharge = (d.handlingCharge !== undefined && d.handlingCharge !== null) ? Number(d.handlingCharge) : 20; codFee = d.codFee !== undefined ? Number(d.codFee) : 0;
       isShopOpen=d.shopOpen!==undefined?d.shopOpen:true;
       allowedAreas=d.allowedAreas?d.allowedAreas.split(',').map(a=>a.trim().toLowerCase()).filter(a=>a):[];
       paymentMode=d.paymentMode||'cod';upiId=d.upiId||'';razorpayKey=d.razorpayKey||'';
@@ -3684,7 +3716,7 @@ async function openSettings(){
     document.getElementById('settingsWhatsapp').value=d.whatsappNumber||'';document.getElementById('settingsDelCharge').value = d.deliveryCharge !== undefined ? d.deliveryCharge : 50;
 document.getElementById('settingsFreeAbove').value = d.freeDeliveryAbove !== undefined ? d.freeDeliveryAbove : 1000;
 document.getElementById('settingsPlatformFee').value = d.platformFee !== undefined ? d.platformFee : 10;
-document.getElementById('settingsHandlingCharge').value = d.handlingCharge !== undefined ? d.handlingCharge : 20;document.getElementById('settingsAllowedAreas').value=d.allowedAreas||'';document.getElementById('settingsPaymentMode').value=d.paymentMode||'cod';document.getElementById('settingsUpiId').value=d.upiId||'';document.getElementById('settingsRazorpayKey').value=d.razorpayKey||'';
+document.getElementById('settingsHandlingCharge').value = d.handlingCharge !== undefined ? d.handlingCharge : 20;document.getElementById('settingsCodFee').value=d.codFee!==undefined?d.codFee:0;document.getElementById('settingsAllowedAreas').value=d.allowedAreas||'';document.getElementById('settingsPaymentMode').value=d.paymentMode||'cod';document.getElementById('settingsUpiId').value=d.upiId||'';document.getElementById('settingsRazorpayKey').value=d.razorpayKey||'';
     document.getElementById('settingsSellerName').value = d.sellerName || '';
     document.getElementById('settingsSellerAddress').value = d.sellerAddress || '';
     if(d.saleEnd?.seconds){const dt=new Date(d.saleEnd.seconds*1000);const local=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,16);document.getElementById('settingsSaleEnd').value=local}else document.getElementById('settingsSaleEnd').value='';
@@ -3697,7 +3729,7 @@ function removePendingBanner(i){pendingBannerFiles.splice(i,1);document.getEleme
 function removeExistingBanner(i){existingBannersCache.splice(i,1);document.getElementById('bannerPreviews').innerHTML=existingBannersCache.map((u,idx)=>`<div class="preview-box"><img src="${u}"><button type="button" class="remove-btn" onclick="removeExistingBanner(${idx})">✕</button></div>`).join('')}
 
 async function saveSettings(){
-  const num=document.getElementById('settingsWhatsapp').value.replace(/\D/g,'');const delC=parseFloat(document.getElementById('settingsDelCharge').value)||0;const freeAbv=parseFloat(document.getElementById('settingsFreeAbove').value)||0;const platF=parseFloat(document.getElementById('settingsPlatformFee').value)||0;const handC=parseFloat(document.getElementById('settingsHandlingCharge').value)||0;const saleEndVal=document.getElementById('settingsSaleEnd').value;const allowedAreasVal=document.getElementById('settingsAllowedAreas').value.trim();const payMode=document.getElementById('settingsPaymentMode').value;const uId=document.getElementById('settingsUpiId').value.trim();const rpKey=document.getElementById('settingsRazorpayKey').value.trim();
+  const num=document.getElementById('settingsWhatsapp').value.replace(/\D/g,'');const delC=parseFloat(document.getElementById('settingsDelCharge').value)||0;const freeAbv=parseFloat(document.getElementById('settingsFreeAbove').value)||0;const platF=parseFloat(document.getElementById('settingsPlatformFee').value)||0;const codFeeVal = parseFloat(document.getElementById('settingsCodFee').value) || 0;const handC=parseFloat(document.getElementById('settingsHandlingCharge').value)||0;const saleEndVal=document.getElementById('settingsSaleEnd').value;const allowedAreasVal=document.getElementById('settingsAllowedAreas').value.trim();const payMode=document.getElementById('settingsPaymentMode').value;const uId=document.getElementById('settingsUpiId').value.trim();const rpKey=document.getElementById('settingsRazorpayKey').value.trim();const codFeeVal = parseFloat(document.getElementById('settingsCodFee').value) || 0;
   const sellerName = document.getElementById('settingsSellerName').value.trim();
 const sellerAddress = document.getElementById('settingsSellerAddress').value.trim();
   showLoading();
@@ -3706,7 +3738,7 @@ const sellerAddress = document.getElementById('settingsSellerAddress').value.tri
     for(const f of pendingBannerFiles){
       finalBanners.push(await uploadToCloudinary(f, 'image'));
     }
-    const payload={whatsappNumber:num,sellerName: sellerName, sellerAddress: sellerAddress,bannerUrls:finalBanners,bannerUrl:finalBanners[0]||'',deliveryCharge:delC,freeDeliveryAbove:freeAbv,platformFee:platF,handlingCharge:handC,allowedAreas:allowedAreasVal,paymentMode:payMode,upiId:uId,razorpayKey:rpKey};
+    const payload={whatsappNumber:num,sellerName: sellerName, sellerAddress: sellerAddress,bannerUrls:finalBanners,bannerUrl:finalBanners[0]||'',deliveryCharge:delC,freeDeliveryAbove:freeAbv,platformFee:platF, codFee:codFeeVal,handlingCharge:handC,allowedAreas:allowedAreasVal,paymentMode:payMode,upiId:uId,razorpayKey:rpKey};
     if(saleEndVal)payload.saleEnd=new Date(saleEndVal);else payload.saleEnd=null;
     await setDoc(doc(db,'settings','config'),payload,{merge:true});pendingBannerFiles=[];document.getElementById('bannerPhoto').value='';alert('✅ Settings Saved!');
   }catch(e){alert('Error: '+e.message)}
@@ -3997,29 +4029,22 @@ let selectedPrePayMethod = 'cod';
 async function acceptPreOrderPrice(id){
   const o = allMyPreOrdersCache.find(x => x.id === id);
   if(!o) return;
-  
   pendingPreOrderId = id;
-  document.getElementById('prePayAmount').textContent = `₹${o.totalPrice}`;
   
-  // Admin settings ke hisaab se options hide/show karo
+  let displayAmount = o.totalPrice;
+  if(codFee > 0) displayAmount += codFee;
+  
+  document.getElementById('prePayAmount').textContent = `₹${displayAmount}`;
+  
   const upiOpt = document.getElementById('pre-pay-upi');
   const rpOpt = document.getElementById('pre-pay-razorpay');
   
-  if (paymentMode === 'cod') {
-      upiOpt.style.display = 'none';
-      rpOpt.style.display = 'none';
-  } else if (paymentMode === 'cod_upi') {
-      upiOpt.style.display = 'flex';
-      rpOpt.style.display = 'none';
-  } else if (paymentMode === 'cod_razorpay') {
-      upiOpt.style.display = 'none';
-      rpOpt.style.display = 'flex';
-  } else {
-      upiOpt.style.display = 'flex';
-      rpOpt.style.display = 'flex';
-  }
+  if (paymentMode === 'cod') { upiOpt.style.display = 'none'; rpOpt.style.display = 'none'; }
+  else if (paymentMode === 'cod_upi') { upiOpt.style.display = 'flex'; rpOpt.style.display = 'none'; }
+  else if (paymentMode === 'cod_razorpay') { upiOpt.style.display = 'none'; rpOpt.style.display = 'flex'; }
+  else { upiOpt.style.display = 'flex'; rpOpt.style.display = 'flex'; }
   
-  selectPrePayMethod('cod'); // Default COD select hoga
+  selectPrePayMethod('cod'); 
   document.getElementById('preOrderPayModal').style.display = 'flex';
 }
 function selectPrePayMethod(method) {
@@ -4036,45 +4061,42 @@ function closePrePayModal() {
 
 async function confirmPreOrderPayment() {
   if(!pendingPreOrderId) return;
-  
   const o = allMyPreOrdersCache.find(x => x.id === pendingPreOrderId);
   if(!o) return;
+  
+  let finalAmount = o.totalPrice + ((selectedPrePayMethod === 'cod') ? codFee : 0);
+  let finalCodFee = (selectedPrePayMethod === 'cod') ? codFee : 0;
 
-  showLoading();
-  try {
-    const code = 'PRE-'+Math.floor(1000+Math.random()*9000);
-    
-    // Database update
-    await updateDoc(doc(db,'pre_orders',pendingPreOrderId), {
-        status: 'Accepted', 
-        orderCode: code,
-        paymentMethod: selectedPrePayMethod,
-        paymentStatus: 'Pending'
-    });
-    
-    closePrePayModal();
-
-if(selectedPrePayMethod === 'upi') {
-        setTimeout(() => {
-            alert(`📱 UPI Payment: Pay ₹${o.totalPrice} to: ${upiId || 'Contact admin'}\nOrder ID: ${code}\n\nPayment ke baad screenshot bhejein:\n👉 Account👤 > Contact Us🎧 > WhatsApp Us`);
-        }, 300);
-    
-    } else if(selectedPrePayMethod === 'razorpay') {
-        setTimeout(() => {
-            alert(`Online Payment (Razorpay) for ₹${o.totalPrice}\nOrder ID: ${code}\n\n(Note: Razorpay integration backend check karega)`);
-        }, 300);
-    } else {
-        setTimeout(() => {
-            alert('✅ Order Confirmed! You will pay via Cash on Delivery.');
-        }, 300);
-    }
-    
-  } catch(e) { 
-      alert('Error: ' + e.message); 
+  if(selectedPrePayMethod === 'upi') {
+      closePrePayModal();
+      document.getElementById('upiDirectAmount').textContent = `₹${finalAmount}`;
+      document.getElementById('upiDirectId').textContent = upiId;
+      document.getElementById('upiDirectModal').style.display = 'flex';
+      
+      window.pendingUpiOrder = { 
+          type: 'preorder', 
+          id: pendingPreOrderId, 
+          total: finalAmount, 
+          codFee: finalCodFee, 
+          orderCode: 'PRE-'+Math.floor(1000+Math.random()*9000) 
+      };
+  } else {
+      showLoading();
+      try {
+        await updateDoc(doc(db,'pre_orders',pendingPreOrderId), {
+            status: 'Accepted', 
+            orderCode: 'PRE-'+Math.floor(1000+Math.random()*9000),
+            paymentMethod: selectedPrePayMethod,
+            paymentStatus: 'Pending',
+            totalPrice: finalAmount,
+            codFee: finalCodFee
+        });
+        closePrePayModal();
+        alert('✅ Order Confirmed!');
+      } catch(e) { alert('Error: '+e.message); }
+      hideLoading();
   }
-  hideLoading();
 }
-
 function loadAdminReviews(){const list=document.getElementById('adminReviewsList');if(!list)return;if(unsubAdminReviews)unsubAdminReviews();unsubAdminReviews=onSnapshot(collection(db,'reviews'),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No reviews</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=arr.map(r=>{let stars='';for(let i=0;i<5;i++)stars+=i<r.rating?'★':'☆';const prod=categoriesCache.find(c=>c.id===r.productId);return`<div class="order-card"><div style="display:flex;justify-content:space-between"><div style="color:var(--star)">${stars}</div><button onclick="deleteReview('${r.id}')" style="background:none;border:none;color:var(--danger)">🗑️</button></div><p style="margin:8px 0">${escapeHtml(r.text)}</p><p style="font-size:11px">- ${escapeHtml(r.name)} | ${prod?escapeHtml(prod.name):'(deleted)'}</p></div>`}).join('')})}
 async function deleteReview(id){if(confirm('Delete?'))await deleteDoc(doc(db,'reviews',id))}
 
@@ -4541,7 +4563,15 @@ function calculateTotal(){
   document.getElementById('cartPlatformFee').textContent='₹'+pf;
   document.getElementById('cartHandlingFee').textContent='₹'+hc;
   document.getElementById('cartTotal').textContent='₹'+Math.round(ft);
-  if(document.getElementById('chkTotal')) document.getElementById('chkTotal').textContent='₹'+Math.round(ft);
+  if(document.getElementById('chkTotal')) let currentCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
+let finalAmountWithCod = ft + currentCodFee;
+document.getElementById('chkTotal').textContent='₹'+Math.round(finalAmountWithCod);
+if(selectedPaymentMethod === 'cod' && codFee > 0) {
+    document.getElementById('chkCodFeeRow').style.display = 'flex';
+    document.getElementById('chkCodFeeAmt').textContent = '₹' + codFee;
+} else {
+    document.getElementById('chkCodFeeRow').style.display = 'none';
+}
   
   const cr=document.getElementById('couponRow');
   if(cd>0){cr.style.display='flex';document.getElementById('couponDiscountAmt').textContent='-₹'+cd}else cr.style.display='none';
@@ -4651,9 +4681,10 @@ async function submitOrder(){
   const rEl=document.getElementById('chkRedeemPoints');const rp=rEl?(parseInt(rEl.value)||0):0;
   const afterPoints=Math.max(0,ac+del+pf+hc-rp);
   const wEl=document.getElementById('chkWalletAmount');let wp=wEl?(parseFloat(wEl.value)||0):0;const maxW=Math.min(userWallet,afterPoints);if(wp>maxW)wp=maxW;
-  const earned=Math.floor(Math.max(0,afterPoints-wp)/100);let total=Math.max(0,afterPoints-wp);
+  const earned=Math.floor(Math.max(0,afterPoints-wp)/100);let total=Math.max(0,afterPoints-wp);let finalCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
+total = total + finalCodFee;
   const orderCode='FF-'+Math.floor(1000+Math.random()*9000);const deliveryOtp=String(Math.floor(1000+Math.random()*9000));
-  const orderData={userId:currentUid,customerName:name,phone,building,address,landmark,items,couponUsed:appliedCoupon||'',couponDiscount:cd,subtotal:Math.round(subtotal),deliveryCharge:del,platformFee:pf,handlingCharge:hc,total:Math.round(total),pointsRedeemed:rp,pointsEarned:earned,walletUsed:wp,status:'Pending',latitude:orderLat,longitude:orderLng,locationShared:locShared,orderCode,deliveryOtp,paymentMethod:selectedPaymentMethod,paymentStatus:selectedPaymentMethod==='cod'?'Pending':'Pending',date:serverTimestamp()};
+  const orderData={userId:currentUid,customerName:name,phone,building,address,landmark,items,couponUsed:appliedCoupon||'',couponDiscount:cd,subtotal:Math.round(subtotal),deliveryCharge:del,platformFee:pf,handlingCharge:hc,total:Math.round(total), codFee:finalCodFee,pointsRedeemed:rp,pointsEarned:earned,walletUsed:wp,status:'Pending',latitude:orderLat,longitude:orderLng,locationShared:locShared,orderCode,deliveryOtp,paymentMethod:selectedPaymentMethod,paymentStatus:selectedPaymentMethod==='cod'?'Pending':'Pending',date:serverTimestamp()};
   
   const finalizeOrder=async(paymentExtra={})=>{
     try{
@@ -4694,7 +4725,16 @@ try {
   if(selectedPaymentMethod==='cod'){await finalizeOrder()}
   else if(selectedPaymentMethod==='upi'){
     hideLoading();btn.disabled=false;btn.textContent='Place Order';
-    const upiMsg=`📱 *UPI PAYMENT*\n\nPay ₹${Math.round(total)} to: ${upiId||'Contact admin'}\n\nOrder ID: ${orderCode}\n\nAfter payment, screenshot bhejein:\n👉 Account👤 > Contact Us🎧 > WhatsApp Us`;
+else if(selectedPaymentMethod==='upi'){
+    if(!upiId) { hideLoading(); btn.disabled=false; btn.textContent='Place Order'; return alert('❌ UPI ID not configured.'); }
+    hideLoading(); btn.disabled=false; btn.textContent='Place Order';
+    
+    document.getElementById('upiDirectAmount').textContent = `₹${Math.round(total)}`;
+    document.getElementById('upiDirectId').textContent = upiId;
+    document.getElementById('upiDirectModal').style.display = 'flex';
+    
+    window.pendingUpiOrder = { type: 'normal', data: orderData, total: total, finalize: finalizeOrder };
+  }
     if(confirm(upiMsg+'\n\nAapne payment kar diya? (OK = Order place karein)')){showLoading();btn.disabled=true;btn.textContent='Placing...';await finalizeOrder({paymentStatus:'Pending Verification',paymentMethod:'UPI'})}
   } else if(selectedPaymentMethod==='razorpay'){
     if(!razorpayKey){
@@ -5016,7 +5056,59 @@ async function submitReturnRequest(){
   hideLoading();
 }
 async function shareLocationFromOrder(orderId){if(!confirm('Share location?'))return;showLoading();try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:10000,enableHighAccuracy:true}));await updateDoc(doc(db,'orders',orderId),{latitude:pos.coords.latitude,longitude:pos.coords.longitude,locationShared:true});alert('✅ Shared!')}catch(e){alert('❌ Failed')}hideLoading()}
-function contactCall(){window.location.href='tel:+917838647693'}
+function triggerUpiPayment() {
+    if(!window.pendingUpiOrder || !upiId) return;
+    const amount = Math.round(window.pendingUpiOrder.total);
+    const orderCode = window.pendingUpiOrder.type === 'normal' ? window.pendingUpiOrder.data.orderCode : window.pendingUpiOrder.orderCode;
+    
+    const upiLink = `upi://pay?pa=${upiId}&pn=QUMO&am=${amount}&cu=INR&tn=${orderCode}`;
+    window.location.href = upiLink;
+}
+
+function closeUpiModal() {
+    document.getElementById('upiDirectModal').style.display = 'none';
+    window.pendingUpiOrder = null;
+}
+
+function triggerUpiPayment() {
+    if(!window.pendingUpiOrder || !upiId) return;
+    const amount = Math.round(window.pendingUpiOrder.total);
+    const orderCode = window.pendingUpiOrder.type === 'normal' ? window.pendingUpiOrder.data.orderCode : window.pendingUpiOrder.orderCode;
+    
+    const upiLink = `upi://pay?pa=${upiId}&pn=QUMO&am=${amount}&cu=INR&tn=${orderCode}`;
+    window.location.href = upiLink;
+}
+
+function closeUpiModal() {
+    document.getElementById('upiDirectModal').style.display = 'none';
+    window.pendingUpiOrder = null;
+}
+
+async function confirmUpiPaid() {
+    if(!window.pendingUpiOrder) return;
+    document.getElementById('upiDirectModal').style.display = 'none';
+    showLoading();
+    
+    try {
+        if (window.pendingUpiOrder.type === 'normal') {
+            await window.pendingUpiOrder.finalize({ paymentStatus: 'Pending Verification', paymentMethod: 'UPI' });
+        } else if (window.pendingUpiOrder.type === 'preorder') {
+            await updateDoc(doc(db,'pre_orders',window.pendingUpiOrder.id), {
+                status: 'Accepted', 
+                orderCode: window.pendingUpiOrder.orderCode,
+                paymentMethod: 'upi',
+                paymentStatus: 'Pending Verification',
+                totalPrice: window.pendingUpiOrder.total,
+                codFee: window.pendingUpiOrder.codFee
+            });
+            alert('✅ Payment Verification Pending! Admin will confirm your order.');
+        }
+    } catch(e) { alert('Error: ' + e.message); }
+    
+    hideLoading();
+    window.pendingUpiOrder = null;
+}
+  function contactCall(){window.location.href='tel:+917838647693'}
 function contactWhatsApp(customMsg){let msg='Hello QUMO';if(customMsg)msg=customMsg;window.open('https://wa.me/917838647693?text='+encodeURIComponent(msg),'_blank')}
 function contactEmail(){window.open('mailto:shahidquamar72@gmail.com','_blank')}
 
@@ -5115,7 +5207,7 @@ const allHtmlFunctions = {
     previewBanner, removePendingBanner, removeExistingBanner, previewPrePhoto, toggleVoiceRecord, submitPreOrder,
     updateReturnTracking, clearRecentSearches, showRecentSearches, openAdminChat, sendAdminChatMsg, answerQuestion, deleteQuestion,
     switchFilterTab, updateTempFilter, updateApplyButtonText, spinWheel, closeSpinWheel, loadAdminAds, toggleAdActive, deleteAd,
-    selectDetailSize, selectDetailColor, handleCSVUpload, requestPreOrderLocation, lookupPrePincodeDebounced, lookupPrePincode, selectPrePincode,
+    selectDetailSize, selectDetailColor, handleCSVUpload, renderAccountUPI, triggerUpiPayment, closeUpiModal, confirmUpiPaid, requestPreOrderLocation, lookupPrePincodeDebounced, lookupPrePincode, selectPrePincode,
     selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode
 };
 
@@ -5167,6 +5259,28 @@ setTimeout(() => {
     }
 }, 1000);
 </script>
+  <!-- UPI DIRECT PAYMENT MODAL -->
+<div id="upiDirectModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--card);padding:20px;border-radius:16px;width:100%;max-width:400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align:center;">
+    <h3 style="margin-bottom:10px;color:var(--text); font-size: 18px;">📱 UPI Payment</h3>
+    <p style="font-size:13px; color:var(--text-dim); margin-bottom:15px;">Click below to pay via your UPI App.</p>
+    
+    <div style="background:var(--card2); padding:15px; border-radius:12px; margin-bottom:20px; border:1px dashed var(--border);">
+      <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700;">Amount to Pay</div>
+      <div style="font-size:32px;font-weight:900;color:var(--success);" id="upiDirectAmount">₹0</div>
+      <div style="font-size:12px; color:var(--text); margin-top:5px; font-weight:600;">To: <span id="upiDirectId">---</span></div>
+    </div>
+    
+    <button class="btn-primary" onclick="triggerUpiPayment()" style="width:100%; padding:15px; font-size:16px; margin-bottom:10px; background:linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); box-shadow:0 4px 15px rgba(79,172,254,0.3);">
+      Open UPI App to Pay
+    </button>
+    
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn-small" onclick="closeUpiModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text); width:100%; padding:12px;">Cancel</button>
+      <button class="btn-small" style="background:var(--success); color:#fff; width:100%; padding:12px; font-weight:800; border:none;" onclick="confirmUpiPaid()">I have Paid</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
 
