@@ -1127,7 +1127,7 @@ body.light #screen-shop .top-bar .voice-search-btn {
   <div class="search-header">
     <button class="back-btn" onclick="closeSearchPage()">←</button>
     <div class="search-input-wrap">
-      <input type="search" id="fullSearchInput" placeholder="Search for Products..." autocomplete="off" oninput="handleFullSearch(this.value)">
+      <input type="search" id="fullSearchInput" placeholder="Search for Products..." autocomplete="off" oninput="handleFullSearch"(this.value)">
     </div>
   </div>
   <div class="search-body" id="fullSearchBody">
@@ -4563,7 +4563,8 @@ function calculateTotal(){
   document.getElementById('cartPlatformFee').textContent='₹'+pf;
   document.getElementById('cartHandlingFee').textContent='₹'+hc;
   document.getElementById('cartTotal').textContent='₹'+Math.round(ft);
-  if(document.getElementById('chkTotal')) let currentCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
+  if(document.getElementById('chkTotal'));
+let currentCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
 let finalAmountWithCod = ft + currentCodFee;
 document.getElementById('chkTotal').textContent='₹'+Math.round(finalAmountWithCod);
 if(selectedPaymentMethod === 'cod' && codFee > 0) {
