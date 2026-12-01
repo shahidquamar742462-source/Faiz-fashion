@@ -2081,10 +2081,13 @@ body.light #screen-shop .top-bar .voice-search-btn {
       <div style="font-size:28px;font-weight:900;color:var(--primary);" id="prePayAmount">₹0</div>
     </div>
     
-    <div id="prePayOptions">
-      <div class="payment-option selected" onclick="selectPrePayMethod('cod')" id="pre-pay-cod">
+    <div class="payment-option selected" onclick="selectPrePayMethod('cod')" id="pre-pay-cod">
         <input type="radio" name="prepay" checked>
-        <div style="font-size:14px;font-weight:700">💵 Cash on Delivery</div>
+        <div>
+          <div style="font-size:14px;font-weight:700">💵 Cash on Delivery</div>
+          <div style="font-size:11px;color:var(--success);font-weight:700;margin-top:2px;">Pay online to remove this charge</div>
+          <div style="font-size:12px;color:var(--text);font-weight:800;margin-top:2px;">Convenience Charge: ₹<span id="preCodFeeText">0</span></div>
+        </div>
       </div>
       <div class="payment-option" onclick="selectPrePayMethod('upi')" id="pre-pay-upi">
         <input type="radio" name="prepay">
@@ -2565,18 +2568,35 @@ function calculateItemPrice(item, product){
 }
 async function requestStockAlert(pid){
   if(!currentUid) return alert('Login required');
+  
+  // Name aur Phone pucho
+  const name = prompt("Apna naam dalein:");
+  if(name === null) return; // Cancel dabaya
+  
+  const phone = prompt("Apna phone number dalein (notification ke liye):");
+  if(phone === null) return; // Cancel dabaya
+
+  if(!name.trim() || !phone.trim()) return alert('Name aur Phone zaroori hai!');
+
+  showLoading();
   try{
     const alertRef = doc(db, 'stock_alerts', `${pid}_${currentUid}`);
-    const snap = await getDoc(alertRef);
-    if(snap.exists()) return alert('✅ Already subscribed! Stock aane par notify karenge.');
-    let phone = '';
-    try{ const uSnap = await getDoc(doc(db,'users',currentUid)); phone = uSnap.data()?.phone || ''; }catch(e){}
-    if(!phone) phone = prompt('Phone number for notification (optional)') || '';
-    await setDoc(alertRef, { productId: pid, userId: currentUid, phone, notified: false, createdAt: serverTimestamp() });
+    await setDoc(alertRef, { 
+        productId: pid, 
+        userId: currentUid, 
+        name: name.trim(),
+        phone: phone.trim(), 
+        notified: false, 
+        createdAt: serverTimestamp() 
+    });
+    
     myStockAlerts.add(pid);
     alert('🔔 Notify kar denge jab stock aayega!');
     renderShop();
-  }catch(e){ alert('Error: ' + e.message); }
+  }catch(e){ 
+      alert('Error: ' + e.message); 
+  }
+  hideLoading();
 }
 
 async function loadMyStockAlerts(){
@@ -4045,8 +4065,8 @@ async function acceptPreOrderPrice(id){
   if(!o) return;
   pendingPreOrderId = id;
   
-  let displayAmount = o.totalPrice;
-  if(codFee > 0) displayAmount += codFee;
+ let displayAmount = o.totalPrice;
+  if(document.getElementById('preCodFeeText')) document.getElementById('preCodFeeText').textContent = codFee || 0;
   
   document.getElementById('prePayAmount').textContent = `₹${displayAmount}`;
   
@@ -4066,8 +4086,15 @@ function selectPrePayMethod(method) {
   document.querySelectorAll('#prePayOptions .payment-option').forEach(el => el.classList.remove('selected'));
   document.getElementById(`pre-pay-${method}`).classList.add('selected');
   document.querySelector(`#pre-pay-${method} input`).checked = true;
-}
 
+  // Update Amount dynamically
+  const o = allMyPreOrdersCache.find(x => x.id === pendingPreOrderId);
+  if(o) {
+      let amt = o.totalPrice;
+      if(method === 'cod' && codFee > 0) amt += codFee;
+      document.getElementById('prePayAmount').textContent = `₹${amt}`;
+  }
+}
 function closePrePayModal() {
   document.getElementById('preOrderPayModal').style.display = 'none';
   pendingPreOrderId = null;
@@ -4078,7 +4105,7 @@ async function confirmPreOrderPayment() {
   const o = allMyPreOrdersCache.find(x => x.id === pendingPreOrderId);
   if(!o) return;
   
-  let finalAmount = o.totalPrice + ((selectedPrePayMethod === 'cod') ? codFee : 0);
+let finalAmount = o.totalPrice + ((selectedPrePayMethod === 'cod') ? codFee : 0);
   let finalCodFee = (selectedPrePayMethod === 'cod') ? codFee : 0;
 
   if(selectedPrePayMethod === 'upi') {
@@ -5324,30 +5351,27 @@ setTimeout(() => {
     }
 }, 1000);
 </script>
-  <!-- UPI DIRECT PAYMENT MODAL -->
 <div id="upiDirectModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;padding:20px">
   <div style="background:var(--card);padding:20px;border-radius:16px;width:100%;max-width:400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align:center;">
-    <h3 style="margin-bottom:10px;color:var(--text); font-size: 18px;">📱 UPI Payment</h3>
-    <p style="font-size:13px; color:var(--text-dim); margin-bottom:15px;">Click below to pay via your UPI App.</p>
     
-    <div style="background:var(--card2); padding:15px; border-radius:12px; margin-bottom:20px; border:1px dashed var(--border);">
+    <h3 style="margin-bottom:10px;color:var(--text); font-size: 18px;">📱 UPI Payment</h3>
+    
+    <div style="background:var(--card2); padding:15px; border-radius:12px; margin-bottom:15px; border:1px dashed var(--border);">
       <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700;">Amount to Pay</div>
       <div style="font-size:32px;font-weight:900;color:var(--success);" id="upiDirectAmount">₹0</div>
       <div style="font-size:12px; color:var(--text); margin-top:5px; font-weight:600;">To: <span id="upiDirectId">---</span></div>
     </div>
     
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
-     <!-- Direct App buttons ki jagah ye message -->
-    <div style="background:rgba(229,45,39,0.1); border:1px dashed var(--danger); padding:15px; border-radius:8px; margin-bottom:20px; font-size:13px; font-weight:600; color:var(--text); text-align:left; line-height:1.6;">
-      <b style="color:var(--danger); font-size:14px;">⚠️ Payment kaise karein?</b><br>
-      1. Niche diye gaye <b>Cancel</b> button ko dabayein.<br>
-      2. Apne app me <b>Account 👤</b> section me jayein.<br>
-      3. Niche scroll karke <b>Pay through QR code</b> se payment karein.<br>
-      4. Payment ke baad wapas aakar <b>I have Paid</b> dabayein.
+    <div style="background:rgba(229,45,39,0.1); border:1px dashed var(--danger); padding:12px; border-radius:8px; margin-bottom:20px; font-size:13px; font-weight:600; color:var(--text); text-align:left; line-height:1.5;">
+      <b style="color:var(--danger);">⚠️ Payment kaise karein?</b><br>
+      1. Apne app me <b>Account 👤</b> section me jayein.<br>
+      2. Niche <b>Pay through QR code</b> se payment karein.<br>
+      3. Payment ke baad wapas aakar <b>I have Paid</b> dabayein.
     </div>
-    <div style="display:flex;gap:10px;margin-top:20px">
-      <button class="btn-small" onclick="closeUpiModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text); width:100%; padding:12px;">Cancel</button>
-      <button class="btn-small" style="background:var(--success); color:#fff; width:100%; padding:12px; font-weight:800; border:none;" onclick="confirmUpiPaid()">I have Paid</button>
+    
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button class="btn-small" onclick="closeUpiModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text); width:50%; padding:12px;">Cancel</button>
+      <button class="btn-small" style="background:var(--success); color:#fff; width:50%; padding:12px; font-weight:800; border:none;" onclick="confirmUpiPaid()">I have Paid</button>
     </div>
   </div>
 </div>
