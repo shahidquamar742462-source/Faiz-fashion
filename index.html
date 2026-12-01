@@ -1214,6 +1214,9 @@ body.light #screen-shop .top-bar .voice-search-btn {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-abandoned')">🛒 Abandoned Carts</button>
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-analytics')">📈 Analytics</button>
+      <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px">
+      <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-stock-alerts')">🔔 Stock Alerts</button>
+    </div>
     </div>
   </div>
   <div class="analytics-grid">
@@ -1343,6 +1346,13 @@ body.light #screen-shop .top-bar .voice-search-btn {
       <div id="adminAdsList"><div class="loading-row">Loading...</div></div>
     </div>
   </div>
+</div>
+  <div id="screen-admin-stock-alerts" class="screen">
+  <div class="header"><button class="back-btn" onclick="showScreen('admin')">←</button><h2>🔔 Stock Alerts</h2></div>
+  <div style="margin-bottom:15px; display:flex; gap:10px;">
+    <button class="btn-primary" onclick="notifyAllStockAlerts()" style="background:var(--success); flex:1; padding:10px; margin:0;">✅ Mark All as Notified</button>
+  </div>
+  <div id="adminStockAlertsList" class="category-list"><div class="loading-row">Loading...</div></div>
 </div>
 
 <div id="screen-category-form" class="screen">
@@ -2210,7 +2220,7 @@ function applyLanguage(){
 }
 function setLanguage(lang){ currentLang = lang; localStorage.setItem('lang', lang); applyLanguage(); }
 
-const ADMIN_SCREENS=['admin','admin-orders','admin-preorders','admin-reviews','category-form','settings','admin-dashboard','admin-qa','admin-chats','admin-chat-view','admin-customer-orders','admin-ads','admin-abandoned','admin-analytics'];
+const ADMIN_SCREENS=['admin','admin-orders','admin-preorders','admin-reviews','category-form','settings','admin-dashboard','admin-qa','admin-chats','admin-chat-view','admin-customer-orders','admin-ads','admin-abandoned','admin-analytics''admin-stock-alert'];
 
 function escapeHtml(str){return String(str??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function optImg(url,w){if(!url)return '';if(!url.includes('cloudinary.com')||!url.includes('/upload/'))return url;return url.replace('/upload/',`/upload/q_auto:eco,f_auto,w_${w||400}/`)}
@@ -2501,6 +2511,7 @@ const nav = document.getElementById('bottomNav');
   if(name==='admin-qa')loadAdminQA();
   if(name==='admin-chats')loadAdminChats();
   if(name==='admin-ads')loadAdminAds();
+  if(name==='admin-stock-alerts') loadAdminStockAlerts(); 
   if(name==='settings'&&isAdminUser)renderAdminCoupons();
   
   if(name==='customer-settings'){
@@ -2569,14 +2580,21 @@ function calculateItemPrice(item, product){
 async function requestStockAlert(pid){
   if(!currentUid) return alert('Login required');
   
-  // Name aur Phone pucho
-  const name = prompt("Apna naam dalein:");
-  if(name === null) return; // Cancel dabaya
-  
-  const phone = prompt("Apna phone number dalein (notification ke liye):");
-  if(phone === null) return; // Cancel dabaya
+  // Check karo pehle se subscribe hai kya
+  try {
+      const alertRef = doc(db, 'stock_alerts', `${pid}_${currentUid}`);
+      const snap = await getDoc(alertRef);
+      if(snap.exists()) {
+          myStockAlerts.add(pid);
+          return alert('✅ Aap pehle se subscribe kar chuke hain! Stock aane par notify karenge.');
+      }
+  } catch(e) {}
 
-  if(!name.trim() || !phone.trim()) return alert('Name aur Phone zaroori hai!');
+  // Sirf ek baar phone number pucho
+  const phone = prompt("Apna 10-digit phone number dalein (stock aane par WhatsApp karenge):");
+  if(phone === null) return; // Cancel dabaya
+  
+  if(!/^\d{10}$/.test(phone.trim())) return alert('Kripya sahi 10-digit number dalein!');
 
   showLoading();
   try{
@@ -2584,7 +2602,6 @@ async function requestStockAlert(pid){
     await setDoc(alertRef, { 
         productId: pid, 
         userId: currentUid, 
-        name: name.trim(),
         phone: phone.trim(), 
         notified: false, 
         createdAt: serverTimestamp() 
@@ -2598,7 +2615,6 @@ async function requestStockAlert(pid){
   }
   hideLoading();
 }
-
 async function loadMyStockAlerts(){
   if(!currentUid) return;
   try{
@@ -3800,7 +3816,79 @@ function loadAdminAds(){
 }
 async function toggleAdActive(id,current){try{await updateDoc(doc(db,'ads',id),{active:!current})}catch(e){alert('Error: '+e.message)}}
 async function deleteAd(id){if(!confirm('Delete this ad?'))return;try{await deleteDoc(doc(db,'ads',id));alert('✅ Deleted')}catch(e){alert('Error: '+e.message)}}
+let unsubStockAlerts;
 
+function loadAdminStockAlerts() {
+    const list = document.getElementById('adminStockAlertsList');
+    if(!list) return;
+    if(unsubStockAlerts) unsubStockAlerts();
+    
+    unsubStockAlerts = onSnapshot(collection(db, 'stock_alerts'), snap => {
+        if(snap.empty) {
+            list.innerHTML = '<div class="loading-row">Koi stock alert nahi hai.</div>';
+            return;
+        }
+        
+        let arr = snap.docs.map(d => ({id: d.id, ...d.data()}));
+        
+        // Group by Product ID
+        let grouped = {};
+        arr.forEach(a => {
+            if(!grouped[a.productId]) grouped[a.productId] = [];
+            grouped[a.productId].push(a);
+        });
+        
+        let html = '';
+        for(const [pid, alerts] of Object.entries(grouped)) {
+            const prod = categoriesCache.find(c => c.id === pid);
+            const pName = prod ? prod.name : 'Unknown/Deleted Product';
+            
+            html += `<div class="order-card" style="border: 1px solid var(--gold);">
+                <h4 style="color:var(--gold-dark);">📦 ${escapeHtml(pName)}</h4>
+                <div style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">Total Requests: ${alerts.length}</div>
+                <div>`;
+            
+            alerts.forEach(a => {
+                const cleanPhone = (a.phone || '').replace(/\D/g,'');
+                const waMsg = encodeURIComponent(`Hi! Aapne ${pName} ke liye stock alert lagaya tha. Ye product ab stock me aa gaya hai! Order karne ke liye yahan click karein: ${window.location.origin}?product=${pid}`);
+                
+                html += `<div style="display:flex; justify-content:space-between; align-items:center; background:var(--card2); padding:8px; border-radius:8px; margin-bottom:5px;">
+                    <div style="font-size:13px; font-weight:700;">📞 ${a.phone ? escapeHtml(a.phone) : 'No Number'}</div>
+                    <div style="display:flex; gap:5px;">
+                        ${a.phone ? `<button class="btn-small" style="background:#25D366; color:#fff; padding:4px 8px; font-size:11px;" onclick="window.open('https://wa.me/${cleanPhone}?text=${waMsg}', '_blank')">💬 WhatsApp</button>` : ''}
+                        <button class="btn-small" style="background:var(--danger); color:#fff; padding:4px 8px; font-size:11px;" onclick="deleteStockAlert('${a.id}')">🗑️</button>
+                    </div>
+                </div>`;
+            });
+            html += `</div></div>`;
+        }
+        
+        list.innerHTML = html;
+    });
+}
+
+async function deleteStockAlert(id) {
+    if(confirm('Delete this alert?')) {
+        await deleteDoc(doc(db, 'stock_alerts', id));
+    }
+}
+
+async function notifyAllStockAlerts() {
+    if(!confirm('Kya aap sabhi pending alerts ko "Notified" mark karna chahte hain?')) return;
+    showLoading();
+    try {
+        const snap = await getDocs(query(collection(db, 'stock_alerts'), where('notified', '==', false)));
+        if(snap.empty) { hideLoading(); return alert('Koi pending alert nahi hai.'); }
+        
+        for(const d of snap.docs) {
+            await updateDoc(d.ref, {notified: true});
+        }
+        alert(`✅ ${snap.size} alerts ko notified mark kar diya gaya!`);
+    } catch(e) { 
+        alert('Error: ' + e.message); 
+    }
+    hideLoading();
+}
 function loadAdminOrders(){
   const list = document.getElementById('adminOrdersList');
   if(!list) return;
@@ -5300,7 +5388,7 @@ const allHtmlFunctions = {
     updateReturnTracking, clearRecentSearches, showRecentSearches, openAdminChat, sendAdminChatMsg, answerQuestion, deleteQuestion,
     switchFilterTab, updateTempFilter, updateApplyButtonText, spinWheel, closeSpinWheel, loadAdminAds, toggleAdActive, deleteAd,
     selectDetailSize, selectDetailColor, handleCSVUpload, renderAccountUPI, triggerUpiPayment, closeUpiModal, confirmUpiPaid, requestPreOrderLocation, lookupPrePincodeDebounced, lookupPrePincode, selectPrePincode,
-    selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode, fillPreSavedAddress, loadPreSavedAddresses
+    selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode, fillPreSavedAddress, loadPreSavedAddresses, notifyAllStockAlerts, deleteStockAlert
 };
 
 Object.keys(allHtmlFunctions).forEach(key => {
