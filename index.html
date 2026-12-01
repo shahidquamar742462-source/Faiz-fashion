@@ -5069,21 +5069,6 @@ function closeUpiModal() {
     document.getElementById('upiDirectModal').style.display = 'none';
     window.pendingUpiOrder = null;
 }
-
-function triggerUpiPayment() {
-    if(!window.pendingUpiOrder || !upiId) return;
-    const amount = Math.round(window.pendingUpiOrder.total);
-    const orderCode = window.pendingUpiOrder.type === 'normal' ? window.pendingUpiOrder.data.orderCode : window.pendingUpiOrder.orderCode;
-    
-    const upiLink = `upi://pay?pa=${upiId}&pn=QUMO&am=${amount}&cu=INR&tn=${orderCode}`;
-    window.location.href = upiLink;
-}
-
-function closeUpiModal() {
-    document.getElementById('upiDirectModal').style.display = 'none';
-    window.pendingUpiOrder = null;
-}
-
 async function confirmUpiPaid() {
     if(!window.pendingUpiOrder) return;
     document.getElementById('upiDirectModal').style.display = 'none';
