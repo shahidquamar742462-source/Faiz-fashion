@@ -1922,6 +1922,12 @@ body.light #screen-shop .top-bar .voice-search-btn {
     <div class="input-group"><label>Approx Budget (₹)</label><input type="number" id="preBudget"></div>
     <div class="input-group"><label>Photo (Optional)</label><div class="photo-upload" onclick="document.getElementById('prePhoto').click()"><input type="file" id="prePhoto" accept="image/*" hidden onchange="previewPrePhoto(event)"><img id="prePhotoPreview" style="max-width:100%;max-height:100px;border-radius:8px;display:none;margin:0 auto"><div id="prePhotoPlaceholder">📷 Upload photo</div></div></div>
     <div class="input-group"><label>Voice Note</label><button class="voice-btn" id="voiceRecordBtn" onclick="toggleVoiceRecord()">🎤 Start Recording</button><audio id="voicePlayback" controls style="display:none;width:100%;margin-top:10px"></audio></div>
+    <div class="input-group" id="preSavedAddressGroup" style="display:none">
+      <label>Saved Address</label>
+      <select id="preSavedAddress" onchange="fillPreSavedAddress(this.value)">
+        <option value="">-- Select --</option>
+      </select>
+    </div>
     <div class="input-group"><label>Full Name</label><input type="text" id="preName" placeholder="Your Name"></div>
     <div class="input-group"><label>Phone</label><input type="tel" id="prePhone" maxlength="10" placeholder="10-digit mobile number"></div>
     <div class="input-group"><label>Building / House No.</label><input type="text" id="preBuilding" placeholder="Building name"></div>
@@ -2487,6 +2493,7 @@ const nav = document.getElementById('bottomNav');
   if(name==='shop'){renderShop();renderRecentlyViewed();renderNewArrivalsAndHot();renderDealsAndSuggested();checkSpinWheel();checkFirstOrderBonus()}
   if(name==='cart'){renderCart();}
   if(name==='orders'){loadCustomerOrders();updateRewardsDisplay();renderAdsCarousel()}
+  if(name==='preorder'){ loadPreSavedAddresses(); }
   if(name==='my-preorders')loadMyPreOrders();
   if(name==='addresses')renderAddressesScreen();
   if(name==='watchlist'){renderWatchlistGrid()}
@@ -4790,7 +4797,37 @@ else if(selectedPaymentMethod==='razorpay'){
 
 async function loadSavedAddresses(){const sel=document.getElementById('chkSavedAddress');if(!sel)return;sel.innerHTML='<option value="">-- Select --</option>';savedAddressesCache=[];const snap=await getDocs(collection(db,'users',currentUid,'addresses'));if(!snap.empty){document.getElementById('savedAddressGroup').style.display='block';snap.forEach(d=>{const a=d.data();savedAddressesCache.push({id:d.id,...a});const idx=savedAddressesCache.length-1;sel.innerHTML+=`<option value="${idx}">${escapeHtml(a.name)} - ${escapeHtml(a.address.substring(0,40))}</option>`})}else document.getElementById('savedAddressGroup').style.display='none'}
 function fillSavedAddress(v){if(v==='')return;const a=savedAddressesCache[parseInt(v)];if(!a)return;document.getElementById('chkName').value=a.name||'';document.getElementById('chkPhone').value=a.phone||'';document.getElementById('chkBuilding').value=a.building||'';document.getElementById('chkAddress').value=a.address||'';document.getElementById('chkLandmark').value=a.landmark||''}
-async function renderAddressesScreen(){const list=document.getElementById('addressesList');list.innerHTML='<div class="loading-row">Loading...</div>';const snap=await getDocs(collection(db,'users',currentUid,'addresses'));if(snap.empty){list.innerHTML='<div class="loading-row">No addresses</div>';return}let h='';snap.forEach(d=>{const a=d.data();h+=`<div class="address-item"><button class="addr-del" onclick="deleteAddress('${d.id}')">🗑️</button><div class="addr-name">${escapeHtml(a.name)}</div><div class="addr-text">${escapeHtml(a.phone)}<br>${escapeHtml((a.building||'')+(a.building?', ':'')+a.address)}</div></div>`});list.innerHTML=h}
+async function loadPreSavedAddresses(){
+  const sel=document.getElementById('preSavedAddress');
+  if(!sel)return;
+  sel.innerHTML='<option value="">-- Select --</option>';
+  savedAddressesCache=[];
+  const snap=await getDocs(collection(db,'users',currentUid,'addresses'));
+  if(!snap.empty){
+    document.getElementById('preSavedAddressGroup').style.display='block';
+    snap.forEach(d=>{
+      const a=d.data();
+      savedAddressesCache.push({id:d.id,...a});
+      const idx=savedAddressesCache.length-1;
+      sel.innerHTML+=`<option value="${idx}">${escapeHtml(a.name)} - ${escapeHtml(a.address.substring(0,40))}</option>`
+    })
+  } else {
+    document.getElementById('preSavedAddressGroup').style.display='none';
+  }
+}
+
+function fillPreSavedAddress(v){
+  if(v==='')return;
+  const a=savedAddressesCache[parseInt(v)];
+  if(!a)return;
+  document.getElementById('preName').value=a.name||'';
+  document.getElementById('prePhone').value=a.phone||'';
+  document.getElementById('preBuilding').value=a.building||'';
+  document.getElementById('preAddress').value=a.address||'';
+  document.getElementById('preLandmark').value=a.landmark||'';
+  if(document.getElementById('prePincode')) document.getElementById('prePincode').value = a.pincode || '';
+}
+  async function renderAddressesScreen(){const list=document.getElementById('addressesList');list.innerHTML='<div class="loading-row">Loading...</div>';const snap=await getDocs(collection(db,'users',currentUid,'addresses'));if(snap.empty){list.innerHTML='<div class="loading-row">No addresses</div>';return}let h='';snap.forEach(d=>{const a=d.data();h+=`<div class="address-item"><button class="addr-del" onclick="deleteAddress('${d.id}')">🗑️</button><div class="addr-name">${escapeHtml(a.name)}</div><div class="addr-text">${escapeHtml(a.phone)}<br>${escapeHtml((a.building||'')+(a.building?', ':'')+a.address)}</div></div>`});list.innerHTML=h}
 function showAddAddressForm(){document.getElementById('addAddressForm').style.display='block';document.getElementById('addAddressForm').scrollIntoView({behavior:'smooth'})}
 async function saveNewAddress(){const n=document.getElementById('addrName').value.trim(),p=document.getElementById('addrPhone').value.trim(),b=document.getElementById('addrBuilding').value.trim(),a=document.getElementById('addrText').value.trim(),l=document.getElementById('addrLandmark').value.trim();if(!n||!p||!a){alert('Required fields');return}if(!/^\d{10}$/.test(p)){alert('10 digit phone');return}await setDoc(doc(db,'users',currentUid,'addresses',Date.now().toString()),{name:n,phone:p,building:b,address:a,landmark:l});alert('✅ Saved!');['addrName','addrPhone','addrBuilding','addrText','addrLandmark'].forEach(id=>document.getElementById(id).value='');document.getElementById('addAddressForm').style.display='none';renderAddressesScreen()}
 async function deleteAddress(id){if(!confirm('Delete?'))return;await deleteDoc(doc(db,'users',currentUid,'addresses',id));renderAddressesScreen()}
@@ -5056,12 +5093,17 @@ async function submitReturnRequest(){
   hideLoading();
 }
 async function shareLocationFromOrder(orderId){if(!confirm('Share location?'))return;showLoading();try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:10000,enableHighAccuracy:true}));await updateDoc(doc(db,'orders',orderId),{latitude:pos.coords.latitude,longitude:pos.coords.longitude,locationShared:true});alert('✅ Shared!')}catch(e){alert('❌ Failed')}hideLoading()}
-function triggerUpiPayment() {
+function triggerUpiPayment(app) {
     if(!window.pendingUpiOrder || !upiId) return;
     const amount = Math.round(window.pendingUpiOrder.total);
     const orderCode = window.pendingUpiOrder.type === 'normal' ? window.pendingUpiOrder.data.orderCode : window.pendingUpiOrder.orderCode;
     
-    const upiLink = `upi://pay?pa=${upiId}&pn=QUMO&am=${amount}&cu=INR&tn=${orderCode}`;
+    let upiLink = `upi://pay?pa=${upiId}&pn=QUMO&am=${amount}&cu=INR&tn=${orderCode}`;
+
+    if(app === 'gpay') upiLink = `tez://upi/pay?pa=${upiId}&pn=QUMO&am=${amount}&cu=INR&tn=${orderCode}`;
+    else if(app === 'phonepe') upiLink = `phonepe://pay?pa=${upiId}&pn=QUMO&am=${amount}&cu=INR&tn=${orderCode}`;
+    else if(app === 'paytm') upiLink = `paytmmp://pay?pa=${upiId}&pn=QUMO&am=${amount}&cu=INR&tn=${orderCode}`;
+    
     window.location.href = upiLink;
 }
 
@@ -5193,7 +5235,7 @@ const allHtmlFunctions = {
     updateReturnTracking, clearRecentSearches, showRecentSearches, openAdminChat, sendAdminChatMsg, answerQuestion, deleteQuestion,
     switchFilterTab, updateTempFilter, updateApplyButtonText, spinWheel, closeSpinWheel, loadAdminAds, toggleAdActive, deleteAd,
     selectDetailSize, selectDetailColor, handleCSVUpload, renderAccountUPI, triggerUpiPayment, closeUpiModal, confirmUpiPaid, requestPreOrderLocation, lookupPrePincodeDebounced, lookupPrePincode, selectPrePincode,
-    selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode
+    selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode, fillPreSavedAddress, loadPreSavedAddresses
 };
 
 Object.keys(allHtmlFunctions).forEach(key => {
@@ -5256,9 +5298,12 @@ setTimeout(() => {
       <div style="font-size:12px; color:var(--text); margin-top:5px; font-weight:600;">To: <span id="upiDirectId">---</span></div>
     </div>
     
-    <button class="btn-primary" onclick="triggerUpiPayment()" style="width:100%; padding:15px; font-size:16px; margin-bottom:10px; background:linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); box-shadow:0 4px 15px rgba(79,172,254,0.3);">
-      Open UPI App to Pay
-    </button>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+      <button onclick="triggerUpiPayment('gpay')" class="btn-primary" style="background:#4285F4; padding:10px; font-size:14px; border-radius:8px;">GPay</button>
+      <button onclick="triggerUpiPayment('phonepe')" class="btn-primary" style="background:#5f259f; padding:10px; font-size:14px; border-radius:8px;">PhonePe</button>
+      <button onclick="triggerUpiPayment('paytm')" class="btn-primary" style="background:#00baf2; padding:10px; font-size:14px; border-radius:8px;">Paytm</button>
+      <button onclick="triggerUpiPayment('other')" class="btn-primary" style="background:#333; padding:10px; font-size:14px; border-radius:8px;">Other UPI</button>
+    </div>
     
     <div style="display:flex;gap:10px;margin-top:20px">
       <button class="btn-small" onclick="closeUpiModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text); width:100%; padding:12px;">Cancel</button>
