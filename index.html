@@ -2084,6 +2084,7 @@ body.light #screen-shop .top-bar .voice-search-btn {
 <!-- PRE-ORDER PAYMENT MODAL -->
 <div id="preOrderPayModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;padding:20px">
   <div style="background:var(--card);padding:20px;border-radius:16px;width:100%;max-width:400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+    
     <h3 style="margin-bottom:15px;color:var(--text); font-size: 18px;">💳 Select Payment Method</h3>
     
     <div class="input-group" style="margin-bottom: 20px;">
@@ -2091,7 +2092,9 @@ body.light #screen-shop .top-bar .voice-search-btn {
       <div style="font-size:28px;font-weight:900;color:var(--primary);" id="prePayAmount">₹0</div>
     </div>
     
-    <div class="payment-option selected" onclick="selectPrePayMethod('cod')" id="pre-pay-cod">
+    <div id="prePayOptions" style="display:flex; flex-direction:column; gap:10px;">
+      <!-- COD Option -->
+      <div class="payment-option selected" onclick="selectPrePayMethod('cod')" id="pre-pay-cod">
         <input type="radio" name="prepay" checked>
         <div>
           <div style="font-size:14px;font-weight:700">💵 Cash on Delivery</div>
@@ -2099,21 +2102,24 @@ body.light #screen-shop .top-bar .voice-search-btn {
           <div style="font-size:12px;color:var(--text);font-weight:800;margin-top:2px;">Convenience Charge: ₹<span id="preCodFeeText">0</span></div>
         </div>
       </div>
+      <!-- UPI Option -->
       <div class="payment-option" onclick="selectPrePayMethod('upi')" id="pre-pay-upi">
         <input type="radio" name="prepay">
         <div style="font-size:14px;font-weight:700">📱 UPI Direct</div>
       </div>
+      <!-- Razorpay Option -->
       <div class="payment-option" onclick="selectPrePayMethod('razorpay')" id="pre-pay-razorpay">
         <input type="radio" name="prepay">
         <div style="font-size:14px;font-weight:700">💳 Online (Razorpay)</div>
       </div>
     </div>
     
-    <div style="display:flex;gap:10px;margin-top:20px">
-      <button class="btn-small" onclick="closePrePayModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text);">Cancel</button>
-      <button class="btn-primary" style="flex:1;padding:12px;background:var(--grad-fk);color:#fff; font-size: 15px;" onclick="confirmPreOrderPayment()">Place Order</button>
+    <!-- Buttons ab alag se niche aayenge -->
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button class="btn-small" onclick="closePrePayModal()" style="background:var(--card2); border:1px solid var(--border); color:var(--text); width:50%; padding:12px;">Cancel</button>
+      <button class="btn-primary" style="width:50%; padding:12px; background:var(--grad-fk); color:#fff; font-size:15px; font-weight:800;" onclick="confirmPreOrderPayment()">Place Order</button>
     </div>
-  </div>
+</div>
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -4122,7 +4128,21 @@ function loadMyPreOrders(){
       if (o.deliveryOtp && ['Shipped', 'Out for Delivery'].includes(o.status)) {
           otpHtml = `<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${o.deliveryOtp}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Delivery boy ko ye code batayein</div></div>`;
       }
-      
+      let deliveryBoyHtml='';
+      if (o.deliveryBoy && o.deliveryBoy.name) {
+          const db = o.deliveryBoy; 
+          const phoneClean = (db.phone || '').replace(/\D/g,'');
+          deliveryBoyHtml = `<div class="delivery-boy-card" style="margin: 10px 0; padding: 12px; border-radius: 10px; background: rgba(52, 152, 219, 0.1); border: 1px solid #3498db;">
+            <div style="font-size:12px; color:#3498db; font-weight:800; margin-bottom:8px;">🛵 Delivery Partner</div>
+            <div style="font-weight:700; font-size:14px; margin-bottom:5px;">${escapeHtml(db.name)}</div>
+            ${db.phone ? `<div style="font-size:12px; color:var(--text-dim); margin-bottom:10px;">📞 ${escapeHtml(db.phone)}</div>` : ''}
+            <div style="display:flex; gap:6px;">
+              ${db.phone ? `<a href="tel:${phoneClean}" style="flex:1; text-decoration:none; text-align:center; padding:8px; background:var(--success); color:#fff; border-radius:6px; font-weight:800; font-size:12px;">📞 Call</a>` : ''}
+              ${db.phone ? `<a href="https://wa.me/${phoneClean}" target="_blank" style="flex:1; text-decoration:none; text-align:center; padding:8px; background:#25D366; color:#fff; border-radius:6px; font-weight:800; font-size:12px;">💬 Chat</a>` : ''}
+              ${o.latitude && o.longitude ? `<a href="https://www.google.com/maps?q=${o.latitude},${o.longitude}" target="_blank" style="flex:1; text-decoration:none; text-align:center; padding:8px; background:var(--text); color:#fff; border-radius:6px; font-weight:800; font-size:12px;">📍 Track</a>` : ''}
+            </div>
+          </div>`;
+      }  
       let locHtml = '';
       if (!o.latitude || !o.longitude) {
           locHtml = `<button onclick="sharePreOrderLocation('${o.id}')" style="width:100%;background:var(--gold);color:#000;border:none;padding:8px;border-radius:8px;margin-top:8px;font-weight:800;font-size:12px;cursor:pointer">📍 Share Current Location</button>`;
@@ -4132,7 +4152,7 @@ function loadMyPreOrders(){
       
       const acceptBtn=s==='Priced'?`<button class="btn-primary" style="margin-top:10px;padding:10px;font-size:14px;background:var(--grad-fk);color:#fff" onclick="acceptPreOrderPrice('${o.id}')">✅ Accept & Order</button>`:'';
       
-      return`<div class="order-card"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800">#${o.orderCode||'Pending'}</div><span class="order-status ${cls}">${s}</span></div><div style="font-size:11px;color:var(--text-dim);margin-bottom:5px">${date}</div>${timelineHtml}<p>${escapeHtml(o.description)}</p><div style="font-size:12px;color:var(--text-dim);margin-bottom:5px">Budget: ₹${o.budget||'N/A'}</div>${otpHtml}${priceHtml}${locHtml}${acceptBtn}</div>`;
+      return`<div class="order-card"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800">#${o.orderCode||'Pending'}</div><span class="order-status ${cls}">${s}</span></div><div style="font-size:11px;color:var(--text-dim);margin-bottom:5px">${date}</div>${timelineHtml}<p>${escapeHtml(o.description)}</p><div style="font-size:12px;color:var(--text-dim);margin-bottom:5px">Budget: ₹${o.budget||'N/A'}</div>${otpHtml}${deliveryBoyHtml}${priceHtml}${locHtml}${acceptBtn}</div>`;
     }).join('');
   });
 }
@@ -4685,39 +4705,28 @@ function calculateTotal(){
   const wEl=document.getElementById('chkWalletAmount');let wp=wEl?(parseFloat(wEl.value)||0):0;
   const maxW=Math.min(userWallet,afterPoints);if(wp>maxW)wp=maxW;
   
-  const ft=Math.max(0,afterPoints-wp);
+  const ft=Math.max(0,afterPoints-wp); // Ye base total hai (bina COD fee ke)
   
   document.getElementById('cartSubtotal').textContent='₹'+Math.round(subtotal);
   document.getElementById('cartDelivery').textContent=del===0&&ac>0?'FREE':'₹'+del;
   document.getElementById('cartPlatformFee').textContent='₹'+pf;
   document.getElementById('cartHandlingFee').textContent='₹'+hc;
-  document.getElementById('cartTotal').textContent='₹'+Math.round(ft);
-
-  // ✅ COD fee SIRF tab jab user ne actually COD select kiya ho
-  const isCodSelected = (typeof selectedPaymentMethod !== 'undefined' && selectedPaymentMethod === 'cod');
-  const currentCodFee = isCodSelected ? (Number(codFee) || 0) : 0;
-  const finalAmountWithCod = ft + currentCodFee;
+  
+  // ✅ 1. Cart page pe sirf base total dikhao (Bina COD fee ke)
+  document.getElementById('cartTotal').textContent='₹'+Math.round(ft); 
+  
+  // ✅ 2. Checkout page ke liye COD fee calculate karo
+  let currentCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
+  let finalAmountWithCod = ft + currentCodFee;
   
   if(document.getElementById('chkTotal')) {
       document.getElementById('chkTotal').textContent = '₹' + Math.round(finalAmountWithCod);
   }
-
-  // ✅ COD fee row bhi sirf COD select hone par dikhao
-  const codFeeDisplay = document.getElementById('codFeeDisplay');
-  if(codFeeDisplay) {
-      if (isCodSelected && currentCodFee > 0) {
-          codFeeDisplay.style.display = 'block';
-          codFeeDisplay.textContent = '₹' + currentCodFee;
-      } else {
-          codFeeDisplay.style.display = 'none';
-          codFeeDisplay.textContent = '';
-      }
-  }
-
+  
   const cr=document.getElementById('couponRow');
   if(cd>0){cr.style.display='flex';document.getElementById('couponDiscountAmt').textContent='-₹'+cd}else cr.style.display='none';
 
-  // Free Delivery Progress Bar (same as before)
+  // ✅ 3. WAPAS SE FREE DELIVERY PROGRESS BAR KA LOGIC (Jo maine galti se hata diya tha)
   const fdBanner = document.getElementById('freeDeliveryBanner');
   const fdText = document.getElementById('freeDeliveryText');
   const fdProgress = document.getElementById('freeDeliveryProgress');
@@ -4729,6 +4738,7 @@ function calculateTotal(){
               fdBanner.style.borderColor = 'var(--success)';
               fdText.innerHTML = `🎉 <b>Badhai ho!</b> Aapko FREE Delivery mil gayi hai.`;
               fdProgress.style.width = '100%';
+              fdProgress.style.background = 'var(--success)';
           } else {
               fdBanner.style.borderColor = 'var(--gold)';
               let remaining = freeDeliveryAbove - ac;
