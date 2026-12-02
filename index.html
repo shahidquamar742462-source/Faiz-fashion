@@ -4110,7 +4110,7 @@ function loadMyPreOrders(){
       const s = o.status || 'Pending';
       const cls = 'status-'+s;
       const steps=['Pending','Priced','Accepted','Processing','Packed','Shipped','Delivered'];
-      const ci = steps.indexOf(s); // 👈 Fix: steps.indexOf(s)
+      const ci = steps.indexOf(s); 
       
       let timelineHtml='';
       if(s!=='Cancelled'){
@@ -4128,8 +4128,10 @@ function loadMyPreOrders(){
       if (o.deliveryOtp && ['Shipped', 'Out for Delivery'].includes(o.status)) {
           otpHtml = `<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${o.deliveryOtp}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Delivery boy ko ye code batayein</div></div>`;
       }
+
+      // FIXED: Delivery Boy card now hides when delivered
       let deliveryBoyHtml='';
-      if (o.deliveryBoy && o.deliveryBoy.name) {
+      if (o.deliveryBoy && o.deliveryBoy.name && ['Shipped', 'Out for Delivery'].includes(o.status)) {
           const db = o.deliveryBoy; 
           const phoneClean = (db.phone || '').replace(/\D/g,'');
           deliveryBoyHtml = `<div class="delivery-boy-card" style="margin: 10px 0; padding: 12px; border-radius: 10px; background: rgba(52, 152, 219, 0.1); border: 1px solid #3498db;">
@@ -4142,7 +4144,8 @@ function loadMyPreOrders(){
               ${o.latitude && o.longitude ? `<a href="https://www.google.com/maps?q=${o.latitude},${o.longitude}" target="_blank" style="flex:1; text-decoration:none; text-align:center; padding:8px; background:var(--text); color:#fff; border-radius:6px; font-weight:800; font-size:12px;">📍 Track</a>` : ''}
             </div>
           </div>`;
-      }  
+      }
+      
       let locHtml = '';
       if (!o.latitude || !o.longitude) {
           locHtml = `<button onclick="sharePreOrderLocation('${o.id}')" style="width:100%;background:var(--gold);color:#000;border:none;padding:8px;border-radius:8px;margin-top:8px;font-weight:800;font-size:12px;cursor:pointer">📍 Share Current Location</button>`;
@@ -5023,20 +5026,25 @@ function renderOrderDetail(){
   let timelineHtml='';
   if(order.status!=='Cancelled'){ timelineHtml=`<div class="timeline">${steps.map((step,idx)=>{ let cls='';if(idx<ci)cls='completed';else if(idx===ci)cls='active'; const icons={Pending:'📝',Processing:'📦',Shipped:'🚚','Out for Delivery':'🛵',Delivered:'🏠'}; const icon=cls==='completed'?'✓':icons[step]; return `<div class="timeline-step ${cls}"><div class="timeline-dot">${icon}</div><div class="timeline-text">${step}</div></div>`; }).join('')}</div>`; }
   else { timelineHtml=`<div style="text-align:center;padding:15px;background:rgba(231,76,60,0.1);border:1px dashed var(--danger);border-radius:8px;margin:10px 0"><span style="color:var(--danger);font-weight:800">❌ Order Cancelled</span>${order.cancelReason?`<div style="font-size:11px;color:var(--text-dim);margin-top:4px">Reason: ${escapeHtml(order.cancelReason)}</div>`:''}</div>`; }
+  
   let otpHtml='';
   if(order.deliveryOtp && ['Shipped','Out for Delivery'].includes(order.status)){
     otpHtml=`<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${order.deliveryOtp}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Delivery boy ko ye code batayein</div></div>`;
   }
- let deliveryBoyHtml='';
-if (o.deliveryBoy && o.deliveryBoy.name && ['Shipped', 'Out for Delivery'].includes(o.status)) {
+  
+  // Delivery Boy card for Normal Order
+  let deliveryBoyHtml='';
+  if(order.deliveryBoy && order.deliveryBoy.name && ['Shipped','Out for Delivery'].includes(order.status)){
     const db = order.deliveryBoy; const phoneClean = (db.phone||'').replace(/\D/g,'');
     deliveryBoyHtml = `<div class="delivery-boy-card"><div style="font-size:12px;color:#3498db;font-weight:800;margin-bottom:8px">🛵 Delivery Partner</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">${escapeHtml(db.name)}</div>${db.phone ? `<div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">📞 ${escapeHtml(db.phone)}</div>` : ''}<div style="display:flex;gap:6px">${db.phone ? `<a href="tel:${phoneClean}" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:var(--success);color:#fff;border-radius:6px;font-weight:800;font-size:12px">📞 Call</a>` : ''}${db.phone ? `<a href="https://wa.me/${phoneClean}" target="_blank" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:#25D366;color:#fff;border-radius:6px;font-weight:800;font-size:12px">💬 Chat</a>` : ''}${order.latitude && order.longitude ? `<a href="https://www.google.com/maps?q=${order.latitude},${order.longitude}" target="_blank" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:var(--text);color:#fff;border-radius:6px;font-weight:800;font-size:12px">📍 Track</a>` : ''}</div></div>`;
   }
+  
   let actionsHtml='';
   if(['Pending','Processing'].includes(order.status)){ actionsHtml += `<button class="btn-small" style="background:rgba(231,76,60,0.1);border:1px solid var(--danger);color:var(--danger);width:100%;margin-bottom:8px;font-weight:800" onclick="openCancelModal('${order.id}')">❌ Cancel Order</button>`; }
   if(order.status==='Delivered' && !order.returnStatus){ const deliveredTime=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()); const daysPassed=(Date.now()-deliveredTime)/(1000*60*60*24); if(daysPassed<=7){ const retItems=order.items.filter(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'}); if(retItems.length>0){ actionsHtml += `<button class="btn-small" style="background:var(--card);border:1px solid var(--text);color:var(--text);width:100%;margin-bottom:8px;font-weight:800" onclick="openReturnModal('${order.id}')">🔄 Return / Exchange</button>`; } } }
   if(order.returnStatus){ actionsHtml += `<div style="font-size:12px;color:var(--text);padding:10px;background:var(--card2);border-radius:8px;margin-bottom:8px;text-align:center;font-weight:700"><b>Return Status: ${order.returnStatus}</b></div>`; }
   actionsHtml += `<button class="btn-small" style="background:#25D366;color:#fff;border:none;width:100%;margin-bottom:8px;font-weight:800" onclick="contactWhatsApp('Order ID: #${order.orderCode || order.id.slice(-8).toUpperCase()} - Status: ${order.status}')">💬 WhatsApp Support</button>`;
+  
   cont.innerHTML=`
     <div class="settings-section">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:5px">
@@ -5051,7 +5059,6 @@ if (o.deliveryBoy && o.deliveryBoy.name && ['Shipped', 'Out for Delivery'].inclu
     </div>
   `;
 }
-
 function openReviewForProduct(productId){ const p=categoriesCache.find(c=>c.id===productId); if(!p)return alert('Product not available'); currentDetailProduct=p; openReviewForm(); }
 
 function renderCustomerOrders(){
