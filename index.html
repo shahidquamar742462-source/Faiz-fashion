@@ -4711,8 +4711,6 @@ function calculateTotal(){
   document.getElementById('cartDelivery').textContent=del===0&&ac>0?'FREE':'₹'+del;
   document.getElementById('cartPlatformFee').textContent='₹'+pf;
   document.getElementById('cartHandlingFee').textContent='₹'+hc;
-  
-  // ✅ 1. Cart page pe sirf base total dikhao (Bina COD fee ke)
   document.getElementById('cartTotal').textContent='₹'+Math.round(ft); 
   
   // ✅ 2. Checkout page ke liye COD fee calculate karo
@@ -5029,8 +5027,8 @@ function renderOrderDetail(){
   if(order.deliveryOtp && ['Shipped','Out for Delivery'].includes(order.status)){
     otpHtml=`<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${order.deliveryOtp}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Delivery boy ko ye code batayein</div></div>`;
   }
-  let deliveryBoyHtml='';
-  if(order.deliveryBoy && order.deliveryBoy.name && ['Shipped','Out for Delivery'].includes(order.status)){
+ let deliveryBoyHtml='';
+if (o.deliveryBoy && o.deliveryBoy.name && ['Shipped', 'Out for Delivery'].includes(o.status)) {
     const db = order.deliveryBoy; const phoneClean = (db.phone||'').replace(/\D/g,'');
     deliveryBoyHtml = `<div class="delivery-boy-card"><div style="font-size:12px;color:#3498db;font-weight:800;margin-bottom:8px">🛵 Delivery Partner</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">${escapeHtml(db.name)}</div>${db.phone ? `<div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">📞 ${escapeHtml(db.phone)}</div>` : ''}<div style="display:flex;gap:6px">${db.phone ? `<a href="tel:${phoneClean}" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:var(--success);color:#fff;border-radius:6px;font-weight:800;font-size:12px">📞 Call</a>` : ''}${db.phone ? `<a href="https://wa.me/${phoneClean}" target="_blank" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:#25D366;color:#fff;border-radius:6px;font-weight:800;font-size:12px">💬 Chat</a>` : ''}${order.latitude && order.longitude ? `<a href="https://www.google.com/maps?q=${order.latitude},${order.longitude}" target="_blank" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:var(--text);color:#fff;border-radius:6px;font-weight:800;font-size:12px">📍 Track</a>` : ''}</div></div>`;
   }
