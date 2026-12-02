@@ -1155,24 +1155,58 @@ body.light #screen-shop .top-bar .voice-search-btn {
     <p class="tagline">Wear Your Style</p>
     <div class="box-grid" style="margin-top:10px">
       <button class="box-btn" onclick="showScreen('customer-login')"><div class="box-icon">🛍️</div><div class="box-title">Customer Login</div><div class="box-sub">Browse & Shop</div></button>
-      <button class="box-btn" style="background:var(--grad-fk);color:#fff" onclick="installPWA()"><div class="box-icon">📥</div><div class="box-title" style="color:#fff;-webkit-text-fill-color:#fff;">Install App</div><div class="box-sub" style="color:#ffebee">Add to Home Screen</div></button>
-    </div>
-  </div>
+</div>
 </div>
 
 <div id="screen-customer-login" class="screen">
   <div class="header"><button class="back-btn" onclick="showScreen('landing')">←</button><h2>Customer Login</h2></div>
   <div class="form-container">
     <p style="text-align:center;color:var(--text-dim);font-size:14px;margin-bottom:20px">Order tracking, wallet aur exclusive rewards ke liye login karein.</p>
-    <button onclick="loginWithGoogle()" style="width:100%;background:#fff;color:#000;border:1px solid #ddd;border-radius:12px;padding:14px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;cursor:pointer">
+    
+    <div class="input-group"><label>Email ID</label><input type="email" id="custLoginEmail" placeholder="Enter your email"></div>
+    <div class="input-group"><label>Password</label><input type="password" id="custLoginPassword" placeholder="Enter password"></div>
+    
+    <button class="btn-primary" onclick="handleCustomerLogin()">Login</button>
+    
+    <div style="display:flex; justify-content:space-between; margin-top:15px; margin-bottom:20px;">
+      <button class="btn-link" style="width:auto; padding:0; text-decoration:none; color:var(--primary); font-weight:800;" onclick="showScreen('customer-forgot')">Forgot Password?</button>
+      <button class="btn-link" style="width:auto; padding:0; text-decoration:none; color:var(--text); font-weight:800;" onclick="showScreen('customer-signup')">Create Account</button>
+    </div>
+
+    <!-- Google Login Section -->
+    <div style="text-align:center;color:var(--text-dim);margin-bottom:15px;font-size:12px;font-weight:700">OR</div>
+    <button onclick="loginWithGoogle()" style="width:100%;background:#fff;color:#000;border:1px solid #ddd;border-radius:12px;padding:14px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer">
       <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
       Continue with Google
     </button>
-    <div style="text-align:center;color:var(--text-dim);margin-bottom:20px;font-size:12px;font-weight:700">OR</div>
-    <button onclick="loginWithAnonymous()" style="width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;cursor:pointer">
-      👤 Sign in without login
-    </button>
+
     <div id="custLoginError" class="error-msg"></div>
+  </div>
+</div>
+<!-- 2. CUSTOMER SIGNUP SCREEN -->
+<div id="screen-customer-signup" class="screen">
+  <div class="header"><button class="back-btn" onclick="showScreen('customer-login')">←</button><h2>Create Account</h2></div>
+  <div class="form-container">
+    <div class="input-group"><label>Full Name</label><input type="text" id="custSignupName" placeholder="Enter your name"></div>
+    <div class="input-group"><label>Email ID</label><input type="email" id="custSignupEmail" placeholder="Enter your email"></div>
+    <div class="input-group"><label>Password</label><input type="password" id="custSignupPassword" placeholder="Create a password (min 6 chars)"></div>
+    <div class="input-group"><label>Confirm Password</label><input type="password" id="custSignupConfirmPassword" placeholder="Confirm your password"></div>
+    
+    <button class="btn-primary" onclick="handleCustomerSignup()">Sign Up</button>
+    
+    <button class="btn-link" style="text-align:center; margin-top:15px; color:var(--text);" onclick="showScreen('customer-login')">Already have an account? Login</button>
+    <div id="custSignupError" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- 3. CUSTOMER FORGOT PASSWORD SCREEN -->
+<div id="screen-customer-forgot" class="screen">
+  <div class="header"><button class="back-btn" onclick="showScreen('customer-login')">←</button><h2>Reset Password</h2></div>
+  <div class="form-container">
+    <p style="text-align:center;color:var(--text-dim);font-size:14px;margin-bottom:20px">Apna registered email dalein, hum aapko reset link bhej denge.</p>
+    <div class="input-group"><label>Email ID</label><input type="email" id="custForgotEmail" placeholder="Enter your email"></div>
+    <button class="btn-primary" onclick="handleCustomerForgot()">Send Reset Link</button>
+    <div id="custForgotError" class="error-msg"></div>
   </div>
 </div>
 
@@ -2123,7 +2157,7 @@ body.light #screen-shop .top-bar .voice-search-btn {
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, addDoc, query, where, updateDoc, increment, orderBy, runTransaction, limit, startAfter, documentId } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e"};
@@ -3069,7 +3103,70 @@ function checkDeepLink(){ const params = new URLSearchParams(window.location.sea
 async function loginWithGoogle(){ showLoading(); const provider=new GoogleAuthProvider(); try{await signInWithPopup(auth,provider)}catch(e){alert("Login Failed: "+e.message)} hideLoading(); }
 async function loginWithAnonymous(){ showLoading(); try{await signInAnonymously(auth)}catch(e){alert("Login Failed: "+e.message)} hideLoading(); }
 async function handleLogin(){const p=document.getElementById('loginPassword').value;try{if(auth.currentUser)await signOut(auth);await signInWithEmailAndPassword(auth,ADMIN_EMAIL,p);document.getElementById('loginPassword').value='';document.getElementById('loginError').textContent=''}catch(e){document.getElementById('loginError').textContent='❌ Wrong password!'}}
-async function handleLogout(){await signOut(auth)}
+// 1. Customer Login Logic
+async function handleCustomerLogin(){
+  const email = document.getElementById('custLoginEmail').value.trim();
+  const password = document.getElementById('custLoginPassword').value;
+  const err = document.getElementById('custLoginError');
+  if(!email || !password) { err.textContent = 'Email and Password required'; return; }
+  
+  showLoading();
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    err.textContent = '';
+  } catch(e) {
+    err.textContent = '❌ ' + (e.code === 'auth/wrong-password' ? 'Wrong Password' : e.code === 'auth/user-not-found' ? 'User not found' : e.message);
+  }
+  hideLoading();
+}
+
+// 2. Customer Signup Logic
+async function handleCustomerSignup(){
+  const name = document.getElementById('custSignupName').value.trim();
+  const email = document.getElementById('custSignupEmail').value.trim();
+  const pass = document.getElementById('custSignupPassword').value;
+  const confirmPass = document.getElementById('custSignupConfirmPassword').value;
+  const err = document.getElementById('custSignupError');
+  
+  if(!name || !email || !pass) { err.textContent = 'All fields required'; return; }
+  if(pass.length < 6) { err.textContent = 'Password must be 6 characters'; return; }
+  if(pass !== confirmPass) { err.textContent = 'Passwords do not match'; return; }
+  
+  showLoading();
+  try {
+    const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+    // Name save karo profile me
+    await updateProfile(userCred.user, { displayName: name });
+    // Database me user create karo
+    await setDoc(doc(db, 'users', userCred.user.uid), {
+        firstName: name, email: email, points: 0, walletBalance: 0, createdAt: serverTimestamp()
+    }, { merge: true });
+    
+    alert('✅ Account Created!');
+    err.textContent = '';
+  } catch(e) {
+    err.textContent = '❌ ' + (e.code === 'auth/email-already-in-use' ? 'Email already registered. Please Login.' : e.message);
+  }
+  hideLoading();
+}
+
+// 3. Customer Forgot Password Logic
+async function handleCustomerForgot(){
+  const email = document.getElementById('custForgotEmail').value.trim();
+  const err = document.getElementById('custForgotError');
+  if(!email) { err.textContent = 'Email required'; return; }
+  
+  showLoading();
+  try {
+    await sendPasswordResetEmail(auth, email);
+    alert('✅ Password reset link aapke email par bhej diya gaya hai. Inbox check karein.');
+    showScreen('customer-login');
+  } catch(e) {
+    err.textContent = '❌ ' + e.message;
+  }
+  hideLoading();
+}
+  async function handleLogout(){await signOut(auth)}
 async function handleReset() {
   const c = document.getElementById('securityCode').value;
   if(c === atob("R3VsYWI3MkAjKys=")) {
@@ -5414,7 +5511,8 @@ const allHtmlFunctions = {
     updateReturnTracking, clearRecentSearches, showRecentSearches, openAdminChat, sendAdminChatMsg, answerQuestion, deleteQuestion,
     switchFilterTab, updateTempFilter, updateApplyButtonText, spinWheel, closeSpinWheel, loadAdminAds, toggleAdActive, deleteAd,
     selectDetailSize, selectDetailColor, handleCSVUpload, renderAccountUPI, triggerUpiPayment, closeUpiModal, confirmUpiPaid, requestPreOrderLocation, lookupPrePincodeDebounced, lookupPrePincode, selectPrePincode,
-    selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode, fillPreSavedAddress, loadPreSavedAddresses, notifyAllStockAlerts, deleteStockAlert
+    selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode, fillPreSavedAddress, loadPreSavedAddresses, notifyAllStockAlerts, deleteStockAlert,
+   handleCustomerLogin, handleCustomerSignup, handleCustomerForgot
 };
 
 Object.keys(allHtmlFunctions).forEach(key => {
