@@ -1192,7 +1192,12 @@ body.light #screen-shop .top-bar .voice-search-btn {
     <div class="input-group"><label>Email ID</label><input type="email" id="custSignupEmail" placeholder="Enter your email"></div>
     <div class="input-group"><label>Password</label><input type="password" id="custSignupPassword" placeholder="Create a password (min 6 chars)"></div>
     <div class="input-group"><label>Confirm Password</label><input type="password" id="custSignupConfirmPassword" placeholder="Confirm your password"></div>
-    
+    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:15px; margin-top:10px;">
+      <input type="checkbox" id="signupConsent" style="width:18px; height:18px; margin-top:3px; accent-color:var(--primary);">
+      <label for="signupConsent" style="font-size:12px; color:var(--text-dim); line-height:1.4;">
+        I agree to the <a href="https://your-website.com/terms.html" target="_blank" style="color:var(--primary); font-weight:bold;">Terms & Conditions</a> and <a href="https://your-website.com/privacy.html" target="_blank" style="color:var(--primary); font-weight:bold;">Privacy Policy</a>. I confirm that I am 18 years or older.
+      </label>
+    </div>
     <button class="btn-primary" onclick="handleCustomerSignup()">Sign Up</button>
     
     <button class="btn-link" style="text-align:center; margin-top:15px; color:var(--text);" onclick="showScreen('customer-login')">Already have an account? Login</button>
@@ -1743,8 +1748,7 @@ body.light #screen-shop .top-bar .voice-search-btn {
       <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 15px;" id="accountUpiIdText"></div>
       <a id="downloadQrBtn" href="" download="QUMO_UPI_QR.png" class="btn-small" style="text-decoration: none; display: inline-block; padding: 10px 15px; background: var(--card2); color: var(--text); border-radius: 8px; font-weight: 700;">⬇️ Download QR</a>
     </div>
-
-  </div>
+ </div>
 </div>
 
 <!-- NEW: PROFILE DETAILS SCREEN -->
@@ -1770,6 +1774,9 @@ body.light #screen-shop .top-bar .voice-search-btn {
     <!-- Logout Button at bottom of profile -->
     <div style="margin-top:30px; padding-top:20px; border-top:1px solid var(--border);">
       <button class="btn-primary" style="background:var(--danger); color:#fff; box-shadow:none;" onclick="handleLogout()">🚪 Logout</button>
+      <button class="btn-primary" style="background:#fff; border:1px solid var(--danger); color:var(--danger); margin-bottom:15px; padding:15px; border-radius:16px; font-weight:800;" onclick="deleteCustomerAccount()">
+      🗑️ Delete My Account
+    </button>
     </div>
   </div>
 </div>
@@ -3123,6 +3130,11 @@ async function handleCustomerLogin(){
 
 // 2. Customer Signup Logic
 async function handleCustomerSignup(){
+  const isConsented = document.getElementById('signupConsent').checked;
+  if(!isConsented) {
+      document.getElementById('custSignupError').textContent = 'Please agree to the Terms & Conditions and confirm you are 18+.';
+      return;
+  }
   const name = document.getElementById('custSignupName').value.trim();
   const email = document.getElementById('custSignupEmail').value.trim();
   const pass = document.getElementById('custSignupPassword').value;
@@ -3168,6 +3180,44 @@ async function handleCustomerForgot(){
   hideLoading();
 }
   async function handleLogout(){await signOut(auth)}
+  async function deleteCustomerAccount() {
+    if(!confirm('Kya aap sach me apna account delete karna chahte hain? Aapka saara data (Orders, Cart, Address) hamesha ke liye delete ho jayega.')) return;
+    if(!confirm('Aakhri baar puchh rahe hain: Kya aap Delete karna chahte hain?')) return;
+    
+    showLoading();
+    try {
+        const user = auth.currentUser;
+        if (!user) throw new Error("Not logged in");
+
+        // 1. Delete Cart items
+        const cartSnap = await getDocs(collection(db, 'users', currentUid, 'cart'));
+        for (const d of cartSnap.docs) await deleteDoc(d.ref);
+
+        // 2. Delete Watchlist items
+        const watchSnap = await getDocs(collection(db, 'users', currentUid, 'watchlist'));
+        for (const d of watchSnap.docs) await deleteDoc(d.ref);
+
+        // 3. Delete Addresses
+        const addrSnap = await getDocs(collection(db, 'users', currentUid, 'addresses'));
+        for (const d of addrSnap.docs) await deleteDoc(d.ref);
+
+        // 4. Delete User Profile Document
+        await deleteDoc(doc(db, 'users', currentUid));
+
+        // 5. Delete Auth Account
+        await user.delete();
+        
+        alert('Aapka account aur saara data permanently delete kar diya gaya hai.');
+        showScreen('landing');
+    } catch (e) {
+        if (e.code === 'auth/requires-recent-login') {
+            alert('Security reasons ki wajah se, kripya logout karke dobara login karein aur fir account delete karein.');
+        } else {
+            alert('Error: ' + e.message);
+        }
+    }
+    hideLoading();
+}
 async function handleReset() {
   const c = document.getElementById('securityCode').value;
   if(c === atob("R3VsYWI3MkAjKys=")) {
@@ -5573,7 +5623,7 @@ const allHtmlFunctions = {
     switchFilterTab, updateTempFilter, updateApplyButtonText, spinWheel, closeSpinWheel, loadAdminAds, toggleAdActive, deleteAd,
     selectDetailSize, selectDetailColor, handleCSVUpload, renderAccountUPI, triggerUpiPayment, closeUpiModal, confirmUpiPaid, requestPreOrderLocation, lookupPrePincodeDebounced, lookupPrePincode, selectPrePincode,
     selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode, fillPreSavedAddress, loadPreSavedAddresses, notifyAllStockAlerts, deleteStockAlert,
-   handleCustomerLogin, handleCustomerSignup, handleCustomerForgot, handleLogin, handleReset
+   handleCustomerLogin, handleCustomerSignup, handleCustomerForgot, handleLogin, handleReset, deletCustomerAccount
 };
 
 Object.keys(allHtmlFunctions).forEach(key => {
