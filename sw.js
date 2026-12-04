@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faiz-fashion-v127';
+const CACHE_NAME = 'faiz-fashion-v128';
 const ASSETS = ['./', './index.html', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
