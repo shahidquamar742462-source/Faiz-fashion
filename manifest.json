@@ -1,8 +1,7 @@
 {
-  "id": "/",
-  "name": "QUMO",
+  "name": "QUMO - Wear Your Style",
   "short_name": "QUMO",
-  "description": "Premium Fashion Store",
+  "description": "Premium Fashion Store for Men, Women, and Kids.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
