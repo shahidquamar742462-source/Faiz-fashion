@@ -2164,6 +2164,26 @@ body.light #screen-shop .top-bar .voice-search-btn {
 </div>
 </div>
 <script type="module">
+  // 👇 PUSH NOTIFICATION CODE SHURU 👇
+import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+async function setupPushNotifications() {
+    try {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+            const messaging = getMessaging(app);
+            // Yahan apni VAPID key dalein jo aapne Firebase se copy ki thi
+            const token = await getToken(messaging, { vapidKey: 'BODY90YXYHo0t81vkp1EiJw9-SHy9rPMrvE29X-gSqfVb1h9OTEPNpPeB6LjJnCCzrj6zpauqdF8du4REDxhfi0' });
+            console.log("FCM Token:", token); 
+            // Aap chaho toh is token ko Firestore me save kar sakte ho taaki admin yahan se notification bhej sake
+        }
+    } catch (error) {
+        console.log("Notification Error:", error);
+    }
+}
+
+// App load hone ke thodi der baad permission mange
+setTimeout(setupPushNotifications, 5000);
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, addDoc, query, where, updateDoc, increment, orderBy, runTransaction, limit, startAfter, documentId } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
