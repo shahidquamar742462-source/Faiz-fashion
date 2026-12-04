@@ -4365,7 +4365,15 @@ function loadMyPreOrders(){
       }
       
       const acceptBtn=s==='Priced'?`<button class="btn-primary" style="margin-top:10px;padding:10px;font-size:14px;background:var(--grad-fk);color:#fff" onclick="acceptPreOrderPrice('${o.id}')">✅ Accept & Order</button>`:'';
-      
+      // 👇 NAYA: Payment Status Badge Logic 👇
+      let payBadgeHtml = '';
+      if (o.paymentStatus === 'Paid') {
+          payBadgeHtml = `<div style="background:rgba(46,204,113,0.15); color:var(--success); padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; display:inline-block; margin-top:5px;">✅ Paid via UPI</div>`;
+      } else if (o.paymentStatus === 'Pending Verification') {
+          payBadgeHtml = `<div style="background:rgba(52,152,219,0.15); color:#3498db; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; display:inline-block; margin-top:5px;">⏳ UPI Verification Pending</div>`;
+      } else if (o.paymentMethod === 'cod') {
+          payBadgeHtml = `<div style="background:rgba(243,156,18,0.15); color:#f39c12; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; display:inline-block; margin-top:5px;">💵 Cash on Delivery</div>`;
+      }
       return`<div class="order-card"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800">#${o.orderCode||'Pending'}</div><span class="order-status ${cls}">${s}</span></div><div style="font-size:11px;color:var(--text-dim);margin-bottom:5px">${date}</div>${timelineHtml}<p>${escapeHtml(o.description)}</p><div style="font-size:12px;color:var(--text-dim);margin-bottom:5px">Budget: ₹${o.budget||'N/A'}</div>${otpHtml}${deliveryBoyHtml}${priceHtml}${locHtml}${acceptBtn}</div>`;
     }).join('');
   });
@@ -5224,7 +5232,7 @@ function openOrderDetail(orderId){currentOrderDetailId=orderId;showScreen('order
 function renderOrderDetail(){
   const order=allOrdersCache.find(o=>o.id===currentOrderDetailId);
   const cont=document.getElementById('orderDetailContent');
-  if(!order){cont.innerHTML='<div class="loading-row">Order not found</div>';return}
+ if(!order){cont.innerHTML='<div class="loading-row">Order not found</div>';return}
   const date=order.date?new Date(order.date.toMillis()).toLocaleDateString():'';
   const itemsHtml=order.items.map((i,idx)=>{
     const v=[i.size?`Size: ${i.size}`:'',i.color?`Color: ${i.color}`:''].filter(Boolean).join(' | ');
@@ -5255,11 +5263,21 @@ function renderOrderDetail(){
   if(order.status==='Delivered' && !order.returnStatus){ const deliveredTime=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()); const daysPassed=(Date.now()-deliveredTime)/(1000*60*60*24); if(daysPassed<=7){ const retItems=order.items.filter(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'}); if(retItems.length>0){ actionsHtml += `<button class="btn-small" style="background:var(--card);border:1px solid var(--text);color:var(--text);width:100%;margin-bottom:8px;font-weight:800" onclick="openReturnModal('${order.id}')">🔄 Return / Exchange</button>`; } } }
   if(order.returnStatus){ actionsHtml += `<div style="font-size:12px;color:var(--text);padding:10px;background:var(--card2);border-radius:8px;margin-bottom:8px;text-align:center;font-weight:700"><b>Return Status: ${order.returnStatus}</b></div>`; }
   actionsHtml += `<button class="btn-small" style="background:#25D366;color:#fff;border:none;width:100%;margin-bottom:8px;font-weight:800" onclick="contactWhatsApp('Order ID: #${order.orderCode || order.id.slice(-8).toUpperCase()} - Status: ${order.status}')">💬 WhatsApp Support</button>`;
-  
+   // 👇 NAYA: Normal Order Payment Badge 👇
+  let payBadgeHtml = '';
+  if (order.paymentStatus === 'Paid') {
+      payBadgeHtml = `<span style="background:var(--success); color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:800; margin-left:5px;">✅ PAID (${(order.paymentMethod || 'UPI').toUpperCase()})</span>`;
+  } else if (order.paymentStatus === 'Pending Verification') {
+      payBadgeHtml = `<span style="background:#339af0; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:800; margin-left:5px;">⏳ UPI VERIFYING</span>`;
+  } else if (order.paymentMethod === 'cod') {
+      payBadgeHtml = `<span style="background:#f39c12; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:800; margin-left:5px;">💵 COD</span>`;
+  }
   cont.innerHTML=`
     <div class="settings-section">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:5px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:5px"><div>
         <div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800">#${order.orderCode||order.id.slice(-8).toUpperCase()}</div>
+        ${payBadgeHtml}
+        </div>
         <span style="color:var(--text);font-weight:800;font-size:16px">₹${order.total}</span>
       </div>
       <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">${date}</div>
