@@ -3025,6 +3025,11 @@ function getAdminOrderCardHTML(o) {
   const orderIdBadge=`<div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800;margin-bottom:5px">#${o.orderCode||o.id.slice(-8).toUpperCase()}</div>`;
   const walletInfo=(o.walletUsed&&o.walletUsed>0)?`<span style="background:rgba(46,204,113,0.15);color:var(--success);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;margin-left:5px">💰-₹${Math.round(o.walletUsed)}</span>`:'';
   let payBadge = '';
+  // Admin ke liye UPI Payment Verify karne ka button
+  let verifyPaymentBtn = '';
+  if (o.paymentStatus === 'Pending Verification') {
+      verifyPaymentBtn = `<button class="btn-small" style="background:var(--success);color:#fff;font-weight:800;width:100%;margin-top:8px" onclick="markOrderAsPaid('${o.id}')">✅ Verify & Mark as Paid</button>`;
+  }
   const pMethod = o.paymentMethod || 'cod';
   const pStatus = o.paymentStatus || 'Pending';
   
@@ -3052,7 +3057,7 @@ function getAdminOrderCardHTML(o) {
   </div>` : '';
 
   return`<div class="order-card">
-    <div style="display:flex;justify-content:space-between;align-items:start"><div>${orderIdBadge}${payBadge}${walletInfo}<h4>${escapeHtml(o.customerName)} - ₹${o.total}</h4></div><div style="display:flex;gap:5px"><button onclick="printInvoice('${o.id}')" style="background:none;border:none;color:var(--text);font-size:16px;cursor:pointer">🖨️</button><button onclick="deleteOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:start"><div>${orderIdBadge}${payBadge}${verifyPaymentBtn}${walletInfo}<h4>${escapeHtml(o.customerName)} - ₹${o.total}</h4></div><div style="display:flex;gap:5px"><button onclick="printInvoice('${o.id}')" style="background:none;border:none;color:var(--text);font-size:16px;cursor:pointer">🖨️</button><button onclick="deleteOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div></div>
     <p>📞 ${escapeHtml(o.phone)} | 📍 ${escapeHtml((o.building?o.building+', ':'')+o.address)}</p><p>📅 ${date} | ${otpDisplay}</p>
     ${(o.latitude&&o.longitude)?`<button onclick="window.open('https://www.google.com/maps?q=${o.latitude},${o.longitude}','_blank')" style="background:var(--success);color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;margin-top:5px">📍 View Location</button>`:''}
     <div class="order-items-list">${itemsHtml}</div>
@@ -3066,15 +3071,48 @@ function getAdminOrderCardHTML(o) {
   </div>`;
 }
   
-                                                                                             
-  
+  async function markOrderAsPaid(id) {
+    if(!isAdminUser) return alert('❌ Only Admin can do this.');
+    if(!confirm('Kya aapne bank/UPI me payment check kar li hai?')) return;
+    
+    showLoading();
+    try {
+        await updateDoc(doc(db, 'orders', id), { 
+            paymentStatus: 'Paid', 
+            status: 'Processing' // Payment milne ke baad order Processing me chala jayega
+        });
+        alert('✅ Payment Verified! Order status changed to Processing.');
+    } catch(e) {
+        alert('Error: ' + e.message);
+    }
+    hideLoading();
+}                                                                                           
+ async function markPreOrderAsPaid(id) {
+    if(!isAdminUser) return alert('❌ Only Admin can do this.');
+    if(!confirm('Kya aapne bank/UPI me payment check kar li hai?')) return;
+    
+    showLoading();
+    try {
+        await updateDoc(doc(db, 'pre_orders', id), { 
+            paymentStatus: 'Paid' 
+        });
+        alert('✅ Pre-Order Payment Verified!');
+    } catch(e) {
+        alert('Error: ' + e.message);
+    }
+    hideLoading();
+} 
 function getAdminPreOrderCardHTML(o) {
   const date=o.date?new Date(o.date.toMillis()).toLocaleString():'Recent';const s=o.status||'Pending';const cls='status-'+s;let pricingHtml='';
   if(s==='Pending'){ pricingHtml=`<div style="background:rgba(212,175,55,0.1);border:1px dashed var(--gold);padding:10px;border-radius:8px;margin-top:10px"><div style="font-size:12px;font-weight:800;color:var(--gold-dark);margin-bottom:8px">💰 Price this Order</div><div style="font-size:12px;color:var(--success);margin-bottom:8px">Budget: ₹${o.budget||'N/A'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><input type="number" id="pre-prod-${o.id}" placeholder="Product ₹" oninput="calculatePreOrderTotal('${o.id}')" style="padding:6px;font-size:12px;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:6px"><input type="number" id="pre-del-${o.id}" placeholder="Delivery ₹" oninput="calculatePreOrderTotal('${o.id}')" style="padding:6px;font-size:12px;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:6px"><input type="number" id="pre-plat-${o.id}" placeholder="Platform ₹" oninput="calculatePreOrderTotal('${o.id}')" style="padding:6px;font-size:12px;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:6px"><input type="number" id="pre-hand-${o.id}" placeholder="Handling ₹" oninput="calculatePreOrderTotal('${o.id}')" style="padding:6px;font-size:12px;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:6px"></div><div style="font-size:14px;font-weight:800;margin-bottom:8px">Total: ₹<span id="pre-total-${o.id}">0</span></div><button class="btn-small" style="background:var(--grad-fk);color:#fff;font-weight:800" onclick="sendPreOrderPrice('${o.id}')">📤 Send</button></div>`; }
   else if(o.totalPrice){ pricingHtml=`<div style="font-size:12px;padding:8px;background:var(--card2);border-radius:6px;margin-top:5px"><b>Total: <span style="color:var(--text);font-size:14px">₹${o.totalPrice}</span></b></div>`; }
   
   const dbHtml=(s!=='Pending'&&s!=='Priced')?`<div style="display:flex;gap:5px;margin-top:10px"><input type="text" id="pre-db-name-${o.id}" placeholder="Delivery Boy" value="${o.deliveryBoy?escapeHtml(o.deliveryBoy.name):''}" style="flex:1;padding:6px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:11px"><input type="tel" id="pre-db-phone-${o.id}" placeholder="Phone" value="${o.deliveryBoy?escapeHtml(o.deliveryBoy.phone):''}" style="flex:1;padding:6px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:11px"><button class="btn-small" style="flex:0;padding:6px 10px" onclick="savePreOrderDeliveryBoy('${o.id}')">Save</button></div>`:'';
-
+// Admin ke liye Verify button
+  let verifyPrePayBtn = '';
+  if (o.paymentStatus === 'Pending Verification') {
+      verifyPrePayBtn = `<button class="btn-small" style="background:var(--success);color:#fff;font-weight:800;width:100%;margin-top:8px" onclick="markPreOrderAsPaid('${o.id}')">✅ Verify & Mark as Paid</button>`;
+  }
   const mapBtn = (o.latitude && o.longitude) ? `<button onclick="window.open('https://www.google.com/maps?q=${o.latitude},${o.longitude}','_blank')" style="background:var(--success);color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;margin-top:5px">📍 View Location</button>` : '';
 
   const isUnlocked = unlockedOtps.includes(o.id); let otpDisplay = ''; let verifyOtpBtn = '';
@@ -3086,7 +3124,7 @@ function getAdminPreOrderCardHTML(o) {
       }
   }
 
-  return`<div class="order-card"><div style="display:flex;justify-content:space-between"><div><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800;margin-bottom:5px">#${o.orderCode||'Pending'}</div><h4>Pre-Order — ${date}</h4></div><button onclick="deletePreOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div><p>📞 ${escapeHtml(o.phone)} | 📍 ${escapeHtml(o.address)}</p><p>📝 ${escapeHtml(o.description)}</p>${o.photoUrl?`<p>📷 <a href="${o.photoUrl}" target="_blank" style="color:var(--text)">View</a></p>`:''}${o.audioUrl?`<audio controls src="${o.audioUrl}" style="width:100%;margin-top:5px"></audio>`:''}${pricingHtml}${dbHtml}${mapBtn}${otpDisplay}${verifyOtpBtn}<div style="margin-top:15px"><span class="order-status ${cls}">${s}</span><select style="background:var(--card2);color:var(--text);border:1px solid var(--border);padding:5px;border-radius:5px;float:right;margin-top:10px" onchange="updatePreOrderStatus('${o.id}',this.value)">${['Pending','Priced','Accepted','Processing','Packed','Shipped','Out for Delivery','Cancelled'].map(opt=>`<option value="${opt}" ${s===opt?'selected':''}>${opt}</option>`).join('')}</select></div></div>`;
+  return`<div class="order-card"><div style="display:flex;justify-content:space-between"><div><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800;margin-bottom:5px">#${o.orderCode||'Pending'}</div><h4>Pre-Order — ${date}</h4></div><button onclick="deletePreOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div><p>📞 ${escapeHtml(o.phone)} | 📍 ${escapeHtml(o.address)}</p><p>📝 ${escapeHtml(o.description)}</p>${o.photoUrl?`<p>📷 <a href="${o.photoUrl}" target="_blank" style="color:var(--text)">View</a></p>`:''}${o.audioUrl?`<audio controls src="${o.audioUrl}" style="width:100%;margin-top:5px"></audio>`:''}${verifyPrePayBtn}${pricingHtml}${dbHtml}${mapBtn}${otpDisplay}${verifyOtpBtn}<div style="margin-top:15px"><span class="order-status ${cls}">${s}</span><select style="background:var(--card2);color:var(--text);border:1px solid var(--border);padding:5px;border-radius:5px;float:right;margin-top:10px" onchange="updatePreOrderStatus('${o.id}',this.value)">${['Pending','Priced','Accepted','Processing','Packed','Shipped','Out for Delivery','Cancelled'].map(opt=>`<option value="${opt}" ${s===opt?'selected':''}>${opt}</option>`).join('')}</select></div></div>`;
 }
 
 
@@ -5532,6 +5570,7 @@ async function confirmUpiPaid() {
         if (window.pendingUpiOrder.type === 'normal') {
             await window.pendingUpiOrder.finalize({ paymentStatus: 'Pending Verification', paymentMethod: 'UPI' });
         } else if (window.pendingUpiOrder.type === 'preorder') {
+            // Pre-order ka status Accepted karo, par Payment Pending Verification rakho
             await updateDoc(doc(db,'pre_orders',window.pendingUpiOrder.id), {
                 status: 'Accepted', 
                 orderCode: window.pendingUpiOrder.orderCode,
@@ -5540,10 +5579,9 @@ async function confirmUpiPaid() {
                 totalPrice: window.pendingUpiOrder.total,
                 codFee: window.pendingUpiOrder.codFee
             });
-            alert('✅ Payment Verification Pending! Admin will confirm your order.');
+            alert('✅ Payment Verification Pending! Admin will confirm your order soon.');
         }
     } catch(e) { alert('Error: ' + e.message); }
-    
     hideLoading();
     window.pendingUpiOrder = null;
 }
@@ -5648,7 +5686,7 @@ const allHtmlFunctions = {
     switchFilterTab, updateTempFilter, updateApplyButtonText, spinWheel, closeSpinWheel, loadAdminAds, toggleAdActive, deleteAd,
     selectDetailSize, selectDetailColor, handleCSVUpload, renderAccountUPI, triggerUpiPayment, closeUpiModal, confirmUpiPaid, requestPreOrderLocation, lookupPrePincodeDebounced, lookupPrePincode, selectPrePincode,
     selectPrePayMethod, closePrePayModal, confirmPreOrderPayment, lookupPincodeDebounced, lookupPincode, selectPincode, fillPreSavedAddress, loadPreSavedAddresses, notifyAllStockAlerts, deleteStockAlert,
-   handleCustomerLogin, handleCustomerSignup, handleCustomerForgot, handleLogin, handleReset, deleteCustomerAccount,
+   handleCustomerLogin, handleCustomerSignup, handleCustomerForgot, handleLogin, handleReset, deleteCustomerAccount, markOrderAsPaid, markPreOrderAsPaid,
 };
 
 Object.keys(allHtmlFunctions).forEach(key => {
