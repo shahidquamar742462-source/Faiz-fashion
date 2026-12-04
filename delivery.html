@@ -276,7 +276,7 @@ function renderCombinedOrders() {
             const tag = o.type === 'pre' ? `<span style="background:#f39c12; color:#fff; font-size:10px; padding:3px 6px; border-radius:4px; margin-left:10px;">PRE-ORDER</span>` : '';
             const price = o.type === 'pre' ? (o.totalPrice || 0) : o.total;
             const otp = o.deliveryOtp || 'N/A';
-            if (order.paymentMethod === 'cod' && order.paymentStatus !== 'Paid'); {
+            if (order.paymentMethod === 'cod' && order.paymentStatus !== 'Paid') {
     // Delivery boy ko bolo: COLLECT CASH
     statusBadge = `<span style="background:orange; color:white;">COLLECT CASH: ₹${order.total}</span>`;
 } else {
