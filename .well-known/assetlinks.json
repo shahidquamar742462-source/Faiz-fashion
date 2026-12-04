@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.shahidquamar742462_source.twa",
-        "sha256_cert_fingerprints": ["B0:8F:39:15:AA:8A:17:E4:44:8D:13:45:95:64:86:BF:D2:77:48:86:56:CA:22:2C:72:B0:92:08:85:C7:69:D8"]
-      }
-    }]
