@@ -1633,9 +1633,10 @@ body.light #screen-shop .top-bar .voice-search-btn {
     <span class="new-arrival-title">All Products</span>
   </div>
   <div id="shopGrid" class="product-grid"></div>
+  <div id="infiniteScrollSentinel" style="height: 20px; width: 100%; margin-bottom: 20px;"></div>
 </div>
  <!-- YE NAYA DIV ADD KARO (Auto Scroll Trigger) -->
-  <div id="infiniteScrollSentinel" style="height: 20px; width: 100%; margin-bottom: 20px;"></div>
+  
 <!-- NEW: FULL SCREEN FILTER PAGE -->
 <div id="screen-filters" class="screen">
     <div class="filter-header">
@@ -3164,12 +3165,12 @@ onAuthStateChanged(auth,async(user)=>{
   currentUid=user.uid; 
   isAdminUser = (user.email === ADMIN_EMAIL) || allowedAdmins.includes(user.email);
   listenCategories();listenConfig();listenCoupons();listenAds();
-  if(isAdminUser){showScreen('admin');renderAdminCategories()}
+  if(isAdminUser){showScreen('admin');renderAdminCategories();fixMissingCreatedAt()}
   else{listenCart();listenWatchlist();showScreen('shop');try{await initUserRewards();await loadMyStockAlerts();await checkFirstOrderBonus()}catch(e){console.log(e)}}
   setTimeout(()=>checkDeepLink(), 1500);
 });
 
-function checkDeepLink(){ const params = new URLSearchParams(window.location.search); const pid = params.get('product'); if(pid && categoriesCache.find(c => c.id === pid)){ openProductDetails(pid); } }
+async function checkDeepLink(){ const params = new URLSearchParams(window.location.search); const pid = params.get('product'); if(pid) await ensureProducts([pid]); if(pid && categoriesCache.find(c => c.id === pid)){ openProductDetails(pid); } }
 
 async function loginWithGoogle(){ showLoading(); const provider=new GoogleAuthProvider(); try{await signInWithPopup(auth,provider)}catch(e){alert("Login Failed: "+e.message)} hideLoading(); }
 async function loginWithAnonymous(){ showLoading(); try{await signInAnonymously(auth)}catch(e){alert("Login Failed: "+e.message)} hideLoading(); }
@@ -3516,57 +3517,72 @@ function renderFlashSaleBanner(){
 
 let isFirstCategoryLoad = true; // Ye line add karni hai (agar pehle se nahi hai)
 
+const PAGE_SIZE = 20;
+let moreStarted = false;
 function listenCategories(){
-  if(unsubCategories) unsubCategories(); 
-  
-  const q = query(collection(db,'categories'), limit(20)); 
-  
+  if(unsubCategories) unsubCategories();
+  moreStarted = false; categoriesCache = []; lastVisibleProduct = null; displayLimit = PAGE_SIZE;
+
+  // Sabse naye products pehle
+  const q = query(collection(db,'categories'), orderBy('createdAt','desc'), limit(PAGE_SIZE));
+
   unsubCategories = onSnapshot(q, snap => {
-    categoriesCache = snap.docs.map(d => ({id:d.id, ...d.data()}));
-    
-    if(snap.docs.length > 0) {
-        lastVisibleProduct = snap.docs[snap.docs.length - 1]; 
-    }
-    
-    displayLimit = 20;
-    if(typeof renderAdminCategories === 'function') renderAdminCategories(); 
-    renderShop(); 
-    renderWatchlistGrid(); 
-    renderNewArrivalsAndHot(); 
-    renderDealsAndSuggested(); 
-    renderFlashSaleBanner();
-    if(document.getElementById('screen-cart').classList.contains('active')) renderCart();
+    const first = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    const ids = new Set(first.map(p => p.id));
+    categoriesCache = [...first, ...categoriesCache.filter(p => !ids.has(p.id))];
+    if(!moreStarted) lastVisibleProduct = snap.docs.length === PAGE_SIZE ? snap.docs[snap.docs.length - 1] : null;
+    refreshProductViews();
   });
 }
+function refreshProductViews(){
+  renderAdminCategories();
+  renderShop();
+  renderWatchlistGrid();
+  renderNewArrivalsAndHot();
+  renderDealsAndSuggested();
+  renderFlashSaleBanner();
+  if(document.getElementById('screen-cart').classList.contains('active')) renderCart();
+}
 async function loadMoreCategories() {
-    if (!lastVisibleProduct) return; 
-    isFetchingMore = true;
-    
-    try {
-        const q = query(collection(db,'categories'), startAfter(lastVisibleProduct), limit(20));
-        const snap = await getDocs(q);
-        
-        if(!snap.empty) {
-            const newProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
-            
-            // Naye products ko seedha categoriesCache me daal rahe hain
-            categoriesCache = [...categoriesCache, ...newProducts];
-            lastVisibleProduct = snap.docs[snap.docs.length - 1]; 
-            
-            renderShop(); 
-            if(typeof renderAdminCategories === 'function') renderAdminCategories();
-        } else {
-            lastVisibleProduct = null; 
-        }
-    } catch(e) { console.log("Pagination error:", e); }
-    
-    isFetchingMore = false;
+  if (!lastVisibleProduct || isFetchingMore) return;
+  isFetchingMore = true; moreStarted = true;
+  let ok = false;
+  try {
+    const q = query(collection(db,'categories'), orderBy('createdAt','desc'), startAfter(lastVisibleProduct), limit(PAGE_SIZE));
+    const snap = await getDocs(q);
+    const have = new Set(categoriesCache.map(p => p.id));
+    categoriesCache = [...categoriesCache, ...snap.docs.map(d => ({id:d.id, ...d.data()})).filter(p => !have.has(p.id))];
+    lastVisibleProduct = snap.docs.length === PAGE_SIZE ? snap.docs[snap.docs.length - 1] : null;
+    displayLimit += PAGE_SIZE;
+    ok = true;
+  } catch(e) { console.log("Pagination error:", e); }
+  isFetchingMore = false;
+  if (ok) refreshProductViews();
+}
+// Cart / watchlist / shared link wale product jo abhi load nahi hue
+async function ensureProducts(ids){
+  const missing = [...new Set(ids)].filter(id => id && !categoriesCache.some(p => p.id === id));
+  if(!missing.length) return;
+  const snaps = await Promise.all(missing.map(id => getDoc(doc(db,'categories',id)).catch(()=>null)));
+  let added = false;
+  snaps.forEach(d => { if(d && d.exists() && !categoriesCache.some(p => p.id === d.id)){ categoriesCache.push({id:d.id, ...d.data()}); added = true; } });
+  if(added) refreshProductViews();
+}
+// Purane products jinme createdAt nahi hai, unhe ek baar theek karo (sirf admin)
+async function fixMissingCreatedAt(){
+  try{
+    const snap = await getDocs(collection(db,'categories'));
+    for(const d of snap.docs){
+      if(!d.data().createdAt) await updateDoc(d.ref, { createdAt: new Date('2025-01-01') });
+    }
+  }catch(e){ console.log('createdAt fix:', e); }
 }
 function listenCart(){
   if(unsubCart) unsubCart();
   unsubCart=onSnapshot(collection(db,'users',currentUid,'cart'),snap=>{
     cartItems=snap.docs.map(d=>({cartId:d.id,...d.data()}));
     cartProductIds=new Set(cartItems.map(i=>i.productId));
+    ensureProducts([...cartProductIds]);
     
     // 1. Badge Update (Sabse pehle)
     const c=cartItems.reduce((s,i)=>s+(i.qty||1),0);
@@ -3589,6 +3605,7 @@ function listenWatchlist(){
   if(unsubWatchlist) unsubWatchlist();
   unsubWatchlist=onSnapshot(collection(db,'users',currentUid,'watchlist'),snap=>{
     watchlistIds=new Set(snap.docs.map(d=>d.id));
+    ensureProducts([...watchlistIds]);
     renderShop(); renderWatchlistGrid();
     if(document.getElementById('screen-product-details').classList.contains('active')) updateDetailLikeBtn();
   });
@@ -3760,6 +3777,7 @@ function renderAdminCategories(){
   document.getElementById('statTotal').textContent=categoriesCache.length;document.getElementById('statOut').textContent=out;document.getElementById('statLow').textContent=low;
   const lw=document.getElementById('lowStockWarning');if(low>0){const li=categoriesCache.filter(c=>(c.times||0)>0&&(c.times||0)<=3);lw.innerHTML=`<div class="low-stock-warning">⚠️ ${low} product(s) low: ${li.map(i=>escapeHtml(i.name)).join(', ')}</div>`}else lw.innerHTML='';
   list.innerHTML=categoriesCache.map(c=>{const off=getDiscountPercent(c.originalPrice,c.discountPrice);const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:(c.photoUrl||'');const bundleTag=(c.bundleQty>0&&c.bundlePrice>0)?`<span style="background:var(--grad-fk);color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:5px">BND:${c.bundleQty}</span>`:'';const fbtTag=(c.boughtWith&&c.boughtWith.length>0)?`<span style="background:var(--success);color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:5px">FBT:${c.boughtWith.length}</span>`:'';const flashTag=isFlashActive(c)?`<span style="background:#ff6b6b;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:5px">⚡FLASH</span>`:'';const wsTag=(c.wholesalePrice>0)?`<span style="background:#3498db;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:5px">WS:${c.wholesaleMinQty}+</span>`:'';const viewTag=(c.views||0)>0?`<span style="background:rgba(46,204,113,0.15);color:var(--success);padding:2px 6px;border-radius:4px;font-size:10px;margin-left:5px">👁️${c.views}</span>`:'';return`<div class="category-card"><img src="${optImg(img,400)}" class="cat-img"><div class="cat-body"><div class="cat-tag">${escapeHtml(c.mainCategory||'Men')}</div><div class="cat-name">${escapeHtml(c.name)} ${(c.times||0)<=0?'<span style="background:var(--danger);color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:5px">OUT</span>':((c.times||0)<=3?'<span style="background:#f39c12;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:5px">LOW</span>':'')}${bundleTag}${fbtTag}${flashTag}${wsTag}${viewTag}</div><div class="cat-price-row"><span class="cat-discount">₹${c.discountPrice}</span><span class="cat-original">₹${c.originalPrice}</span>${off>0?`<span class="cat-off">${off}% OFF</span>`:''}</div><div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">Stock: ${c.times||0} | Sizes: ${(c.sizes||[]).join(',')||'-'}</div><div class="cat-actions"><button class="btn-small" onclick="openCategoryForm('${c.id}')">Edit</button><button class="btn-small" style="color:var(--danger)" onclick="deleteCategory('${c.id}')">Delete</button></div></div></div>`}).join('');
+  if(lastVisibleProduct) list.insertAdjacentHTML('beforeend', '<button class="btn-primary" style="grid-column:1/-1;margin:10px 0" onclick="loadMoreCategories()">⬇️ Aur products dikhao</button>');
 }
 function getDiscountPercent(o,d){if(!o||o<=0||!d||d>=o)return 0;return Math.round(((o-d)/o)*100)}
 
@@ -3968,7 +3986,7 @@ async function deleteCategory(id){
     if (pwd !== null) alert("❌ Incorrect Password!");
     return;
   }
-  if(confirm('Delete?')) await deleteDoc(doc(db,'categories',id));
+  if(confirm('Delete?')){ await deleteDoc(doc(db,'categories',id)); categoriesCache = categoriesCache.filter(p => p.id !== id); refreshProductViews(); }
 }
 
 async function openSettings(){
@@ -4613,7 +4631,7 @@ function getProductCardHTML(c) {
   const out=(c.times||0)<=0;const price=getEffectivePrice(c);const isFlash=isFlashActive(c);const off=getDiscountPercent(c.originalPrice,price);const liked=watchlistIds.has(c.id);const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:(c.photoUrl||'');const inCart=cartProductIds.has(c.id);const flashBadge=isFlash?`<div class="flash-badge">⚡ FLASH</div>`:'';const alerted=myStockAlerts.has(c.id);
   const actionBtn=out?`<button class="btn-notify" onclick="event.stopPropagation();${alerted?'':'requestStockAlert(\''+c.id+'\')'}">${alerted?'✅ Notified':'🔔 Notify Me'}</button>`:`<button class="btn-cart" onclick="event.stopPropagation();toggleCartFromCard('${c.id}')">${inCart?'✓ In Cart':'+ Cart'}</button>`;
   
-  return `<div class="product-card" data-id="${c.id}" onclick="openProductDetails('${c.id}')"><div class="img-wrap"><img src="${optImg(img,400)}">
+  return `<div class="product-card" data-id="${c.id}" onclick="openProductDetails('${c.id}')"><div class="img-wrap"><img src="${optImg(img,400)}" loading="lazy">
   <button class="share-card-btn" onclick="event.stopPropagation(); shareProductCard('${c.id}')">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
   </button>
@@ -4685,6 +4703,7 @@ function renderShop(){
       grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)">No products found</div>';
       const sentinel = document.getElementById('infiniteScrollSentinel');
       if(sentinel) sentinel.style.display='none';
+      if(lastVisibleProduct) loadMoreCategories(); // filter wale product aage ke page me ho sakte hain
       return;
   }
   
@@ -4697,7 +4716,7 @@ function renderShop(){
 
   const sentinel = document.getElementById('infiniteScrollSentinel');
   if (sentinel) {
-      if (displayLimit < items.length) {
+      if (displayLimit < items.length || lastVisibleProduct) {
           sentinel.style.display = 'block'; 
           setTimeout(setupInfiniteScroll, 100); 
       } else {
@@ -4713,9 +4732,9 @@ function setupInfiniteScroll() {
   if (scrollObserver) scrollObserver.disconnect();
 
   scrollObserver = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && !isFetchingMore) {
-          // Naye products Firebase se mangwao
-          loadMoreCategories(); 
+      if (entries[0].isIntersecting && !isFetchingMore && document.getElementById('screen-shop').classList.contains('active')) {
+          if (displayLimit < categoriesCache.length) { displayLimit += PAGE_SIZE; renderShop(); }
+          else loadMoreCategories();
       }
   }, { rootMargin: '200px' }); 
 
@@ -5685,7 +5704,7 @@ const allHtmlFunctions = {
     buyNowDetails, addToCartDetails, toggleCartFromCard, removeCartItem, updateCartQty, openCheckout, submitOrder,
     applyCoupon, removeCoupon, calculateRedemption, useMaxPoints, calculateWalletRedemption, useMaxWallet,
     selectPaymentMethod, fillSavedAddress, showAddAddressForm, saveNewAddress, deleteAddress, lookupPincodeDebounced,
-    toggleWatchlist, toggleWatchlistDetails, shareProduct, shareProductCard, openReviewForm, closeReviewForm,
+    loadMoreCategories, toggleWatchlist, toggleWatchlistDetails, shareProduct, shareProductCard, openReviewForm, closeReviewForm,
     submitReview, openQAForm, closeQAForm, submitQA, openSizeGuide, closeSizeGuide, validateSizeColor,
     openImageZoom, closeImageZoom, requestStockAlert, shareLocationFromOrder, contactCall, contactWhatsApp, contactEmail,
     loginWithGoogle, handleLogout, toggleDarkMode, openProfileDetails, saveProfileDetails,
@@ -5781,4 +5800,3 @@ setTimeout(() => {
 </div>
 </body>
 </html>
-
