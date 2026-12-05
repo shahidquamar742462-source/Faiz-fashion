@@ -4,7 +4,7 @@
   "start_url": "./delivery.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#e52d27",
+  "theme_color": "#E65100",
   "icons": [
     {
       "src": "logo-192.png",
