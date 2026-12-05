@@ -1,8 +1,11 @@
-const CACHE_NAME = 'faiz-fashion-v131';
+const CACHE_NAME = 'faiz-fashion-v132';
+const IMG_CACHE = 'qumo-img-v1';   // product images (public)
+const LIB_CACHE = 'qumo-lib-v1';   // Firebase SDK (version wali files)
+const IMG_LIMIT = 200;
 const ASSETS = ['./', './index.html', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS).catch(()=>{})));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => Promise.all(ASSETS.map(a => cache.add(a).catch(()=>{})))));
   self.skipWaiting();
 });
 
@@ -13,34 +16,62 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = event.request.url;
-  
-  if (url.includes('firestore') || url.includes('googleapis') || url.includes('gstatic') || url.includes('firebase') || url.includes('cloudinary')) return;
+async function trim(cache, limit) {
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - limit)).map(k => cache.delete(k)));
+}
 
-  // NAVIGATION - network-first with 3s timeout (stale HTML se bachao)
-  if (event.request.mode === 'navigate') {
+// Pehle cache, na mile to network
+async function cacheFirst(event, name, limit) {
+  const cache = await caches.open(name);
+  const url = event.request.url;
+  const hit = await cache.match(url);
+  if (hit) return hit;
+  try {
+    const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+    if (res.ok) event.waitUntil(cache.put(url, res.clone()).then(() => limit && trim(cache, limit)).catch(()=>{}));
+    return res;
+  } catch (e) {
+    return fetch(event.request);
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  const url = new URL(req.url);
+
+  if (url.hostname === 'res.cloudinary.com' && url.pathname.includes('/image/upload/')) {
+    event.respondWith(cacheFirst(event, IMG_CACHE, IMG_LIMIT));
+    return;
+  }
+  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    event.respondWith(cacheFirst(event, LIB_CACHE));
+    return;
+  }
+  // Baaki bahar ki cheezein (Firestore, login, payment, upload) kabhi cache nahi
+  if (url.origin !== self.location.origin || url.searchParams.has('ping')) return;
+
+  const save = (res) => {
+    if (res.ok) { const copy = res.clone(); event.waitUntil(caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(()=>{})); }
+    return res;
+  };
+
+  // PAGE: network pehle (naya code), 3 sec me na aaye to cache
+  if (req.mode === 'navigate') {
+    const net = fetch(req).then(save);
+    const slow = new Promise((_, reject) => setTimeout(reject, 3000));
     event.respondWith(
-      Promise.race([
-        fetch(event.request).then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return response;
-        }),
-        new Promise((_, reject) => setTimeout(() => reject('timeout'), 3000))
-      ]).catch(() => caches.match(event.request).then(r => r || caches.match('./index.html')))
+      Promise.race([net, slow]).catch(async () =>
+        (await caches.match(req, { ignoreSearch: true })) || net.catch(() => caches.match('./index.html')))
     );
     return;
   }
 
-  // STATIC - cache-first
-  event.respondWith(caches.match(event.request).then((cachedResponse) => {
-    if (cachedResponse) return cachedResponse;
-    return fetch(event.request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-      return response;
-    });
+  // STATIC: cache turant, peeche se update
+  event.respondWith(caches.match(req).then(hit => {
+    const net = fetch(req).then(save);
+    if (hit) { event.waitUntil(net.catch(()=>{})); return hit; }
+    return net;
   }));
 });
