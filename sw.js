@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faiz-fashion-v128';
+const CACHE_NAME = 'faiz-fashion-v129';
 const ASSETS = ['./', './index.html', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
@@ -8,7 +8,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(names => Promise.all(names.map(c => { if (c !== CACHE_NAME) return caches.delete(c); })))
+    caches.keys().then(names => Promise.all(names.map(c => { if (c.startsWith('faiz-fashion-') && c !== CACHE_NAME) return caches.delete(c); })))
     .then(() => self.clients.claim())
   );
 });
