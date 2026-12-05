@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faiz-delivery-v5';
+const CACHE_NAME = 'faiz-delivery-v6';
 
 self.addEventListener('install', (event) => {
   // Naya service worker turant active ho jaye
@@ -11,7 +11,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName.startsWith('faiz-delivery-') && cacheName !== CACHE_NAME) {
             return caches.delete(cacheName);
           }
         })
