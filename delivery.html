@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#E65100">
 <title>Qumo Delivery App</title>
 <link rel="manifest" href="delivery-manifest.json">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
 :root{--bg:#f4f6f8;--card:#ffffff;--text:#1e293b;--text-dim:#64748b;--primary:#e52d27;--success:#10b981;--border:#e2e8f0}
 body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:70px}
-.header{background:var(--primary);color:#fff;padding:20px;text-align:center;box-shadow:0 4px 10px rgba(229,45,39,0.2);position:relative}
+html{background:#F57C00}
+.header{background:linear-gradient(180deg,#E65100 0%,#F57C00 35%,#FF8F00 62%,#FFAB35 85%,#FFCC80 100%);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 20px 28px;text-align:center;box-shadow:0 4px 12px rgba(245,124,0,0.25);position:relative;text-shadow:0 1px 4px rgba(0,0,0,0.25)}
 .header h1{font-size:20px;font-weight:900;letter-spacing:1px}
 .header p{font-size:12px;margin-top:5px;opacity:0.9}
 .login-box{background:var(--card);padding:30px 20px;margin:40px 20px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.05);text-align:center}
@@ -34,11 +36,11 @@ body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:70px
 .btn{padding:12px;border-radius:10px;font-size:14px;font-weight:800;text-align:center;text-decoration:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
 .btn-call{background:#3498db;color:#fff}
 .btn-map{background:#f39c12;color:#fff}
-.btn-deliver{background:var(--success);color:#fff;grid-column:1/-1;padding:16px;font-size:16px;box-shadow:0 4px 15px rgba(16,185,129,0.3)}
-.btn-exchange{background:#f39c12;color:#fff;grid-column:1/-1;padding:16px;font-size:16px;box-shadow:0 4px 15px rgba(243,156,18,0.3)}
+.btn-deliver{width:100%;background:var(--success);color:#fff;grid-column:1/-1;padding:16px;font-size:16px;box-shadow:0 4px 15px rgba(16,185,129,0.3)}
+.btn-exchange{width:100%;background:#f39c12;color:#fff;grid-column:1/-1;padding:16px;font-size:16px;box-shadow:0 4px 15px rgba(243,156,18,0.3)}
 .loading{text-align:center;padding:40px;color:var(--text-dim);font-weight:600}
 .empty{text-align:center;padding:40px;color:var(--text-dim);font-weight:600}
-.logout-btn{position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.2);border:none;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.logout-btn{position:absolute;top:calc(20px + env(safe-area-inset-top));right:20px;background:rgba(255,255,255,0.2);border:none;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
 /* TABS */
 .tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .tab{flex:1;padding:15px;text-align:center;font-weight:800;font-size:14px;color:var(--text-dim);cursor:pointer;border-bottom:3px solid transparent}
@@ -82,7 +84,16 @@ body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:70px
         <div class="tab exchange-tab" id="tab-exchanges" onclick="switchTab('exchanges')">🔄 Exchanges <span class="exchange-badge" id="exBadge">0</span></div>
     </div>
 
-    <div class="container" id="ordersContainer">
+    <div id="locStatus" style="display:none;padding:10px 14px;font-size:12px;font-weight:700;text-align:center;background:#e8f5e9;color:#1b5e20"></div>
+
+    <div id="locGate" class="login-box">
+        <h2>📍 Location zaroori hai</h2>
+        <p>Delivery dekhne ke liye live location ON karna compulsory hai. Customer aapko map par dekhega.</p>
+        <button onclick="startLocation()">Location ON karein</button>
+        <div id="locError" style="color:var(--primary);font-size:13px;margin-top:10px;font-weight:700"></div>
+    </div>
+
+    <div class="container" id="ordersContainer" style="display:none">
         <div class="loading">Loading...</div>
     </div>
 </div>
@@ -90,7 +101,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:70px
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc, serverTimestamp, arrayUnion, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc, serverTimestamp, arrayUnion, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e"};
 const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
@@ -135,6 +146,81 @@ function showDashboard() {
 
     listenOrders();
     listenExchanges();
+    startLocation();
+}
+
+// --- LIVE LOCATION (compulsory) ---
+let watchId = null, myPos = null, locTimer = null, wakeLock = null;
+const sentMap = new Map(); // orderId -> last bheji hui location
+
+function showGate(msg) {
+    myPos = null;
+    document.getElementById('locGate').style.display = 'block';
+    document.getElementById('ordersContainer').style.display = 'none';
+    document.getElementById('locStatus').style.display = 'none';
+    document.getElementById('locError').innerText = msg || '';
+}
+function onPos(p) {
+    if (!currentRiderPhone) return;
+    myPos = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy || 0), time: Date.now() };
+    document.getElementById('locGate').style.display = 'none';
+    document.getElementById('ordersContainer').style.display = 'block';
+    pushLocation();
+}
+function onPosError(e) {
+    if (e.code === 1) { stopWatch(); removeAllLive(); showGate('❌ Permission band hai. Phone aur browser settings mein is site ki Location "Allow" karein, phir page refresh karein.'); }
+    else if (!myPos) showGate('GPS nahi mil raha. Phone ka Location/GPS ON karke dobara dabayein.');
+}
+const GEO = { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 };
+function stopWatch() {
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null; clearInterval(locTimer);
+}
+window.startLocation = function() {
+    if (!navigator.geolocation) return showGate('Is phone/browser mein location support nahi hai.');
+    stopWatch();
+    document.getElementById('locError').innerText = myPos ? '' : 'Location le rahe hain...';
+    watchId = navigator.geolocation.watchPosition(onPos, onPosError, GEO);
+    // Rider ek jagah ruka ho tab bhi update jata rahe
+    locTimer = setInterval(() => navigator.geolocation.getCurrentPosition(onPos, onPosError, GEO), 30000);
+    keepAwake();
+}
+async function keepAwake() {
+    try { if (navigator.wakeLock && document.visibilityState === 'visible') wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentRiderPhone) startLocation(); });
+
+function metres(a, b) {
+    return Math.hypot((a.lat - b.lat) * 111320, (a.lng - b.lng) * 111320 * Math.cos(a.lat * Math.PI / 180));
+}
+function removeLive(id) { sentMap.delete(id); return deleteDoc(doc(db, 'live_locations', id)).catch(() => {}); }
+function removeAllLive() { return Promise.all([...sentMap.keys()].map(removeLive)); }
+
+function pushLocation() {
+    if (!myPos || !auth.currentUser) return;
+    const targets = [...normalOrdersArr, ...preOrdersArr].filter(o => ['Shipped', 'Out for Delivery'].includes(o.status));
+    const ids = new Set(targets.map(o => o.id));
+    [...sentMap.keys()].filter(id => !ids.has(id)).forEach(removeLive);
+    let failed = false;
+    targets.forEach(o => {
+        const last = sentMap.get(o.id), now = Date.now();
+        // Data aur Firebase quota bachane ke liye: 15 sec se pehle nahi, aur bina hile 60 sec mein ek baar
+        if (last && (now - last.sent < 15000 || (now - last.sent < 60000 && metres(last, myPos) < 25))) return;
+        const rec = { lat: myPos.lat, lng: myPos.lng, sent: now };
+        sentMap.set(o.id, rec);
+        setDoc(doc(db, 'live_locations', o.id), {
+            col: o.type === 'pre' ? 'pre_orders' : 'orders', userId: o.userId, riderUid: auth.currentUser.uid,
+            lat: myPos.lat, lng: myPos.lng, accuracy: myPos.accuracy, at: serverTimestamp()
+        }).catch(e => { console.warn(e); rec.sent = 0; showLocStatus('⚠️ Location bhej nahi paaye: ' + e.code, true); });
+    });
+    showLocStatus(targets.length
+        ? `🟢 Live location chalu · ${targets.length} customer dekh sakte hain. Ye screen khuli rakhein.`
+        : '🟢 Location ON · Order "Shipped" ya "Out for Delivery" hone par customer ko dikhegi.');
+}
+function showLocStatus(text, bad) {
+    const el = document.getElementById('locStatus');
+    el.style.display = 'block'; el.innerText = text;
+    el.style.background = bad ? '#fff3cd' : '#e8f5e9'; el.style.color = bad ? '#856404' : '#1b5e20';
 }
 
 function logoutRider() {
@@ -142,7 +228,9 @@ function logoutRider() {
         if(unsubscribeOrders) unsubscribeOrders();
         if(unsubscribePreOrders) unsubscribePreOrders();
         if(unsubscribeExchanges) unsubscribeExchanges();
-        signOut(auth).then(() => window.location.reload());
+        stopWatch();
+        const cleanup = Promise.race([removeAllLive(), new Promise(r => setTimeout(r, 3000))]);
+        cleanup.then(() => signOut(auth)).then(() => window.location.reload());
     }
 }
 
@@ -243,6 +331,7 @@ function listenExchanges() {
 }
 
 function renderCombinedOrders() {
+    pushLocation();
     const container = document.getElementById('ordersContainer');
     
     if (currentTab === 'deliveries') {
@@ -329,6 +418,7 @@ function renderCombinedOrders() {
 }
 
 window.verifyAndDeliver = async function(orderId, correctOtp, type) {
+    if (!myPos) return showGate('Pehle location ON karein.');
     const enteredOtp = prompt("Customer se OTP lein aur yahan enter karein:");
     if (enteredOtp === null) return;
     if (enteredOtp !== String(correctOtp)) return alert("❌ Galat OTP!");
@@ -337,12 +427,14 @@ window.verifyAndDeliver = async function(orderId, correctOtp, type) {
         try {
             const collectionName = type === 'pre' ? 'pre_orders' : 'orders';
             await updateDoc(doc(db, collectionName, orderId), { status: 'Delivered', deliveredAt: serverTimestamp() });
+            removeLive(orderId);
             alert("✅ Order Delivered!");
         } catch (e) { alert("Error: " + e.message); }
     }
 }
 
 window.completeExchange = async function(orderId) {
+    if (!myPos) return showGate('Pehle location ON karein.');
     if(!confirm("Kya aapne exchange ka saman safely pick kar liya hai?")) return;
     
     try {
