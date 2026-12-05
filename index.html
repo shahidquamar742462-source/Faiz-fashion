@@ -3069,9 +3069,9 @@ function getAdminOrderCardHTML(o) {
   </div>` : '';
 
   return`<div class="order-card">
-    <div style="display:flex;justify-content:space-between;align-items:start"><div>${orderIdBadge}${payBadge}${verifyPaymentBtn}${walletInfo}<h4>${escapeHtml(o.customerName)} - ₹${o.total}</h4></div><div style="display:flex;gap:5px"><button onclick="printInvoice('${o.id}')" style="background:none;border:none;color:var(--text);font-size:16px;cursor:pointer">🖨️</button><button onclick="deleteOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:start"><div>${orderIdBadge}${payBadge}${verifyPaymentBtn}${walletInfo}<h4>${escapeHtml(o.customerName)} - ₹${o.total}</h4>${lowPaidHtml(o,o.total)}${amountSlot(o)}</div><div style="display:flex;gap:5px"><button onclick="printInvoice('${o.id}')" style="background:none;border:none;color:var(--text);font-size:16px;cursor:pointer">🖨️</button><button onclick="deleteOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div></div>
     <p>📞 ${escapeHtml(o.phone)} | 📍 ${escapeHtml((o.building?o.building+', ':'')+o.address)}</p><p>📅 ${date} | ${otpDisplay}</p>
-    ${(o.latitude&&o.longitude)?`<button onclick="window.open('https://www.google.com/maps?q=${o.latitude},${o.longitude}','_blank')" style="background:var(--success);color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;margin-top:5px">📍 View Location</button>`:''}
+    ${(o.latitude&&o.longitude)?`<button onclick="window.open('https://www.google.com/maps?q=${o.latitude},${o.longitude}','_blank')" style="background:var(--success);color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;margin-top:5px">📍 View Location</button>`:'<span style="font-size:11px;color:var(--danger);font-weight:700">📍 Customer ne location nahi bheji</span>'}${adminRiderBtn('orders',o)}
     <div class="order-items-list">${itemsHtml}</div>
     <p style="font-size:12px">Del:₹${o.deliveryCharge}|Plat:₹${o.platformFee}|Hand:₹${o.handlingCharge}${o.pointsRedeemed?'|Pts:-'+o.pointsRedeemed:''}${o.walletUsed?'|Wallet:₹'+Math.round(o.walletUsed):''}</p>
     ${retHtml}
@@ -3083,9 +3083,82 @@ function getAdminOrderCardHTML(o) {
   </div>`;
 }
   
+// ---------- ADMIN: order ka amount dobara jodna (customer console se badal sakta hai) ----------
+const amountCache=new Map(), priceDocs=new Map();
+async function getPriceDoc(pid){
+  const c=categoriesCache.find(x=>x.id===pid); if(c) return c;
+  const hit=priceDocs.get(pid); if(hit&&Date.now()-hit.at<300000) return hit.p;
+  const d=await getDoc(doc(db,'categories',pid)); const p=d.exists()?d.data():null;
+  priceDocs.set(pid,{p,at:Date.now()}); return p;
+}
+async function computeExpected(o){
+  const cfgSnap=await getDoc(doc(db,'settings','config')); const cfg=cfgSnap.exists()?cfgSnap.data():{};
+  const num=(v,def)=>(v===undefined||v===null)?def:Number(v);
+  const when=o.date?.toMillis?o.date.toMillis():Date.now();
+  let sub=0;
+  for(const i of (o.items||[])){
+    const q=Number(i.qty||1);
+    if(!Number.isInteger(q)||q<1) return {bad:'Item ki quantity galat hai'};
+    const p=await getPriceDoc(i.productId);
+    if(!p) return {unknown:'Product delete ho chuka hai, amount khud check karein'};
+    const end=p.flashEnd?new Date(p.flashEnd.seconds?p.flashEnd.seconds*1000:p.flashEnd).getTime():0;
+    const base=(p.flashPrice>0&&end>when)?p.flashPrice:p.discountPrice;
+    sub+=calculateItemPrice({qty:q,size:i.size},{...p,discountPrice:base,flashPrice:0});
+  }
+  let pct=0;
+  if(o.couponUsed){const c=await getDoc(doc(db,'coupons',String(o.couponUsed)));if(c.exists())pct=Number(c.data().discountPercent)||0}
+  const ac=sub-Math.round(sub*pct/100);
+  const del=(ac>0&&ac<num(cfg.freeDeliveryAbove,1000))?num(cfg.deliveryCharge,50):0;
+  const fees=ac>0?num(cfg.platformFee,10)+num(cfg.handlingCharge,20):0;
+  const cod=String(o.paymentMethod||'cod').toLowerCase()==='cod'?num(cfg.codFee,0):0;
+  const pts=Number(o.pointsRedeemed||0), wal=Number(o.walletUsed||0);
+  if(pts<0||wal<0||pts>Math.floor(Math.max(0,ac)*0.5)) return {bad:'Points/wallet discount galat hai'};
+  return {expected:Math.round(Math.max(0,Math.max(0,ac+del+fees-pts)-wal)+cod)};
+}
+function checkOrderAmount(o){
+  const key=o.id+'|'+o.total;
+  if(!amountCache.has(key)){
+    const job=computeExpected(o).catch(e=>{amountCache.delete(key);return {unknown:'Amount check nahi ho paya'}});
+    amountCache.set(key,job);
+  }
+  return amountCache.get(key);
+}
+function amountIsLow(o,r){return !!r.bad||(r.expected!==undefined&&Number(o.total)<r.expected-1)}
+function amountHtml(o,r){
+  const box=(c,t)=>`<div style="margin-top:8px;padding:8px;border-radius:6px;font-size:12px;font-weight:800;border:1px dashed ${c};color:${c}">${t}</div>`;
+  if(r.bad) return box('var(--danger)','🚨 GADBAD: '+r.bad);
+  if(r.unknown) return '';
+  if(amountIsLow(o,r)) return box('var(--danger)',`🚨 AMOUNT KAM HAI: order ₹${Number(o.total)}, sahi hisaab ₹${r.expected}. Check kiye bina ship na karein.`);
+  return '';
+}
+function amountSlot(o){
+  if(['Delivered','Cancelled'].includes(o.status)) return '';
+  checkOrderAmount(o).then(r=>setTimeout(()=>document.querySelectorAll(`[data-amt="${o.id}"]`).forEach(el=>el.innerHTML=amountHtml(o,r)),0));
+  return `<div data-amt="${o.id}"></div>`;
+}
+// Poora paisa aaya to ek tap, kam aaya to order par likh do
+async function confirmReceived(col,o,total){
+  if(confirm(`Order #${o.orderCode||''}\n\nBank / UPI app me poore ₹${total} aaye?\n\nOK = Haan, poora aaya\nCancel = Nahi`)) return true;
+  const v=prompt('Kitna paisa aaya? (kuch nahi dekha to khali chhodein)');
+  const got=Number((v||'').trim());
+  if(!(v||'').trim()||!Number.isFinite(got)||got<0) return false;
+  if(got>=Number(total)-0.5) return true;
+  try{ await updateDoc(doc(db,col,o.id),{receivedAmount:got}); o.receivedAmount=got; showToast('⚠️ Kam payment note ho gaya'); }
+  catch(e){ alert('Error: '+e.message); }
+  return false;
+}
+function lowPaidHtml(o,total){
+  if(o.paymentStatus==='Paid'||o.receivedAmount===undefined) return '';
+  const got=Number(o.receivedAmount);
+  return `<div style="margin-top:8px;padding:8px;border-radius:6px;font-size:12px;font-weight:800;border:1px dashed var(--danger);color:var(--danger)">⚠️ KAM PAYMENT: ₹${got} aaya, ₹${Math.round(Number(total)-got)} baaki</div>`;
+}
   async function markOrderAsPaid(id) {
     if(!isAdminUser) return alert('❌ Only Admin can do this.');
-    if(!confirm('Kya aapne bank/UPI me payment check kar li hai?')) return;
+    const o = allAdminOrdersCache.find(x=>x.id===id) || customerOrdersCache.find(x=>x.id===id);
+    if(!o) return;
+    const r = await checkOrderAmount(o);
+    if(amountIsLow(o,r) && !confirm(`🚨 Is order ka amount hisaab se match nahi karta${r.expected!==undefined?` (sahi ₹${r.expected}, order ₹${o.total})`:''}. Phir bhi aage badhein?`)) return;
+    if(!await confirmReceived('orders',o,o.total)) return;
     
     showLoading();
     try {
@@ -3101,7 +3174,8 @@ function getAdminOrderCardHTML(o) {
 }                                                                                           
  async function markPreOrderAsPaid(id) {
     if(!isAdminUser) return alert('❌ Only Admin can do this.');
-    if(!confirm('Kya aapne bank/UPI me payment check kar li hai?')) return;
+    const o = allAdminPreOrdersCache.find(x=>x.id===id) || customerPreOrdersCache.find(x=>x.id===id);
+    if(!o || !await confirmReceived('pre_orders',o,o.totalPrice)) return;
     
     showLoading();
     try {
@@ -3125,7 +3199,7 @@ function getAdminPreOrderCardHTML(o) {
   if (o.paymentStatus === 'Pending Verification') {
       verifyPrePayBtn = `<button class="btn-small" style="background:var(--success);color:#fff;font-weight:800;width:100%;margin-top:8px" onclick="markPreOrderAsPaid('${o.id}')">✅ Verify & Mark as Paid</button>`;
   }
-  const mapBtn = (o.latitude && o.longitude) ? `<button onclick="window.open('https://www.google.com/maps?q=${o.latitude},${o.longitude}','_blank')" style="background:var(--success);color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;margin-top:5px">📍 View Location</button>` : '';
+  const mapBtn = (o.latitude && o.longitude) ? `<button onclick="window.open('https://www.google.com/maps?q=${o.latitude},${o.longitude}','_blank')" style="background:var(--success);color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;margin-top:5px">📍 View Location</button>` + adminRiderBtn('pre_orders',o) : '<span style="font-size:11px;color:var(--danger);font-weight:700">📍 Customer ne location nahi bheji</span>' + adminRiderBtn('pre_orders',o);
 
   const isUnlocked = unlockedOtps.includes(o.id); let otpDisplay = ''; let verifyOtpBtn = '';
   if (o.deliveryOtp && o.status !== 'Delivered' && o.status !== 'Cancelled') {
@@ -3136,7 +3210,7 @@ function getAdminPreOrderCardHTML(o) {
       }
   }
 
-  return`<div class="order-card"><div style="display:flex;justify-content:space-between"><div><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800;margin-bottom:5px">#${o.orderCode||'Pending'}</div><h4>Pre-Order — ${date}</h4></div><button onclick="deletePreOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div><p>📞 ${escapeHtml(o.phone)} | 📍 ${escapeHtml(o.address)}</p><p>📝 ${escapeHtml(o.description)}</p>${o.photoUrl?`<p>📷 <a href="${o.photoUrl}" target="_blank" style="color:var(--text)">View</a></p>`:''}${o.audioUrl?`<audio controls src="${o.audioUrl}" style="width:100%;margin-top:5px"></audio>`:''}${verifyPrePayBtn}${pricingHtml}${dbHtml}${mapBtn}${otpDisplay}${verifyOtpBtn}<div style="margin-top:15px"><span class="order-status ${cls}">${s}</span><select style="background:var(--card2);color:var(--text);border:1px solid var(--border);padding:5px;border-radius:5px;float:right;margin-top:10px" onchange="updatePreOrderStatus('${o.id}',this.value)">${['Pending','Priced','Accepted','Processing','Packed','Shipped','Out for Delivery','Cancelled'].map(opt=>`<option value="${opt}" ${s===opt?'selected':''}>${opt}</option>`).join('')}</select></div></div>`;
+  return`<div class="order-card"><div style="display:flex;justify-content:space-between"><div><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800;margin-bottom:5px">#${o.orderCode||'Pending'}</div><h4>Pre-Order — ${date}</h4>${lowPaidHtml(o,o.totalPrice)}</div><button onclick="deletePreOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div><p>📞 ${escapeHtml(o.phone)} | 📍 ${escapeHtml(o.address)}</p><p>📝 ${escapeHtml(o.description)}</p>${o.photoUrl?`<p>📷 <a href="${o.photoUrl}" target="_blank" style="color:var(--text)">View</a></p>`:''}${o.audioUrl?`<audio controls src="${o.audioUrl}" style="width:100%;margin-top:5px"></audio>`:''}${verifyPrePayBtn}${pricingHtml}${dbHtml}${mapBtn}${otpDisplay}${verifyOtpBtn}<div style="margin-top:15px"><span class="order-status ${cls}">${s}</span><select style="background:var(--card2);color:var(--text);border:1px solid var(--border);padding:5px;border-radius:5px;float:right;margin-top:10px" onchange="updatePreOrderStatus('${o.id}',this.value)">${['Pending','Priced','Accepted','Processing','Packed','Shipped','Out for Delivery','Cancelled'].map(opt=>`<option value="${opt}" ${s===opt?'selected':''}>${opt}</option>`).join('')}</select></div></div>`;
 }
 
 
@@ -3705,25 +3779,24 @@ async function requestGlobalLocation(){
     
     await setDoc(doc(db,'users',currentUid),{savedLatitude:userSavedLat,savedLongitude:userSavedLng},{merge:true});
     
-    const ordersSnap = await getDocs(query(collection(db,'orders'), where('userId','==',currentUid)));
     let updatedOrdersCount = 0;
-    
-    for (const orderDoc of ordersSnap.docs) {
-        const orderData = orderDoc.data();
-        if (['Pending', 'Processing'].includes(orderData.status)) {
-            await updateDoc(doc(db,'orders', orderDoc.id), { 
-                latitude: userSavedLat, 
-                longitude: userSavedLng, 
-                locationShared: true 
-            });
-            updatedOrdersCount++;
-        }
+    for (const col of ['orders','pre_orders']) {
+      const snap = await getDocs(query(collection(db,col), where('userId','==',currentUid)));
+      for (const orderDoc of snap.docs) {
+        const d = orderDoc.data();
+        const returnActive = d.returnStatus && !['Completed','Rejected'].includes(d.returnStatus);
+        if (['Delivered','Cancelled'].includes(d.status) && !returnActive) continue;
+        try {
+          await updateDoc(doc(db,col,orderDoc.id), { latitude: userSavedLat, longitude: userSavedLng, locationShared: true });
+          updatedOrdersCount++;
+        } catch(err) { console.warn('location update', err); }
+      }
     }
     
     updateGlobalLocStatus();
     
     if(updatedOrdersCount > 0){
-        alert(`✅ Location saved! Aapke ${updatedOrdersCount} pending order(s) me location update ho gayi.`);
+        alert(`✅ Location saved! Aapke ${updatedOrdersCount} active order(s) me location update ho gayi.`);
     } else {
         alert('✅ Location saved!');
     }
@@ -4207,7 +4280,7 @@ function renderAdminOrdersList(){
     
     list.innerHTML = filtered.map(getAdminOrderCardHTML).join('') + (allAdminOrdersCache.length >= adminOrderLimit-5 ? '<button class="btn-primary" onclick="loadMoreAdminOrders()">Purane orders dikhao</button>' : '');
 }
-async function updateOrderStatus(id,s){const o=allAdminOrdersCache.find(x=>x.id===id);const d={status:s};if(s==='Cancelled'&&o?.stockReserved&&o.status!=='Cancelled')d.restockPending=true;if(o?.status==='Cancelled'&&s!=='Cancelled'&&o.stockReserved)return alert('Cancelled order dobara chalu nahi hoga. Naya order banwayein.');await setDoc(doc(db,'orders',id),d,{merge:true})}
+async function updateOrderStatus(id,s){const o=allAdminOrdersCache.find(x=>x.id===id);if(o&&['Processing','Shipped','Out for Delivery'].includes(s)){const r=await checkOrderAmount(o);const unpaid=o.paymentStatus==='Pending Verification';if((amountIsLow(o,r)||unpaid)&&!confirm(amountIsLow(o,r)?'🚨 Is order ka amount hisaab se KAM/galat hai. Phir bhi status badlein?':'⏳ UPI payment abhi verify nahi hui. Phir bhi status badlein?'))return renderAdminOrdersList();}const d={status:s};if(s==='Cancelled'&&o?.stockReserved&&o.status!=='Cancelled')d.restockPending=true;if(o?.status==='Cancelled'&&s!=='Cancelled'&&o.stockReserved)return alert('Cancelled order dobara chalu nahi hoga. Naya order banwayein.');await setDoc(doc(db,'orders',id),d,{merge:true})}
 // Admin panel khula ho to cancel ka stock/refund aur delivery ke points apne aap
 let unsubSettle=[];
 function watchSettlements(){
@@ -4387,17 +4460,12 @@ function loadMyPreOrders(){
             <div style="display:flex; gap:6px;">
               ${db.phone ? `<a href="tel:${phoneClean}" style="flex:1; text-decoration:none; text-align:center; padding:8px; background:var(--success); color:#fff; border-radius:6px; font-weight:800; font-size:12px;">📞 Call</a>` : ''}
               ${db.phone ? `<a href="https://wa.me/${phoneClean}" target="_blank" style="flex:1; text-decoration:none; text-align:center; padding:8px; background:#25D366; color:#fff; border-radius:6px; font-weight:800; font-size:12px;">💬 Chat</a>` : ''}
-              ${o.latitude && o.longitude ? `<a href="https://www.google.com/maps?q=${o.latitude},${o.longitude}" target="_blank" style="flex:1; text-decoration:none; text-align:center; padding:8px; background:var(--text); color:#fff; border-radius:6px; font-weight:800; font-size:12px;">📍 Track</a>` : ''}
+              <button onclick="openLiveMap('pre_orders','${o.id}')" style="flex:1;text-align:center;padding:8px;background:var(--text);color:var(--card);border:none;border-radius:6px;font-weight:800;font-size:12px;cursor:pointer">📍 Live Track</button>
             </div>
           </div>`;
       }
       
-      let locHtml = '';
-      if (!o.latitude || !o.longitude) {
-          locHtml = `<button onclick="sharePreOrderLocation('${o.id}')" style="width:100%;background:var(--gold);color:#000;border:none;padding:8px;border-radius:8px;margin-top:8px;font-weight:800;font-size:12px;cursor:pointer">📍 Share Current Location</button>`;
-      } else {
-          locHtml = `<div style="font-size:12px;color:var(--success);font-weight:700;margin-top:8px;text-align:center">✅ Location Shared</div>`;
-      }
+      let locHtml = ['Delivered','Cancelled'].includes(s) ? '' : locationButton('pre_orders', o);
       
       const acceptBtn=s==='Priced'?`<button class="btn-primary" style="margin-top:10px;padding:10px;font-size:14px;background:var(--grad-fk);color:#fff" onclick="acceptPreOrderPrice('${o.id}')">✅ Accept & Order</button>`:'';
       // 👇 NAYA: Payment Status Badge Logic 👇
@@ -4475,18 +4543,19 @@ let finalAmount = o.totalPrice + ((selectedPrePayMethod === 'cod') ? codFee : 0)
   let finalCodFee = (selectedPrePayMethod === 'cod') ? codFee : 0;
 
   if(selectedPrePayMethod === 'upi') {
+      const preCode = newCode('PRE'), preId = pendingPreOrderId;
       closePrePayModal();
       document.getElementById('upiDirectAmount').textContent = `₹${finalAmount}`;
       document.getElementById('upiDirectId').textContent = upiId;
-    document.getElementById('upiDirectQr').src = upiQr(parseFloat(document.getElementById('upiDirectAmount').textContent.replace(/[^\d.]/g,'')));
+    document.getElementById('upiDirectQr').src = upiQr(finalAmount, preCode);
       document.getElementById('upiDirectModal').style.display = 'flex';
       
       window.pendingUpiOrder = { 
           type: 'preorder', 
-          id: pendingPreOrderId, 
+          id: preId, 
           total: finalAmount, 
           codFee: finalCodFee, 
-          orderCode: newCode('PRE') 
+          orderCode: preCode 
       };
   } else {
       showLoading();
@@ -5063,7 +5132,6 @@ function selectPaymentMethod(id){
 }
 function openCheckout(){if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();loadSavedAddresses();showScreen('checkout')}
 
-function buildOrderWhatsAppMsg(name,phone,building,address,landmark,items,total,orderCode){let m=`🛍️ *NEW ORDER*\n\n*Order:* #${orderCode}\n\n👤 *Name:* ${name}\n📞 *Phone:* ${phone}\n📍 *Address:*\n${building?building+', ':''}${address}\n\n📦 *Items:*\n`;items.forEach((i,idx)=>{m+=`${idx+1}. ${i.name}`;if(i.size)m+=` | Size: ${i.size}`;if(i.color)m+=` | Color: ${i.color}`;m+=`\n   Qty: ${i.qty} × ₹${i.price}\n`});m+=`\n💰 *Total: ₹${Math.round(total)}*`;return m}
 
 async function submitOrder(){
   if(!isShopOpen)return alert('🛑 Shop closed');
@@ -5095,13 +5163,13 @@ async function submitOrder(){
   const btn=document.getElementById('btnPlaceOrder');
   btn.disabled=true;btn.textContent='Placing...';showLoading();
   
-  let orderLat=userSavedLat,orderLng=userSavedLng,locShared=!!(userSavedLat&&userSavedLng);
-  if(!locShared){
-    try{
-      const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000,enableHighAccuracy:true}));
-      orderLat=pos.coords.latitude;orderLng=pos.coords.longitude;locShared=true;
-    }catch(e){}
-  }
+  // Order ke waqt ki taza location, na mile to pehle saved wali
+  let orderLat=userSavedLat,orderLng=userSavedLng;
+  try{
+    const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000,enableHighAccuracy:true,maximumAge:30000}));
+    orderLat=userSavedLat=pos.coords.latitude;orderLng=userSavedLng=pos.coords.longitude;
+  }catch(e){}
+  const locShared=!!(orderLat&&orderLng);
   
   let subtotal=items.reduce((s,i)=>{const c=categoriesCache.find(x=>x.id===i.productId);return s+(c?calculateItemPrice({qty:i.qty,size:i.size},c):i.price*i.qty)},0);
   const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;const ac=subtotal-cd;
@@ -5145,8 +5213,7 @@ total = total + finalCodFee;
       const rEl2=document.getElementById('chkRedeemPoints');if(rEl2)rEl2.value='';
       const wEl2=document.getElementById('chkWalletAmount');if(wEl2)wEl2.value='';
       discountPercent=0;appliedCoupon='';hideLoading();btn.disabled=false;btn.textContent='Place Order';showScreen('shop');
-      const waMsg=buildOrderWhatsAppMsg(name,phone,building,address,landmark,items,total,orderCode);
-      setTimeout(()=>{if(confirm('✅ Order Placed!\n\nSend WhatsApp notification?'))window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waMsg)}`,'_blank')},300);
+      showToast('✅ Order Placed! #'+orderCode);
     }catch(err){hideLoading();btn.disabled=false;btn.textContent='Place Order';alert('❌ '+err.message)}
   };
   
@@ -5158,7 +5225,7 @@ total = total + finalCodFee;
     
     document.getElementById('upiDirectAmount').textContent = `₹${Math.round(total)}`;
     document.getElementById('upiDirectId').textContent = upiId;
-    document.getElementById('upiDirectQr').src = upiQr(parseFloat(document.getElementById('upiDirectAmount').textContent.replace(/[^\d.]/g,'')));
+    document.getElementById('upiDirectQr').src = upiQr(Math.round(total), orderCode);
     document.getElementById('upiDirectModal').style.display = 'flex';
     
     window.pendingUpiOrder = { type: 'normal', data: orderData, total: total, finalize: finalizeOrder };
@@ -5280,10 +5347,12 @@ function renderOrderDetail(){
   let deliveryBoyHtml='';
   if(order.deliveryBoy && order.deliveryBoy.name && ['Shipped','Out for Delivery'].includes(order.status)){
     const db = order.deliveryBoy; const phoneClean = (db.phone||'').replace(/\D/g,'');
-    deliveryBoyHtml = `<div class="delivery-boy-card"><div style="font-size:12px;color:#3498db;font-weight:800;margin-bottom:8px">🛵 Delivery Partner</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">${escapeHtml(db.name)}</div>${db.phone ? `<div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">📞 ${escapeHtml(db.phone)}</div>` : ''}<div style="display:flex;gap:6px">${db.phone ? `<a href="tel:${phoneClean}" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:var(--success);color:#fff;border-radius:6px;font-weight:800;font-size:12px">📞 Call</a>` : ''}${db.phone ? `<a href="https://wa.me/${phoneClean}" target="_blank" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:#25D366;color:#fff;border-radius:6px;font-weight:800;font-size:12px">💬 Chat</a>` : ''}${order.latitude && order.longitude ? `<a href="https://www.google.com/maps?q=${order.latitude},${order.longitude}" target="_blank" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:var(--text);color:#fff;border-radius:6px;font-weight:800;font-size:12px">📍 Track</a>` : ''}</div></div>`;
+    deliveryBoyHtml = `<div class="delivery-boy-card"><div style="font-size:12px;color:#3498db;font-weight:800;margin-bottom:8px">🛵 Delivery Partner</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">${escapeHtml(db.name)}</div>${db.phone ? `<div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">📞 ${escapeHtml(db.phone)}</div>` : ''}<div style="display:flex;gap:6px">${db.phone ? `<a href="tel:${phoneClean}" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:var(--success);color:#fff;border-radius:6px;font-weight:800;font-size:12px">📞 Call</a>` : ''}${db.phone ? `<a href="https://wa.me/${phoneClean}" target="_blank" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:#25D366;color:#fff;border-radius:6px;font-weight:800;font-size:12px">💬 Chat</a>` : ''}<button onclick="openLiveMap('orders','${order.id}')" style="flex:1;text-align:center;padding:8px;background:var(--text);color:var(--card);border:none;border-radius:6px;font-weight:800;font-size:12px;cursor:pointer">📍 Live Track</button></div></div>`;
   }
   
   let actionsHtml='';
+  const returnActive=order.returnStatus&&!['Completed','Rejected'].includes(order.returnStatus);
+  if(!['Delivered','Cancelled'].includes(order.status)||returnActive){ actionsHtml += locationButton('orders', order); }
   if(['Pending','Processing'].includes(order.status)){ actionsHtml += `<button class="btn-small" style="background:rgba(231,76,60,0.1);border:1px solid var(--danger);color:var(--danger);width:100%;margin-bottom:8px;font-weight:800" onclick="openCancelModal('${order.id}')">❌ Cancel Order</button>`; }
   if(order.status==='Delivered' && !order.returnStatus){ const deliveredTime=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()); const daysPassed=(Date.now()-deliveredTime)/(1000*60*60*24); if(daysPassed<=7){ const retItems=order.items.filter(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'}); if(retItems.length>0){ actionsHtml += `<button class="btn-small" style="background:var(--card);border:1px solid var(--text);color:var(--text);width:100%;margin-bottom:8px;font-weight:800" onclick="openReturnModal('${order.id}')">🔄 Return / Exchange</button>`; } } }
   if(order.returnStatus){ actionsHtml += `<div style="font-size:12px;color:var(--text);padding:10px;background:var(--card2);border-radius:8px;margin-bottom:8px;text-align:center;font-weight:700"><b>Return Status: ${order.returnStatus}</b></div>`; }
@@ -5570,8 +5639,85 @@ async function submitReturnRequest(){
   } catch(e) { alert('Error: ' + e.message); }
   hideLoading();
 }
-async function shareLocationFromOrder(orderId){if(!confirm('Share location?'))return;showLoading();try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:10000,enableHighAccuracy:true}));await updateDoc(doc(db,'orders',orderId),{latitude:pos.coords.latitude,longitude:pos.coords.longitude,locationShared:true});alert('✅ Shared!')}catch(e){alert('❌ Failed')}hideLoading()}
-function upiQr(am){ return 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(`upi://pay?pa=${upiId}&pn=QUMO&am=${am}&cu=INR`); }
+function adminRiderBtn(col,o){
+  return (o.deliveryBoy&&o.deliveryBoy.phone&&['Shipped','Out for Delivery'].includes(o.status))?` <button onclick="openLiveMap('${col}','${o.id}')" style="background:#3498db;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;margin-top:5px">🛵 Rider Live</button>`:'';
+}
+function locationButton(col, o){
+  const has = o.latitude && o.longitude;
+  return `<button onclick="event.stopPropagation();shareOrderLocation('${col}','${o.id}')" style="width:100%;background:${has?'var(--card2)':'var(--gold)'};color:${has?'var(--text)':'#000'};border:1px solid var(--border);padding:10px;border-radius:8px;margin:8px 0;font-weight:800;font-size:12px;cursor:pointer">${has?'✅ Location bheji hui hai · Update karein':'📍 Delivery ke liye apni location bhejein'}</button>`;
+}
+async function shareOrderLocation(col, orderId){
+  if(!confirm('Aapki abhi ki location is order ke liye bhejein?'))return;
+  showLoading();
+  try{
+    const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:15000,enableHighAccuracy:true,maximumAge:0}));
+    userSavedLat=pos.coords.latitude; userSavedLng=pos.coords.longitude;
+    await updateDoc(doc(db,col,orderId),{latitude:userSavedLat,longitude:userSavedLng,locationShared:true});
+    await setDoc(doc(db,'users',currentUid),{savedLatitude:userSavedLat,savedLongitude:userSavedLng},{merge:true});
+    if(col==='orders' && currentOrderDetailId===orderId) setTimeout(renderOrderDetail,500);
+    alert('✅ Location admin aur delivery boy ko mil gayi');
+  }catch(e){ alert(e.code===1?'❌ Location permission ON karein':'❌ Location nahi bhej paaye: '+(e.message||'')); }
+  hideLoading();
+}
+
+// ---------- LIVE TRACKING ----------
+let liveMap=null, liveUnsub=null, liveTimer=null, leafletPromise=null, liveSession=0;
+function loadLeaflet(){
+  if(window.L) return Promise.resolve();
+  if(!leafletPromise) leafletPromise=new Promise((res,rej)=>{
+    const css=document.createElement('link'); css.rel='stylesheet'; css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
+    const js=document.createElement('script'); js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; js.onload=res; js.onerror=()=>{leafletPromise=null;js.remove();rej(new Error('map'))}; document.head.appendChild(js);
+  });
+  return leafletPromise;
+}
+function closeLiveMap(){
+  liveSession++;
+  if(liveUnsub){liveUnsub();liveUnsub=null}
+  clearInterval(liveTimer);
+  if(liveMap){liveMap.remove();liveMap=null}
+  document.getElementById('liveMapModal')?.remove();
+}
+async function openLiveMap(col, orderId){
+  closeLiveMap();
+  const session=liveSession;
+  const m=document.createElement('div'); m.id='liveMapModal';
+  m.style.cssText='position:fixed;inset:0;z-index:100000;background:var(--bg);display:flex;flex-direction:column';
+  m.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;color:var(--text);font-weight:900">🛵 Delivery Boy Live<button onclick="closeLiveMap()" style="background:var(--card2);color:var(--text);border:none;border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer">✕ Band</button></div><div id="liveStatus" style="padding:0 14px 10px;font-size:12px;color:var(--text-dim);font-weight:700">Location aa rahi hai...</div><div id="liveMapBox" style="flex:1;min-height:0"></div><a id="liveGmap" target="_blank" style="display:none;margin:10px 14px calc(10px + env(safe-area-inset-bottom));padding:13px;text-align:center;border-radius:10px;background:var(--success);color:#fff;font-weight:800;text-decoration:none">Google Maps mein kholein</a>`;
+  document.body.appendChild(m);
+  let order=null;
+  try{ const d=await getDoc(doc(db,col,orderId)); if(d.exists()) order=d.data(); }catch(e){}
+  let mapOk=true; try{ await loadLeaflet(); }catch(e){ mapOk=false; }
+  if(session!==liveSession) return;
+  const home=(order&&order.latitude&&order.longitude)?[order.latitude,order.longitude]:null;
+  let riderMarker=null, last=null, failed=false;
+  const icon=e=>window.L.divIcon({html:`<div style="font-size:30px;line-height:32px">${e}</div>`,className:'',iconSize:[32,32],iconAnchor:[16,28]});
+  if(mapOk){
+    liveMap=window.L.map('liveMapBox').setView(home||[22.97,78.65],home?15:5);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(liveMap);
+    if(home) window.L.marker(home,{icon:icon('🏠')}).addTo(liveMap);
+  }
+  const status=()=>{
+    const el=document.getElementById('liveStatus'); if(!el||failed)return;
+    if(!last){el.textContent='Delivery boy ki location abhi nahi mili. Thodi der mein dikhegi.';return}
+    const sec=Math.max(0,Math.round((Date.now()-last.time)/1000));
+    const ago=sec<60?sec+' sec':Math.round(sec/60)+' min';
+    el.textContent=(sec>150?'⚠️ Purani location · ':'🟢 Live · ')+ago+' pehle update'+(mapOk?'':' · Map load nahi hua, neeche button dabayein');
+  };
+  liveUnsub=onSnapshot(doc(db,'live_locations',orderId),snap=>{
+    const g=document.getElementById('liveGmap'); if(!g)return;
+    if(!snap.exists()){last=null;g.style.display='none';if(riderMarker){riderMarker.remove();riderMarker=null}status();return}
+    const d=snap.data(); const p=[Number(d.lat),Number(d.lng)];
+    last={time:d.at&&d.at.toMillis?d.at.toMillis():Date.now()};
+    g.href=`https://www.google.com/maps?q=${p[0]},${p[1]}`; g.style.display='block';
+    if(mapOk&&liveMap){
+      if(!riderMarker){riderMarker=window.L.marker(p,{icon:icon('🛵')}).addTo(liveMap); if(home)liveMap.fitBounds([p,home],{padding:[50,50],maxZoom:16});else liveMap.setView(p,16)}
+      else{riderMarker.setLatLng(p); if(!liveMap.getBounds().contains(p))liveMap.panTo(p)}
+    }
+    status();
+  },()=>{failed=true;const el=document.getElementById('liveStatus');if(el)el.textContent='Location nahi dikha paaye. Thodi der mein dobara try karein.'});
+  liveTimer=setInterval(status,5000);
+}
+function upiQr(am,code){ return 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(`upi://pay?pa=${upiId}&pn=QUMO&am=${am}&cu=INR&tn=${code}`); }
 function triggerUpiPayment(app) {
     if(!window.pendingUpiOrder || !upiId) return;
     const amount = Math.round(window.pendingUpiOrder.total);
@@ -5696,10 +5842,10 @@ const allHtmlFunctions = {
     buyNowDetails, addToCartDetails, toggleCartFromCard, removeCartItem, updateCartQty, openCheckout, submitOrder,
     applyCoupon, removeCoupon, calculateRedemption, useMaxPoints, calculateWalletRedemption, useMaxWallet,
     selectPaymentMethod, fillSavedAddress, showAddAddressForm, saveNewAddress, deleteAddress, lookupPincodeDebounced,
-    openReviewForProduct, quickAddToCart, sharePreOrderLocation, shareReferralCode, showTierInfo, goToAd, deleteReview, viewCustomerOrders, loadMoreAdminOrders,
+    openReviewForProduct, quickAddToCart, sharePreOrderLocation, shareOrderLocation, openLiveMap, closeLiveMap, shareReferralCode, showTierInfo, goToAd, deleteReview, viewCustomerOrders, loadMoreAdminOrders,
     loadMoreCategories, toggleWatchlist, toggleWatchlistDetails, shareProduct, shareProductCard, openReviewForm, closeReviewForm,
     submitReview, openQAForm, closeQAForm, submitQA, openSizeGuide, closeSizeGuide, validateSizeColor,
-    openImageZoom, closeImageZoom, requestStockAlert, shareLocationFromOrder, contactCall, contactWhatsApp, contactEmail,
+    openImageZoom, closeImageZoom, requestStockAlert, contactCall, contactWhatsApp, contactEmail,
     loginWithGoogle, handleLogout, toggleDarkMode, openProfileDetails, saveProfileDetails,
     openCustomerChat, sendCustomerChatMsg, requestGlobalLocation, requestCheckoutLocation, setLanguage,
     setOrderFilter, openOrderDetail, openCancelModal, closeCancelModal, confirmCancelOrder,
