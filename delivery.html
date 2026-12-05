@@ -56,8 +56,9 @@ body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:70px
     </div>
     <div class="login-box">
         <h2>Welcome, Rider! 🛵</h2>
-        <p>Apna registered mobile number daalein</p>
-        <input type="tel" id="phoneInput" maxlength="10" placeholder="10-digit number" inputmode="numeric">
+        <p>Admin ka diya hua email aur password daalein</p>
+        <input type="email" id="emailInput" placeholder="Email" style="letter-spacing:0;margin-bottom:10px">
+        <input type="password" id="passInput" placeholder="Password" style="letter-spacing:0">
         <button onclick="loginRider()">Login</button>
         <div id="loginError" style="color:var(--primary);font-size:13px;margin-top:10px;font-weight:700"></div>
     </div>
@@ -88,48 +89,39 @@ body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:70px
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc, serverTimestamp, arrayUnion, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e"};
 const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
 
-let currentRiderPhone = localStorage.getItem('riderPhone') || null;
+let currentRiderPhone = null;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function clean(v){ if(typeof v==='string') return esc(v); if(Array.isArray(v)) return v.map(clean); if(v&&Object.getPrototypeOf(v)===Object.prototype) return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,clean(x)])); return v; }
 let unsubscribeOrders = null, unsubscribePreOrders = null, unsubscribeExchanges = null;
 let normalOrdersArr = [], preOrdersArr = [], exchangesArr = [];
 let currentTab = 'deliveries';
 
-onAuthStateChanged(auth, (user) => {
-    if (user) {
-        if (currentRiderPhone) {
-            showDashboard();
-        } else {
-            document.getElementById('loginScreen').style.display = 'block';
-            document.getElementById('dashboardScreen').style.display = 'none';
-        }
-    } else {
-        document.getElementById('loginScreen').style.display = 'block';
-        document.getElementById('dashboardScreen').style.display = 'none';
+const loginErr = m => document.getElementById('loginError').innerText = m;
+onAuthStateChanged(auth, async (user) => {
+    currentRiderPhone = null;
+    if (user && !user.isAnonymous) {
+        try {
+            const r = await getDoc(doc(db, 'riders', user.uid));
+            if (r.exists()) { currentRiderPhone = String(r.data().phone); return showDashboard(); }
+            loginErr('Ye account rider list me nahi hai.');
+        } catch (e) { loginErr('Error: ' + e.message); }
     }
+    document.getElementById('loginScreen').style.display = 'block';
+    document.getElementById('dashboardScreen').style.display = 'none';
 });
 
 function loginRider() {
-    const phone = document.getElementById('phoneInput').value.trim();
-    if (phone.length !== 10) {
-        document.getElementById('loginError').innerText = "Please enter a valid 10-digit number";
-        return;
-    }
-    document.getElementById('loginError').innerText = "";
-    document.getElementById('loginScreen').innerHTML = '<div class="loading">Authenticating...</div>';
-    
-    signInAnonymously(auth).then(() => {
-        currentRiderPhone = phone;
-        localStorage.setItem('riderPhone', phone);
-        showDashboard();
-    }).catch((error) => {
-        alert("Login failed: " + error.message);
-        window.location.reload();
-    });
+    const email = document.getElementById('emailInput').value.trim();
+    const pass = document.getElementById('passInput').value;
+    if (!email || !pass) return loginErr('Email aur password daalein');
+    loginErr('Login ho raha hai...');
+    signInWithEmailAndPassword(auth, email, pass).catch(() => loginErr('❌ Email ya password galat'));
 }
 
 function showDashboard() {
@@ -147,7 +139,6 @@ function showDashboard() {
 
 function logoutRider() {
     if(confirm("Are you sure you want to logout?")) {
-        localStorage.removeItem('riderPhone');
         if(unsubscribeOrders) unsubscribeOrders();
         if(unsubscribePreOrders) unsubscribePreOrders();
         if(unsubscribeExchanges) unsubscribeExchanges();
@@ -198,7 +189,7 @@ function listenOrders() {
                 }
             }
         });
-        normalOrdersArr = snap.docs.map(d => ({ id: d.id, type: 'normal', ...d.data() }))
+        normalOrdersArr = snap.docs.map(d => ({ id: d.id, type: 'normal', ...clean(d.data()) }))
             .filter(o => !['Delivered', 'Cancelled'].includes(o.status) && o.status !== 'Pending' && (!o.returnStatus || o.returnStatus === 'Rejected'));
         renderCombinedOrders();
     });
@@ -213,7 +204,7 @@ function listenOrders() {
                 }
             }
         });
-        preOrdersArr = snap.docs.map(d => ({ id: d.id, type: 'pre', ...d.data() }))
+        preOrdersArr = snap.docs.map(d => ({ id: d.id, type: 'pre', ...clean(d.data()) }))
             .filter(o => !['Delivered', 'Cancelled', 'Pending', 'Priced'].includes(o.status));
         renderCombinedOrders();
     });
@@ -235,7 +226,7 @@ function listenExchanges() {
             }
         });
         
-        exchangesArr = snap.docs.map(d => ({ id: d.id, type: 'exchange', ...d.data() }))
+        exchangesArr = snap.docs.map(d => ({ id: d.id, type: 'exchange', ...clean(d.data()) }))
             .filter(o => o.returnStatus && !['Completed', 'Rejected'].includes(o.returnStatus));
             
         // Update Badge
@@ -276,19 +267,18 @@ function renderCombinedOrders() {
             const tag = o.type === 'pre' ? `<span style="background:#f39c12; color:#fff; font-size:10px; padding:3px 6px; border-radius:4px; margin-left:10px;">PRE-ORDER</span>` : '';
             const price = o.type === 'pre' ? (o.totalPrice || 0) : o.total;
             const otp = o.deliveryOtp || 'N/A';
-            if (order.paymentMethod === 'cod' && order.paymentStatus !== 'Paid') {
-    // Delivery boy ko bolo: COLLECT CASH
-    statusBadge = `<span style="background:orange; color:white;">COLLECT CASH: ₹${order.total}</span>`;
-} else {
-    // Payment already done
-    statusBadge = `<span style="background:green; color:white;">ALREADY PAID</span>`;
-}
+            const payBadge = o.paymentStatus === 'Paid'
+                ? '<div style="color:#10b981;font-weight:900;margin-bottom:8px">✅ ALREADY PAID</div>'
+                : o.paymentStatus === 'Pending Verification'
+                ? '<div style="color:#3498db;font-weight:900;margin-bottom:8px">⏳ UPI verify baaki, admin se poochein</div>'
+                : `<div style="color:#f39c12;font-weight:900;margin-bottom:8px">💵 CASH LEIN: ₹${price}</div>`;
 
             return `
             <div class="order-card">
                 <div class="order-head"><div class="order-id">#${o.orderCode || o.id.slice(-6)} ${tag}</div><div class="order-price">₹${price}</div></div>
                 <div class="cust-name">${o.customerName || 'Customer'}</div>
                 <div class="cust-address">${o.building ? o.building + ', ' : ''}${o.address}</div>
+                ${payBadge}
                 <div class="items-list">${detailsHtml}</div>
                 <div class="btn-group">${callBtn}${mapBtn}</div>
                 <button class="btn btn-deliver" onclick="verifyAndDeliver('${o.id}', '${otp}', '${o.type}')">✅ Mark as Delivered</button>
@@ -383,7 +373,7 @@ window.logoutRider = logoutRider;
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('delivery-sw.js').then(reg => {
+    navigator.serviceWorker.register('delivery-sw.js', { scope: './delivery.html' }).then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const installingWorker = reg.installing;
