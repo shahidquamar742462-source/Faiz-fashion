@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faiz-fashion-v141';
+const CACHE_NAME = 'faiz-fashion-v144';
 const IMG_CACHE = 'qumo-img-v1';   // product images (public)
 const LIB_CACHE = 'qumo-lib-v1';   // Firebase SDK (version wali files)
 const IMG_LIMIT = 200;
