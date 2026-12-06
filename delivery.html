@@ -4,16 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#E8630A">
+<meta name="theme-color" content="#E7709B">
 <title>Qumo Delivery App</title>
 <link rel="manifest" href="delivery-manifest.json">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-:root{--bg:#f4f6f8;--card:#ffffff;--text:#1e293b;--text-dim:#64748b;--primary:#F57C14;--success:#10b981;--border:#e2e8f0}
+:root{--bg:#f4f6f8;--card:#ffffff;--text:#1e293b;--text-dim:#64748b;--primary:#EC7BA5;--success:#10b981;--border:#e2e8f0}
 body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:70px}
-html{background:#F26F0F}
-.header{background:linear-gradient(180deg,#E8630A 0%,#F26F0F 35%,#F57C14 62%,#FFB366 85%,#FFE8CC 100%);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 20px 28px;text-align:center;box-shadow:0 4px 12px rgba(242,111,15,0.25);position:relative;text-shadow:0 1px 4px rgba(0,0,0,0.25)}
+html{background:#EF82AA}
+.header{background:linear-gradient(180deg,#E7709B 0%,#EF82AA 35%,#EC7BA5 62%,#F8A9C5 85%,#FDE0EA 100%);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 20px 28px;text-align:center;box-shadow:0 4px 12px rgba(239,130,170,0.25);position:relative;text-shadow:0 1px 4px rgba(0,0,0,0.25)}
 .header h1{font-size:20px;font-weight:900;letter-spacing:1px}
 .header p{font-size:12px;margin-top:5px;opacity:0.9}
 .login-box{background:var(--card);padding:30px 20px;margin:40px 20px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.05);text-align:center}
@@ -46,29 +45,31 @@ html{background:#F26F0F}
 /* TABS */
 .tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .tab{flex:1;padding:15px;text-align:center;font-weight:800;font-size:14px;color:var(--text-dim);cursor:pointer;border-bottom:3px solid transparent}
-.tab.active{color:var(--primary);border-bottom-color:var(--primary);background:#FFF8F0}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);background:#FFF5F8}
 .tab.exchange-tab.active{color:#f39c12;border-bottom-color:#f39c12;background:#fffbf0}
 .exchange-badge{background:var(--primary);color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;margin-left:5px;display:none}
 /* OPENING: 1 second zoom, phir logo (login check hone tak) */
-#introZoom{position:fixed;inset:0;z-index:2147483647;display:flex;pointer-events:none;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#E8630A 0%,#F57C14 55%,#FFD1A3 100%);animation:introBg 1s linear forwards}
+#introZoom{position:fixed;inset:0;z-index:2147483647;display:flex;pointer-events:none;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#E7709B 0%,#EC7BA5 55%,#FBC4D8 100%);animation:introBg 1s linear forwards}
 #introZoom .intro-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;animation:introLogo 1s forwards;will-change:transform,opacity}
 .brand-logo{width:150px;height:150px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .brand-logo img{width:100%;height:100%;object-fit:contain}
-.brand-logo b{font-size:32px;font-weight:900;letter-spacing:3px;color:#F57C14}
+.brand-logo b{font-size:32px;font-weight:900;letter-spacing:3px;color:#EC7BA5}
 .brand-name{color:#fff;font-size:22px;font-weight:900;letter-spacing:2px;text-shadow:0 1px 4px rgba(0,0,0,.3)}
-#splashScreen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;background:linear-gradient(180deg,#E8630A 0%,#F26F0F 35%,#F57C14 62%,#FFB366 85%,#FFE8CC 100%);z-index:100}
-.spinner{width:36px;height:36px;border:4px solid #F57C14;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
+#splashScreen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;background:linear-gradient(180deg,#E7709B 0%,#EF82AA 35%,#EC7BA5 62%,#F8A9C5 85%,#FDE0EA 100%);z-index:100}
+.spinner{width:36px;height:36px;border:4px solid #EC7BA5;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #splashMsg{font-size:13px;font-weight:700;color:#1e293b}
-#splashRetry{display:none;background:#fff;color:#F57C14;border:none;border-radius:12px;padding:13px 28px;font-size:15px;font-weight:800;cursor:pointer}
+#splashRetry{display:none;background:#fff;color:#EC7BA5;border:none;border-radius:12px;padding:13px 28px;font-size:15px;font-weight:800;cursor:pointer}
 @keyframes introLogo{0%{transform:scale(.7);opacity:0}20%{transform:scale(1.05);opacity:1}45%{transform:scale(.95);opacity:1;animation-timing-function:cubic-bezier(.6,0,.9,.5)}80%{opacity:1}100%{transform:scale(14);opacity:0}}
 @keyframes introBg{0%,75%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#introZoom .intro-wrap{animation:none}}
 </style>
 <link rel="preload" as="image" href="logo.png">
 <style>
-#statusStrip{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#E8630A;z-index:2147483000;pointer-events:none}
+#statusStrip{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 8px);background:#E7709B;z-index:2147483000;pointer-events:none}
 .tabs{top:env(safe-area-inset-top,0px)}
+.pw-wrap{position:relative;display:block;width:100%}.pw-wrap input{width:100%;padding-right:46px!important;box-sizing:border-box}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:none;background:none;font-size:18px;cursor:pointer;opacity:.7;padding:0;line-height:1}
 </style>
 </head>
 <body>
@@ -222,6 +223,7 @@ function showDashboard() {
     listenOrders();
     listenExchanges();
     startLocation();
+    if ("Notification" in window && Notification.permission === "granted") enableRiderPush();
 }
 
 // --- LIVE LOCATION (compulsory) ---
@@ -304,20 +306,38 @@ function logoutRider() {
         if(unsubscribePreOrders) unsubscribePreOrders();
         if(unsubscribeExchanges) unsubscribeExchanges();
         stopWatch();
-        const cleanup = Promise.race([removeAllLive(), new Promise(r => setTimeout(r, 3000))]);
+        const cleanup = Promise.race([Promise.all([removeAllLive(), deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)).catch(()=>{})]), new Promise(r => setTimeout(r, 3000))]);
         cleanup.then(() => signOut(auth)).then(() => window.location.reload());
     }
 }
 
-window.requestNotificationPermission = function() {
-    if ("Notification" in window) {
-        Notification.requestPermission().then(permission => {
-            if (permission === "granted") {
-                document.getElementById('notifBanner').style.display = 'none';
-                alert("Notifications enabled successfully!");
-            }
-        });
-    }
+const PUSH_URL = "https://fragrant-violet-e6f9.shahidquamar742462.workers.dev/push";
+const VAPID_KEY = "BODY90YXYHo0t81vkp1EiJw9-SHy9rPMrvE29X-gSqfVb1h9OTEPNpPeB6LjJnCCzrj6zpauqdF8du4REDxhfi0";
+async function pushNotify(payload){
+    try{ if(!auth.currentUser) return; const t = await auth.currentUser.getIdToken();
+        await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(payload)});
+    }catch(e){ console.log('push',e); }
+}
+async function enableRiderPush(){
+    try{
+        if(!auth.currentUser || !("Notification" in window) || !('serviceWorker' in navigator) || VAPID_KEY.indexOf('PASTE')===0) return false;
+        if(Notification.permission === 'denied') return false;
+        const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+        if(p !== 'granted') return false;
+        const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js',{scope:'./fcm-r/'});
+        const {getMessaging,getToken} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
+        const token = await getToken(getMessaging(app),{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+        if(!token) return false;
+        await setDoc(doc(db,'push_tokens',auth.currentUser.uid),{token,role:'rider',updatedAt:serverTimestamp()});
+        return true;
+    }catch(e){ console.log('riderPush',e); return false; }
+}
+window.requestNotificationPermission = async function() {
+    if(!("Notification" in window)) return alert("Is device par notification support nahi hai.");
+    if(Notification.permission === 'denied') return alert("Notification block hai. Phone Settings > App > Notifications me allow karein.");
+    const ok = await enableRiderPush();
+    if(ok){ document.getElementById('notifBanner').style.display = 'none'; alert("Notifications chalu ho gayi!"); }
+    else alert("Notification chalu nahi ho payi. Dobara try karein.");
 }
 
 function showNewOrderNotification(order, isExchange = false) {
@@ -502,6 +522,7 @@ window.verifyAndDeliver = async function(orderId, correctOtp, type) {
         try {
             const collectionName = type === 'pre' ? 'pre_orders' : 'orders';
             await updateDoc(doc(db, collectionName, orderId), { status: 'Delivered', deliveredAt: serverTimestamp() });
+            pushNotify({type:'order_status', id: orderId, col: collectionName});
             removeLive(orderId);
             alert("✅ Order Delivered!");
         } catch (e) { alert("Error: " + e.message); }
@@ -557,6 +578,18 @@ if ('serviceWorker' in navigator) {
     }).catch(err => console.log('SW registration failed: ', err));
   });
 }
+</script>
+<script>
+// Password dikhane wali aankh
+(function(){
+  function add(i){ if(i.dataset.eye) return; i.dataset.eye=1;
+    var w=document.createElement('span'); w.className='pw-wrap'; i.parentNode.insertBefore(w,i); w.appendChild(i);
+    var b=document.createElement('button'); b.type='button'; b.className='pw-eye'; b.setAttribute('aria-label','Show password'); b.textContent='\u{1F441}\uFE0F';
+    b.onclick=function(){ var s=i.type==='password'; i.type=s?'text':'password'; b.textContent=s?'\u{1F648}':'\u{1F441}\uFE0F'; b.setAttribute('aria-label',s?'Hide password':'Show password') };
+    w.appendChild(b); }
+  function run(){ document.querySelectorAll('input[type=password]').forEach(add) }
+  run(); document.addEventListener('DOMContentLoaded',run);
+})();
 </script>
 </body>
 </html>
