@@ -1293,17 +1293,17 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
   <div class="landing-container">
     <div class="logo-circle" style="margin:0 auto 20px"><img src="logo.png" alt="QUMO" onerror="this.style.display='none'"></div>
     <h1 class="app-name">QUMO</h1>
-    <p class="tagline" style="margin-bottom:30px">Wear Your Style</p>
+    <p class="tagline" style="margin-bottom:30px">EVERYTHING IN MINUTES</p>
     <div class="sk" style="width:160px;height:8px;margin:0 auto"></div>
   </div>
 </div>
 
 <div id="screen-landing" class="screen" style="position:relative;">
-  <button onclick="showScreen('login')" style="position:absolute;top:20px;right:20px;width:45px;height:45px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--text-dim);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:100">⚙️</button>
+  
   <div class="landing-container">
-    <div class="logo-circle"><img src="logo.png" alt="FAIZ FASHION" onerror="this.style.display='none'"></div>
+    <div class="logo-circle" onclick="secretTap()"><img src="logo.png" alt="QUMO" onerror="this.style.display='none'"></div>
     <h1 class="app-name">QUMO</h1>
-    <p class="tagline">Wear Your Style</p>
+    <p class="tagline">EVERYTHING IN MINUTES</p>
     <div class="box-grid" style="margin-top:10px">
       <button class="box-btn" onclick="showScreen('customer-login')"><div class="box-icon">🛍️</div><div class="box-title">Customer Login</div><div class="box-sub">Browse & Shop</div></button>
 </div>
@@ -1371,9 +1371,16 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 <div id="screen-login" class="screen">
   <div class="header"><button class="back-btn" onclick="showScreen('landing')">←</button><h2>Admin Login</h2></div>
   <div class="form-container">
-    <div class="input-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter password"></div>
-    <button class="btn-primary" onclick="handleLogin()">Login</button>
-    <button class="btn-link" onclick="showScreen('forgot')">Forgot Password?</button>
+    <div id="admStep1">
+      <div class="input-group"><label>Admin Gmail</label><input type="email" id="loginEmail" placeholder="Admin Gmail likhein" autocomplete="username" onkeydown="if(event.key==='Enter')adminEmailNext()"></div>
+      <button class="btn-primary" onclick="adminEmailNext()">Aage badhein</button>
+    </div>
+    <div id="admStep2" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);padding:10px 12px;border-radius:10px;margin-bottom:12px"><b id="admEmailShow" style="font-size:13px;word-break:break-all"></b><button class="btn-link" style="margin:0" onclick="adminEmailBack()">Badlein</button></div>
+      <div class="input-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter password"></div>
+      <button class="btn-primary" onclick="handleLogin()">Login</button>
+      <button class="btn-link" onclick="showScreen('forgot')">Forgot Password?</button>
+    </div>
     <div id="loginError" class="error-msg"></div>
   </div>
 </div>
@@ -1406,6 +1413,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-abandoned')">🛒 Abandoned Carts</button>
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-analytics')">📈 Analytics</button>
+      <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700;grid-column:1 / -1" onclick="showScreen('admin-riders')">🛵 Delivery Boys</button>
       <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px">
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-stock-alerts')">🔔 Stock Alerts</button>
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="openDeleteReasons()">🗑️ Account delete reasons</button>
@@ -1457,26 +1465,31 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-admin-orders" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('admin')">←</button><h2>All Orders</h2></div>
+  <div class="header"><button class="back-btn" onclick="showScreen('admin')">←</button><h2>Orders</h2></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="btn-small" id="adminTab-all" style="flex:1;font-weight:800;background:var(--text);color:var(--card)" onclick="setAdminOrdersTab('all')">📋 All Orders</button>
+    <button class="btn-small" id="adminTab-pending" style="flex:1;font-weight:800" onclick="setAdminOrdersTab('pending')">⏳ Pending Orders <span id="pendingCount" style="background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;display:none">0</span></button>
+  </div>
   
   <div style="margin-bottom:15px">
     <input type="text" id="adminOrderSearch" placeholder="Search Order ID, Name, Phone..." oninput="filterAdminOrders()" style="width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 15px;color:var(--text);font-size:14px;outline:none">
   </div>
   
   <!-- CATEGORY FILTERS -->
-  <div style="display:flex; gap:8px; margin-bottom:10px; overflow-x:auto; padding-bottom:5px; scrollbar-width:none;" id="adminOrderCatFilters">
+  <div style="display:flex; gap:8px; margin-bottom:10px; overflow-x:auto; padding-bottom:5px; scrollbar-width:none;" id="adminOrderCatFilters" class="adm-allonly">
       <button class="filter-chip active" id="adminCat-All" onclick="setAdminCatFilter('All')">All Categories</button>
       <button class="filter-chip" id="adminCat-Men" onclick="setAdminCatFilter('Men')">Men</button>
       <button class="filter-chip" id="adminCat-Women" onclick="setAdminCatFilter('Women')">Women</button>
       <button class="filter-chip" id="adminCat-Kids" onclick="setAdminCatFilter('Kids')">Kids</button>
       <button class="filter-chip" id="adminCat-Accessories" onclick="setAdminCatFilter('Accessories')">Accessories</button>
       <button class="filter-chip" id="adminCat-Grocery" onclick="setAdminCatFilter('Grocery')">Grocery</button>
+      <button class="filter-chip" id="adminCat-Food" onclick="setAdminCatFilter('Food')">Food</button>
       <button class="filter-chip" id="adminCat-Beauty" onclick="setAdminCatFilter('Beauty')">Beauty</button>
       <button class="filter-chip" id="adminCat-Stationery" onclick="setAdminCatFilter('Stationery')">Stationery</button>
   </div>
 
   <!-- STATUS FILTERS -->
-  <div style="display:flex; gap:8px; margin-bottom:15px; overflow-x:auto; padding-bottom:5px; scrollbar-width:none;" id="adminOrderStatusFilters">
+  <div style="display:flex; gap:8px; margin-bottom:15px; overflow-x:auto; padding-bottom:5px; scrollbar-width:none;" id="adminOrderStatusFilters" class="adm-allonly">
       <button class="filter-chip active" id="adminStatus-All" onclick="setAdminStatusFilter('All')">All Orders</button>
       <button class="filter-chip" id="adminStatus-Active" onclick="setAdminStatusFilter('Active')">Active</button>
       <button class="filter-chip" id="adminStatus-Delivered" onclick="setAdminStatusFilter('Delivered')">Delivered</button>
@@ -1484,6 +1497,21 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
   </div>
   
   <div id="adminOrdersList"><div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
+</div>
+
+<div id="screen-admin-riders" class="screen">
+  <div class="header"><button class="back-btn" onclick="showScreen('admin')">←</button><h2>🛵 Delivery Boys</h2></div>
+  <div class="settings-section" style="border:1px solid var(--border);padding:12px;margin-bottom:12px">
+    <div style="font-size:14px;font-weight:800;margin-bottom:8px">➕ Delivery Boy jodein</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input type="text" id="rdName" placeholder="Naam" style="flex:1;min-width:120px;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text)">
+      <input type="tel" id="rdPhone" placeholder="Phone (10 digit)" maxlength="10" inputmode="numeric" style="flex:1;min-width:120px;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text)">
+      <button class="btn-small" style="background:var(--success);color:#fff;font-weight:800" onclick="addDeliveryBoy()">Add</button>
+    </div>
+    <div style="font-size:11px;color:var(--text-dim);margin-top:6px">Ye list sirf hisaab ke liye hai. Delivery app ka login alag se Firebase me banta hai.</div>
+  </div>
+  <div class="input-group"><label>📅 Din chunein (raat 12 baje se naya din)</label><input type="date" id="rdDate" onchange="renderRiderReport()"></div>
+  <div id="riderReport"><div class="loading-row">Loading...</div></div>
 </div>
 
 <div id="screen-admin-preorders" class="screen">
@@ -1552,7 +1580,8 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
   <div class="header"><button class="back-btn" onclick="showScreen('settings')">←</button><h2 id="formTitle">Add Product</h2></div>
   <div class="form-container">
     <div class="input-group"><label>Product Name</label><input type="text" id="catName"></div>
-    <div class="input-group"><label>Main Category</label><select id="catMainCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Accessories">Accessories</option><option value="Grocery">Grocery</option><option value="Beauty">Beauty</option><option value="Stationery">Stationery</option></select></div>
+    <div class="input-group"><label>Main Category</label><select id="catMainCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Accessories">Accessories</option><option value="Grocery">Grocery</option><option value="Food">Food</option><option value="Beauty">Beauty</option><option value="Stationery">Stationery</option></select>
+      <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn-small" style="flex:1" onclick="addMainCategory()">➕ Nayi Main Category</button><button type="button" class="btn-small" style="flex:1" onclick="renameMainCategory()">✏️ Rename</button></div></div>
     <div class="input-group"><label>Return Policy</label><select id="catReturnPolicy"><option value="No Return Policy">No Return Policy</option><option value="Only Exchange Policy">Only Exchange</option><option value="Return & Exchange Available">Return & Exchange</option><option value="Only Exchange No Return">Only Exchange No Return</option></select></div>
     <div class="input-group"><label>Photos</label><div class="photo-upload" onclick="document.getElementById('catPhoto').click()"><input type="file" id="catPhoto" accept="image/*" multiple hidden onchange="previewPhoto(event)"><div style="color:var(--text-dim);font-size:14px">📷 Tap to add photos</div></div><div id="photoPreviews"></div></div>
     <div class="input-group"><label>Size Guide Image (Optional)</label><div class="photo-upload" onclick="document.getElementById('catSizeGuide').click()"><input type="file" id="catSizeGuide" accept="image/*" hidden onchange="previewCatSizeGuide(event)"><img id="catSizeGuidePreview" style="max-width:100%;max-height:100px;border-radius:8px;display:none;margin:0 auto"><div id="catSizeGuidePlaceholder">📏 Tap to upload size guide</div></div></div>
@@ -1594,6 +1623,11 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
         <input type="number" id="catWholesalePrice" placeholder="Wholesale ₹/unit" min="0" style="flex:1;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text)">
         <input type="number" id="catWholesaleMinQty" placeholder="Min Qty" min="0" style="flex:1;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text)">
       </div>
+    </div>
+    <div class="input-group" style="background:rgba(52,152,219,0.08);border:1px dashed #3498db;padding:12px;border-radius:12px">
+      <label style="color:#3498db">💳 Payment Option (is product ke liye)</label>
+      <select id="catPayOption"><option value="default">Default (Settings wala payment mode)</option><option value="upi">Sirf UPI (pehle payment, COD nahi)</option><option value="razorpay">Sirf Razorpay (pehle payment, COD nahi)</option><option value="upi_razorpay">UPI + Razorpay (pehle payment, COD nahi)</option></select>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:6px">Food jaise products ke liye prepaid chunein taaki order baad mein cancel na ho. Razorpay abhi band hai, isliye tab tak UPI chalega.</div>
     </div>
     <button class="btn-primary" id="saveCatBtn" onclick="saveCategory()">Save Product</button>
     <div id="catError" class="error-msg"></div>
@@ -1687,6 +1721,10 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
       <button class="btn-primary" onclick="changeAdminPassword()">Update Password</button>
     </div>
     <div class="settings-section" style="border:1px solid var(--border)">
+      <h3 style="color:var(--text);margin-bottom:12px">👥 Logged-in Admins</h3>
+      <div id="adminSessionList"><div style="font-size:12px;color:var(--text-dim);text-align:center;padding:10px">Loading...</div></div>
+    </div>
+    <div class="settings-section" style="border:1px solid var(--border)">
       <button class="btn-primary" style="background:#dc2626;color:#fff;box-shadow:none" onclick="handleLogout()">🚪 Logout</button>
     </div>
   </div>
@@ -1733,6 +1771,14 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
         <div class="cat-icon-box">🧸</div>
         <span class="cat-icon-text">Kids</span>
       </div>
+      <div class="cat-icon-item" onclick="setMainCategory('Accessories')">
+        <div class="cat-icon-box">🎧</div>
+        <span class="cat-icon-text">Accessories</span>
+      </div>
+      <div class="cat-icon-item" onclick="setMainCategory('Food')">
+        <div class="cat-icon-box">🍔</div>
+        <span class="cat-icon-text">Food</span>
+      </div>
       <div class="cat-icon-item" onclick="setMainCategory('Grocery')">
         <div class="cat-icon-box">🥦</div>
         <span class="cat-icon-text">Grocery</span>
@@ -1763,7 +1809,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 
   <div class="banner-container" id="shopBanner" style="display:none"></div>
   
-  <div id="flashSaleBanner" class="flash-sale-banner" style="display:none">
+  <div id="flashSaleBanner" class="flash-sale-banner" style="display:none;cursor:pointer" onclick="openFlashSale()">
     <div class="flash-sale-title">⚡ FLASH SALE LIVE!</div>
     <div class="flash-sale-timer" id="flashSaleTimer">--:--:--</div>
   </div>
@@ -1829,7 +1875,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-customer-settings" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>Account</h2></div>
+  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2 onclick="secretTap()">Account</h2></div>
   <div class="form-container" style="max-width: 500px;">
     
     <!-- Profile Card - Clickable to open details -->
@@ -2450,7 +2496,7 @@ let deliveryCharge=50,freeDeliveryAbove=1000,platformFee=10,handlingCharge=20;
 let referralReward=0;
 let editingCouponCode=null,editingId=null,currentPhotoFiles=[],existingPhotoUrls=[];
 let currentPrePhotoFile=null,mediaRecorder=null,audioChunks=[],audioBlob=null;
-let unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubReviews,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds;
+let unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubReviews,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds,unsubAdminSess,adminHeartbeat;
 let previousScreenForDetails='shop';
 let orderFilter='all',savedAddressesCache=[],allOrdersCache=[],allMyPreOrdersCache=[],allAdminOrdersCache=[],allAdminPreOrdersCache=[],countdownInterval=null;
 let filterInStock=false,filterMaxPrice=null;
@@ -2507,7 +2553,7 @@ function applyLanguage(){
 }
 function setLanguage(lang){ currentLang = lang; localStorage.setItem('lang', lang); applyLanguage(); }
 
-const ADMIN_SCREENS=['admin','admin-orders','admin-preorders','admin-reviews','category-form','settings','admin-dashboard','admin-qa','admin-chats','admin-chat-view','admin-customer-orders','admin-ads','admin-abandoned','admin-analytics','admin-stock-alerts'];
+const ADMIN_SCREENS=['admin','admin-orders','admin-preorders','admin-reviews','category-form','settings','admin-dashboard','admin-qa','admin-chats','admin-chat-view','admin-customer-orders','admin-ads','admin-abandoned','admin-analytics','admin-stock-alerts','admin-riders'];
 
 function escapeHtml(str){return String(str??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function optImg(url,w){if(!url)return '';if(!url.includes('cloudinary.com')||!url.includes('/upload/'))return url;return url.replace('/upload/',`/upload/q_auto:eco,f_auto,w_${w||400}/`)}
@@ -2801,6 +2847,7 @@ const nav = document.getElementById('bottomNav');
   if(name==='addresses')renderAddressesScreen();
   if(name==='watchlist'){renderWatchlistGrid()}
   if(name==='admin-orders')loadAdminOrders();
+  if(name==='admin-riders')openRidersScreen();
   if(name==='admin-preorders')loadAdminPreOrders();
   if(name==='admin-reviews')loadAdminReviews();
   if(name==='admin-dashboard')loadDashboard();
@@ -3385,6 +3432,7 @@ function lowPaidHtml(o,total){
             paymentStatus: 'Paid', 
             status: 'Processing' // Payment milne ke baad order Processing me chala jayega
         });
+        pushNotify({type:'order_status',id,col:'orders'});
         alert('✅ Payment Verified! Order status changed to Processing.');
     } catch(e) {
         alert('Error: ' + e.message);
@@ -3462,26 +3510,57 @@ function renderCustomerDashboardData() {
 
 onAuthStateChanged(auth,async(user)=>{
   window.__booted=true;
-  [unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
+  [unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
   unsubSettle.forEach(u=>u());unsubSettle=[];
   watchlistIds=new Set();cartItems=[];cartProductIds=new Set();couponsCache=[];unlockedOtps=[];myStockAlerts=new Set();
-  if(!user){currentUid=null;addrBook=[];renderAddrBar();showScreen('landing');return}
+  if(!user){currentUid=null;addrBook=[];renderAddrBar();showScreen(new URLSearchParams(location.search).get('admin')==='1'?'login':'landing');return}
   currentUid=user.uid; 
   isAdminUser = (user.email === ADMIN_EMAIL) || allowedAdmins.includes(user.email);
   listenCategories();listenConfig();listenCoupons();listenAds();
-  if(isAdminUser){showScreen('admin');renderAdminCategories();fixMissingCreatedAt();watchSettlements()}
+  if(isAdminUser){showScreen('admin');renderAdminCategories();fixMissingCreatedAt();watchSettlements();startAdminSession()}
   else{listenCart();listenWatchlist();showScreen('shop');try{await Promise.all([initUserRewards().then(checkFirstOrderBonus),loadMyStockAlerts()])}catch(e){console.log(e)}
-    setTimeout(()=>{maybeAskPermissions(); if(notifyOn()) enablePush('customer')},1200)}
+    setTimeout(()=>{maybeAskPermissions(); if(notifyOn()) enablePush('customer')},1200);
+    if(new URLSearchParams(location.search).get('admin')==='1') setTimeout(()=>showScreen('login'),300)}
   setTimeout(()=>checkDeepLink(), 1500);
 });
 
 async function checkDeepLink(){ const params = new URLSearchParams(window.location.search); const pid = params.get('product'); if(pid) await ensureProducts([pid]); if(pid && categoriesCache.find(c => c.id === pid)){ openProductDetails(pid); } }
 
 async function loginWithGoogle(){ showLoading(); const provider=new GoogleAuthProvider(); try{await signInWithPopup(auth,provider)}catch(e){alert("Login Failed: "+e.message)} hideLoading(); }
+let adminLoginEmail='';
+let secretTaps=[];
+function secretTap(){
+  const n=Date.now(); secretTaps=secretTaps.filter(t=>n-t<3000); secretTaps.push(n);
+  if(secretTaps.length>=5){ secretTaps=[]; adminEmailBack(); showScreen('login') }
+}
+function adminEmailBack(){
+  adminLoginEmail='';
+  const a=document.getElementById('admStep1'),b=document.getElementById('admStep2'),e=document.getElementById('loginError'),pw=document.getElementById('loginPassword'),em=document.getElementById('loginEmail');
+  if(a)a.style.display='block'; if(b)b.style.display='none'; if(e)e.textContent=''; if(pw)pw.value=''; if(em)em.value='';
+}
+async function adminEmailNext(){
+  const err=document.getElementById('loginError'), email=(document.getElementById('loginEmail').value||'').trim().toLowerCase();
+  if(lockCheck('admin',err)) return;
+  if(!email||!email.includes('@')) { err.textContent='Admin Gmail likhein'; return }
+  let ok=(email===ADMIN_EMAIL);
+  if(!ok){
+    showLoading();
+    try{ const r=await fetchT(CLOUDINARY_SIGN_URL+'/isadmin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})}); const j=await r.json(); hideLoading();
+      if(!r.ok){ err.textContent='Server se check nahi ho paya, thodi der baad try karein.'; return }
+      ok=!!j.admin;
+    }catch(e){ hideLoading(); err.textContent='Internet/Server problem. Dobara try karein.'; return }
+  }
+  if(!ok){ lockFail('admin',err,{code:'auth/invalid-email'},'❌ You are not admin. Please enter actual admin Gmail.'); return }
+  adminLoginEmail=email; err.textContent='';
+  document.getElementById('admEmailShow').textContent=email;
+  document.getElementById('admStep1').style.display='none'; document.getElementById('admStep2').style.display='block';
+  setTimeout(()=>{const p=document.getElementById('loginPassword');if(p)p.focus()},100);
+}
 async function handleLogin(){
   const p=document.getElementById('loginPassword').value, err=document.getElementById('loginError');
   if(lockCheck('admin',err)) return;
-  try{if(auth.currentUser)await signOut(auth);await signInWithEmailAndPassword(auth,ADMIN_EMAIL,p);lockClear('admin');document.getElementById('loginPassword').value='';err.textContent=''}
+  if(!adminLoginEmail){ adminEmailBack(); return }
+  try{if(auth.currentUser)await signOut(auth);await signInWithEmailAndPassword(auth,adminLoginEmail,p);lockClear('admin');document.getElementById('loginPassword').value='';err.textContent=''}
   catch(e){lockFail('admin',err,e,'❌ Wrong password!')}
 }
 // 1. Customer Login Logic
@@ -3556,7 +3635,42 @@ async function handleCustomerForgot(){
   }
   hideLoading();
 }
-  async function handleLogout(){try{await Promise.race([deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)),new Promise(r=>setTimeout(r,2500))])}catch(e){} await signOut(auth)}
+  let adminSid='',adminSessData={},adminSessReady=false;
+function adminDeviceLabel(){ const u=navigator.userAgent||''; const os=/Android/i.test(u)?'Android':/iPhone|iPad/i.test(u)?'iPhone':/Mac/i.test(u)?'Mac':/Windows/i.test(u)?'Windows':'Device'; const br=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'Browser'; return os+' · '+br }
+async function startAdminSession(){
+  try{
+    adminSid=localStorage.getItem('admin_sid')||''; if(!/^[a-z0-9]{10,16}$/.test(adminSid)){ adminSid=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-6); localStorage.setItem('admin_sid',adminSid) }
+  }catch(e){ adminSid=Math.random().toString(36).slice(2,14) }
+  adminSessReady=false;
+  const ref=doc(db,'settings','adminSessions'), me=()=>({email:auth.currentUser?auth.currentUser.email:'',device:adminDeviceLabel(),at:serverTimestamp(),gone:false});
+  try{ await setDoc(ref,{['s_'+adminSid]:me()},{merge:true}); adminSessReady=true }catch(e){ console.log('sess',e) }
+  clearInterval(adminHeartbeat); adminHeartbeat=setInterval(()=>{ if(auth.currentUser&&isAdminUser&&adminSessReady&&!(adminSessData['s_'+adminSid]||{}).gone) setDoc(ref,{['s_'+adminSid]:me()},{merge:true}).catch(()=>{}) },300000);
+  if(unsubAdminSess) unsubAdminSess();
+  unsubAdminSess=onSnapshot(ref,sn=>{
+    adminSessData=sn.exists()?clean(sn.data()):{};
+    const mine=adminSessData['s_'+adminSid];
+    if(adminSessReady&&mine&&mine.gone){ alert('Aapko admin se logout kar diya gaya.'); handleLogout(); return }
+    renderAdminSessions();
+  },e=>console.log(e));
+}
+function renderAdminSessions(){
+  const box=document.getElementById('adminSessionList'); if(!box) return;
+  const now=Date.now(), rows=Object.keys(adminSessData).filter(k=>k.startsWith('s_')&&adminSessData[k]&&!adminSessData[k].gone).map(k=>({k,...adminSessData[k]})).filter(r=>now-(tsMs(r.at)||0)<30*86400000).sort((a,b)=>tsMs(b.at)-tsMs(a.at));
+  if(!rows.length){ box.innerHTML='<div style="font-size:12px;color:var(--text-dim);text-align:center;padding:10px">Koi admin login nahi hai.</div>'; return }
+  box.innerHTML=rows.map(r=>{
+    const mins=Math.max(0,Math.round((now-tsMs(r.at))/60000)), online=mins<10, mine=r.k==='s_'+adminSid;
+    const ago=mins<1?'abhi':mins<60?mins+' min pehle':mins<1440?Math.round(mins/60)+' ghante pehle':Math.round(mins/1440)+' din pehle';
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card2);padding:10px;border-radius:8px;margin-bottom:5px;border:1px solid var(--border)"><div style="min-width:0"><div style="font-size:13px;font-weight:700;word-break:break-all">${online?'🟢':'⚪'} ${escapeHtml(r.email||'')}${mine?' <span style="color:var(--success)">(Aap)</span>':''}</div><div style="font-size:11px;color:var(--text-dim)">${escapeHtml(r.device||'')} · ${ago}</div></div><button onclick="removeAdminSession('${r.k}')" style="background:rgba(250,82,82,0.1);border:none;color:var(--danger);font-size:13px;padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:800;flex-shrink:0">🚪 Logout</button></div>`;
+  }).join('');
+}
+async function removeAdminSession(k){
+  if(!isAdminUser||!/^s_[a-z0-9]{6,20}$/.test(k)) return;
+  const mine=k==='s_'+adminSid;
+  if(!confirm(mine?'Is device se admin logout karein?':'Is admin ko logout kar dein?')) return;
+  try{ await setDoc(doc(db,'settings','adminSessions'),{[k]:{...(adminSessData[k]||{}),gone:true,at:serverTimestamp()}},{merge:true}); if(!mine) showToast('✅ Admin logout kar diya') }catch(e){alert('Error: '+e.message)}
+}
+async function handleLogout(){
+  if(isAdminUser&&adminSid){ clearInterval(adminHeartbeat); try{ await Promise.race([setDoc(doc(db,'settings','adminSessions'),{['s_'+adminSid]:{...(adminSessData['s_'+adminSid]||{}),gone:true,at:serverTimestamp()}},{merge:true}),new Promise(r=>setTimeout(r,2500))]) }catch(e){} }try{await Promise.race([deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)),new Promise(r=>setTimeout(r,2500))])}catch(e){} await signOut(auth)}
   async function deleteCustomerAccount() {
     const picked=document.querySelector('input[name="delReason"]:checked');
     if(!picked) return alert('Pehle ek reason chunein');
@@ -3625,6 +3739,7 @@ handlingCharge = (d.handlingCharge !== undefined && d.handlingCharge !== null) ?
       paymentMode=d.paymentMode||'cod';upiId=d.upiId||'';razorpayKey=d.razorpayKey||'';
       
       allowedAdmins = d.allowedAdmins || [];
+      applyMainCats(d);
       if(typeof renderAdminEmails === 'function') renderAdminEmails();
       if(typeof updateAdminStatus === 'function') updateAdminStatus();
 
@@ -3781,7 +3896,7 @@ function ensureLocationOn(){
   setPerm('location',true); return true;
 }
 const PUSH_URL=CLOUDINARY_SIGN_URL+'/push';
-const VAPID_KEY="BODY90YXYHo0t81vkp1EiJw9-SHy9rPMrvE29X-gSqfVb1h9OTEPNpPeB6LjJnCCzrj6zpauqdF8du4REDxhfi0";
+const VAPID_KEY="PASTE_VAPID_PUBLIC_KEY_HERE";
 function notifyOn(){ try{return ('Notification' in window)&&Notification.permission==='granted'&&localStorage.getItem('perm_notify')==='on'}catch(e){return false} }
 async function pushNotify(payload){ try{ if(!auth.currentUser) return; const t=await auth.currentUser.getIdToken(); await fetchT(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(payload)}) }catch(e){console.log('push',e)} }
 async function enablePush(role){
@@ -4026,7 +4141,7 @@ async function openDeleteReasons(){
     box.innerHTML=snap.empty?'Abhi koi reason nahi.':snap.docs.map(d=>{const r=d.data();return `<div class="sheet-row"><b>${escapeHtml(String(r.reason||''))}</b>${r.note?'<br>'+escapeHtml(String(r.note)):''}<br><small>${r.createdAt?.toMillis?new Date(r.createdAt.toMillis()).toLocaleDateString():''}</small></div>`}).join('');
   }catch(e){box.textContent='Load nahi hua. Naye Firestore rules publish karein.'}
 }
-Object.assign(window,{togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
+Object.assign(window,{secretTap,adminEmailNext,adminEmailBack,removeAdminSession,addMainCategory,renameMainCategory,setAdminOrdersTab,rejectPrepaidOrder,addDeliveryBoy,removeDeliveryBoy,renderRiderReport,openFlashSale,togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
 
 let frontBannerInterval = null;
 
@@ -4147,8 +4262,58 @@ function renderBannerCarousel(){
   }
 }
 
+const BASE_MAIN_CATS=['Men','Women','Kids','Accessories','Food','Grocery','Beauty','Stationery'];
+let mainCatsList=BASE_MAIN_CATS.slice(),mainCatIcons={},_iconSeed=null,mainCatsKey='';
+const MAINCAT_RE=/^[\p{L}\p{N} &-]{1,20}$/u;
+function seedMainCatIcons(){ if(_iconSeed) return; _iconSeed={}; document.querySelectorAll('#mainTabs .cat-icon-item').forEach(el=>{const m=(el.getAttribute('onclick')||'').match(/setMainCategory\('([^']+)'\)/);const ic=el.querySelector('.cat-icon-box');if(m&&ic&&m[1]!=='All')_iconSeed[m[1]]=ic.textContent}) }
+function setMainCatSelect(v){ const sel=document.getElementById('catMainCat'); if(!sel) return; if(![...sel.options].some(o=>o.value===v)){ const o=document.createElement('option'); o.value=v; o.textContent=v; sel.appendChild(o) } sel.value=v }
+function applyMainCats(d){
+  seedMainCatIcons();
+  const list=(Array.isArray(d.mainCats)&&d.mainCats.length?d.mainCats:BASE_MAIN_CATS).filter(n=>typeof n==='string'&&MAINCAT_RE.test(n));
+  const icons=(d.mainCatIcons&&typeof d.mainCatIcons==='object')?d.mainCatIcons:{};
+  const key=JSON.stringify([list,icons]); if(key===mainCatsKey) return; mainCatsKey=key; mainCatsList=list; mainCatIcons=icons;
+  const ic=n=>icons[n]||_iconSeed[n]||'🏷️';
+  const tabs=document.getElementById('mainTabs');
+  if(tabs){ while(tabs.children.length>1) tabs.removeChild(tabs.lastChild);
+    list.forEach(n=>{ const div=document.createElement('div'); div.className='cat-icon-item'; div.setAttribute('onclick',"setMainCategory('"+n+"')"); const b=document.createElement('div'); b.className='cat-icon-box'; b.textContent=ic(n); const t=document.createElement('span'); t.className='cat-icon-text'; t.textContent=n; div.appendChild(b); div.appendChild(t); tabs.appendChild(div) });
+    document.querySelectorAll('#mainTabs .cat-icon-item').forEach(item=>item.classList.toggle('active',item.getAttribute('onclick').includes("'"+mainCategory+"'"))); }
+  const sel=document.getElementById('catMainCat');
+  if(sel){ const cur=sel.value; sel.innerHTML=list.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join(''); if(cur) setMainCatSelect(cur) }
+  const chips=document.getElementById('adminOrderCatFilters');
+  if(chips){ chips.innerHTML=['All'].concat(list).map(n=>'<button class="filter-chip'+(n===adminCatFilter?' active':'')+'" id="adminCat-'+escapeHtml(n)+'" onclick="setAdminCatFilter(\''+n+'\')">'+(n==='All'?'All Categories':escapeHtml(n))+'</button>').join('') }
+}
+async function saveMainCats(list,icons){ await setDoc(doc(db,'settings','config'),{mainCats:list,mainCatIcons:icons},{merge:true}) }
+async function addMainCategory(){
+  if(!isAdminUser) return;
+  const n=(prompt('Nayi Main Category ka naam (max 20 akshar):')||'').trim(); if(!n) return;
+  if(!MAINCAT_RE.test(n)) return alert('Naam me sirf akshar, number, space, & ya - chalega.');
+  if(mainCatsList.some(x=>x.toLowerCase()===n.toLowerCase())) return alert('Ye category pehle se hai.');
+  const em=(prompt('Icon (ek emoji, jaise 🍕). Khali chhodo to 🏷️ lagega:')||'').trim().slice(0,4);
+  showLoading();
+  try{ const icons={...mainCatIcons}; if(em) icons[n]=em; await saveMainCats(mainCatsList.concat([n]),icons); setTimeout(()=>setMainCatSelect(n),400); showToast('✅ Category add ho gayi') }catch(e){alert('Error: '+e.message)}
+  hideLoading();
+}
+async function renameMainCategory(){
+  if(!isAdminUser) return;
+  const old=document.getElementById('catMainCat').value; if(!old) return;
+  const n=(prompt('"'+old+'" ka naya naam:',old)||'').trim(); if(!n||n===old) return;
+  if(!MAINCAT_RE.test(n)) return alert('Naam me sirf akshar, number, space, & ya - chalega.');
+  if(mainCatsList.some(x=>x.toLowerCase()===n.toLowerCase())) return alert('Ye naam pehle se hai.');
+  if(!confirm('"'+old+'" ke saare products ab "'+n+'" me dikhenge. Aage badhein?')) return;
+  showLoading();
+  try{
+    const snap=await getDocs(query(collection(db,'categories'),where('mainCategory','==',old)));
+    for(const d of snap.docs) await updateDoc(d.ref,{mainCategory:n});
+    const list=mainCatsList.map(x=>x===old?n:x), icons={...mainCatIcons}; if(icons[old]){icons[n]=icons[old];delete icons[old]} else if(_iconSeed&&_iconSeed[old]) icons[n]=_iconSeed[old];
+    await saveMainCats(list,icons);
+    setTimeout(()=>setMainCatSelect(n),400); showToast('✅ Rename ho gaya ('+snap.size+' products)');
+  }catch(e){alert('Error: '+e.message)}
+  hideLoading();
+}
+function openFlashSale(){ if(mainCategory==='Flash') setMainCategory('All'); else { setMainCategory('Flash'); window.scrollTo({top:0,behavior:'smooth'}) } }
 function renderFlashSaleBanner(){
   const el=document.getElementById('flashSaleBanner');if(!el)return;
+  const ttl=el.querySelector('.flash-sale-title'); if(ttl) ttl.textContent=mainCategory==='Flash'?'⚡ FLASH SALE — wapas jaane ke liye dabayein':'⚡ FLASH SALE LIVE! Sab dekhein →';
   const activeFlash=categoriesCache.filter(c=>isFlashActive(c));
   if(activeFlash.length===0){el.style.display='none';if(flashSaleCountdownInterval)clearInterval(flashSaleCountdownInterval);return}
   el.style.display='block';
@@ -4440,10 +4605,11 @@ function openCategoryForm(id){
   editingId=id||null;currentPhotoFiles=[];existingPhotoUrls=[];boughtWithSelection=[];catSizeGuideFile=null;catSizeGuideUrl='';
   document.getElementById('photoPreviews').innerHTML='';document.getElementById('formTitle').textContent=editingId?'Edit Product':'Add Product';document.getElementById('catError').textContent='';document.getElementById('catPhoto').value='';document.getElementById('catSizeGuide').value='';
   document.getElementById('catSizeGuidePreview').style.display='none';document.getElementById('catSizeGuidePlaceholder').style.display='block';
+  document.getElementById('catPayOption').value='default';
   if(editingId){
     const c=categoriesCache.find(x=>x.id===editingId);
     if(c){
-      document.getElementById('catName').value=c.name;document.getElementById('catMainCat').value=c.mainCategory||'Men';document.getElementById('catReturnPolicy').value=c.returnPolicy||'No Return Policy';document.getElementById('catTimes').value=c.times||0;document.getElementById('catSizes').value=c.sizes?c.sizes.join(', '):'';document.getElementById('catColors').value=c.colors?c.colors.join(', '):'';document.getElementById('catDescription').value=c.description||'';document.getElementById('catOriginalPrice').value=c.originalPrice;document.getElementById('catDiscountPrice').value=c.discountPrice;document.getElementById('catBundleQty').value=c.bundleQty||'';document.getElementById('catBundlePrice').value=c.bundlePrice||'';document.getElementById('catSizePrices').value = c.sizePrices ? Object.entries(c.sizePrices).map(([k,v]) => `${k}:${v}`).join(', ') : '';document.getElementById('catSizeOrigPrices').value = c.sizeOrigPrices ? Object.entries(c.sizeOrigPrices).map(([k,v]) => `${k}:${v}`).join(', ') : '';document.getElementById('catFlashPrice').value=c.flashPrice||'';document.getElementById('catFlashEnd').value=c.flashEnd?(new Date(c.flashEnd.seconds?c.flashEnd.seconds*1000:c.flashEnd).toISOString().slice(0,16)):'';document.getElementById('catWholesalePrice').value=c.wholesalePrice||'';document.getElementById('catWholesaleMinQty').value=c.wholesaleMinQty||'';existingPhotoUrls=(c.photoUrls&&c.photoUrls.length>0)?[...c.photoUrls]:(c.photoUrl?[c.photoUrl]:[]);boughtWithSelection=Array.isArray(c.boughtWith)?[...c.boughtWith]:[];catSizeGuideUrl=c.sizeGuideUrl||'';
+      document.getElementById('catName').value=c.name;setMainCatSelect(c.mainCategory||'Men');document.getElementById('catPayOption').value=c.payOption||'default';document.getElementById('catReturnPolicy').value=c.returnPolicy||'No Return Policy';document.getElementById('catTimes').value=c.times||0;document.getElementById('catSizes').value=c.sizes?c.sizes.join(', '):'';document.getElementById('catColors').value=c.colors?c.colors.join(', '):'';document.getElementById('catDescription').value=c.description||'';document.getElementById('catOriginalPrice').value=c.originalPrice;document.getElementById('catDiscountPrice').value=c.discountPrice;document.getElementById('catBundleQty').value=c.bundleQty||'';document.getElementById('catBundlePrice').value=c.bundlePrice||'';document.getElementById('catSizePrices').value = c.sizePrices ? Object.entries(c.sizePrices).map(([k,v]) => `${k}:${v}`).join(', ') : '';document.getElementById('catSizeOrigPrices').value = c.sizeOrigPrices ? Object.entries(c.sizeOrigPrices).map(([k,v]) => `${k}:${v}`).join(', ') : '';document.getElementById('catFlashPrice').value=c.flashPrice||'';document.getElementById('catFlashEnd').value=c.flashEnd?(new Date(c.flashEnd.seconds?c.flashEnd.seconds*1000:c.flashEnd).toISOString().slice(0,16)):'';document.getElementById('catWholesalePrice').value=c.wholesalePrice||'';document.getElementById('catWholesaleMinQty').value=c.wholesaleMinQty||'';existingPhotoUrls=(c.photoUrls&&c.photoUrls.length>0)?[...c.photoUrls]:(c.photoUrl?[c.photoUrl]:[]);boughtWithSelection=Array.isArray(c.boughtWith)?[...c.boughtWith]:[];catSizeGuideUrl=c.sizeGuideUrl||'';
       if(catSizeGuideUrl){document.getElementById('catSizeGuidePreview').src=catSizeGuideUrl;document.getElementById('catSizeGuidePreview').style.display='block';document.getElementById('catSizeGuidePlaceholder').style.display='none'}
       renderPhotoPreviews();
     }
@@ -4492,7 +4658,7 @@ async function saveCategory(){
     if(catSizeGuideFile){
       finalSizeGuide = await uploadToCloudinary(catSizeGuideFile, 'image');
     }
-    const payload={name,mainCategory:main,returnPolicy:rp,times,sizes,colors,sizePrices:sizePrices,sizeOrigPrices:sizeOrigPrices,description:desc,originalPrice:op,discountPrice:dp,bundleQty:bq,bundlePrice:bp,flashPrice:fp,flashEnd:fe?new Date(fe):null,wholesalePrice:wp,wholesaleMinQty:wm,sizeGuideUrl:finalSizeGuide,photoUrl:finalPhotos[0],photoUrls:finalPhotos,boughtWith:[...boughtWithSelection],updatedAt:serverTimestamp()};
+    const payload={payOption:document.getElementById('catPayOption').value,name,mainCategory:main,returnPolicy:rp,times,sizes,colors,sizePrices:sizePrices,sizeOrigPrices:sizeOrigPrices,description:desc,originalPrice:op,discountPrice:dp,bundleQty:bq,bundlePrice:bp,flashPrice:fp,flashEnd:fe?new Date(fe):null,wholesalePrice:wp,wholesaleMinQty:wm,sizeGuideUrl:finalSizeGuide,photoUrl:finalPhotos[0],photoUrls:finalPhotos,boughtWith:[...boughtWithSelection],updatedAt:serverTimestamp()};
     if(!editingId)payload.createdAt=serverTimestamp();
     if(isRestock) payload.lastRestockedAt = serverTimestamp();
     await setDoc(doc(db,'categories',id),payload,{merge:true});
@@ -4803,9 +4969,84 @@ function filterAdminOrders(){
     renderAdminOrdersList();
 }
 
+let adminOrdersTab='all';
+function setAdminOrdersTab(t){
+  adminOrdersTab=t;
+  document.querySelectorAll('.adm-allonly').forEach(el=>el.style.display=t==='all'?'flex':'none');
+  const a=document.getElementById('adminTab-all'),p=document.getElementById('adminTab-pending');
+  if(a){a.style.background=t==='all'?'var(--text)':'';a.style.color=t==='all'?'var(--card)':''}
+  if(p){p.style.background=t==='pending'?'var(--text)':'';p.style.color=t==='pending'?'var(--card)':''}
+  renderAdminOrdersList();
+}
+let riderListCache=[],unsubRiders=null;
+function openRidersScreen(){
+  const d=document.getElementById('rdDate'); if(d&&!d.value){const n=new Date();d.value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
+  loadAdminOrders(); loadAdminPreOrders();
+  if(unsubRiders) unsubRiders();
+  unsubRiders=onSnapshot(collection(db,'delivery_boys'),sn=>{riderListCache=sn.docs.map(x=>({id:x.id,...clean(x.data())}));renderRiderReport()},e=>console.log(e));
+}
+async function addDeliveryBoy(){
+  if(!isAdminUser) return;
+  const n=document.getElementById('rdName').value.trim(), p=document.getElementById('rdPhone').value.replace(/\D/g,'');
+  if(!n) return alert('Naam likhein'); if(p.length!==10) return alert('Phone 10 digit ka hona chahiye');
+  showLoading();
+  try{ await setDoc(doc(db,'delivery_boys',p),{name:n,phone:p,createdAt:serverTimestamp()},{merge:true}); document.getElementById('rdName').value='';document.getElementById('rdPhone').value='';showToast('✅ Delivery Boy add ho gaya') }catch(e){alert('Error: '+e.message)}
+  hideLoading();
+}
+async function removeDeliveryBoy(p){ if(!isAdminUser||!confirm('Is delivery boy ko list se hata dein? (purana hisaab nahi hatega)')) return; try{await deleteDoc(doc(db,'delivery_boys',p))}catch(e){alert('Error: '+e.message)} }
+function tsMs(a){ return a&&a.toMillis?a.toMillis():(a&&a.seconds?a.seconds*1000:0) }
+function renderRiderReport(){
+  const box=document.getElementById('riderReport'); const scr=document.getElementById('screen-admin-riders');
+  if(!box||!scr||!scr.classList.contains('active')) return;
+  const dv=(document.getElementById('rdDate')||{}).value; if(!dv){return}
+  const [yy,mm,dd]=dv.split('-').map(Number); const start=new Date(yy,mm-1,dd,0,0,0,0).getTime(), end=start+86400000;
+  const rows={};
+  const add=(phone,name,e)=>{ if(!phone) return; const k=String(phone); (rows[k]=rows[k]||{phone:k,name:name||'',list:[]}); if(name&&!rows[k].name) rows[k].name=name; rows[k].list.push(e) };
+  allAdminOrdersCache.forEach(o=>{
+    const items=(o.items||[]).map(i=>`${i.name||''}${i.size?' ('+i.size+')':''} ×${i.qty||1} — ₹${i.price}`);
+    const dbp=o.deliveryBoy&&o.deliveryBoy.phone; if(dbp){ const ms=tsMs(o.deliveryBoy.assignedAt)||tsMs(o.date); if(ms>=start&&ms<end) add(dbp,o.deliveryBoy.name,{code:o.orderCode||o.id.slice(-8).toUpperCase(),items,total:o.total,status:o.status,kind:'Delivery'}) }
+    const rbp=o.returnDeliveryBoy&&o.returnDeliveryBoy.phone; if(rbp){ const ms=tsMs(o.returnDeliveryBoy.assignedAt)||tsMs(o.date); if(ms>=start&&ms<end) add(rbp,o.returnDeliveryBoy.name,{code:o.orderCode||o.id.slice(-8).toUpperCase(),items,total:o.total,status:o.returnStatus||o.status,kind:'Exchange'}) }
+  });
+  allAdminPreOrdersCache.forEach(o=>{
+    const dbp=o.deliveryBoy&&o.deliveryBoy.phone; if(!dbp) return; const ms=tsMs(o.deliveryBoy.assignedAt)||tsMs(o.date);
+    if(ms>=start&&ms<end) add(dbp,o.deliveryBoy.name,{code:o.orderCode||'Pre',items:['Pre-Order: '+String(o.description||'').slice(0,60)],total:o.totalPrice,status:o.status,kind:'Pre-Order'});
+  });
+  riderListCache.forEach(r=>{ if(!rows[r.phone]) rows[r.phone]={phone:r.phone,name:r.name,list:[]}; else if(!rows[r.phone].name) rows[r.phone].name=r.name });
+  const arr=Object.values(rows).sort((a,b)=>b.list.length-a.list.length);
+  if(!arr.length){ box.innerHTML='<div class="loading-row">Abhi koi delivery boy nahi hai. Upar se add karein.</div>'; return }
+  const inList=new Set(riderListCache.map(r=>r.id));
+  box.innerHTML=arr.map(r=>{
+    const sum=r.list.reduce((t,e)=>t+(Number(e.total)||0),0);
+    const lines=r.list.map((e,i)=>`<div style="padding:8px 0;border-top:1px dashed var(--border);font-size:12px"><div style="display:flex;justify-content:space-between;gap:6px"><b>${i+1}. #${escapeHtml(String(e.code))} <span style="font-weight:600;color:var(--text-dim)">${e.kind}</span></b><span style="font-weight:800">₹${Math.round(Number(e.total)||0)}</span></div><div style="color:var(--text-dim);margin-top:2px">${e.items.map(x=>escapeHtml(x)).join('<br>')}</div><div style="margin-top:2px;font-weight:700">${escapeHtml(String(e.status||''))}</div></div>`).join('');
+    return `<div class="order-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h4 style="margin:0">🛵 ${escapeHtml(r.name||'Naam nahi')}</h4><div style="font-size:12px;color:var(--text-dim)">📞 ${escapeHtml(r.phone)}</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:900;color:var(--success)">${r.list.length}</div><div style="font-size:10px;color:var(--text-dim)">aaj assign</div></div></div>${r.list.length?`<div style="font-size:12px;font-weight:800;margin-top:6px">Total order value: ₹${Math.round(sum)}</div>${lines}`:'<div style="font-size:12px;color:var(--text-dim);margin-top:6px">Is din koi order assign nahi hua.</div>'}${inList.has(r.phone)?`<button class="btn-small" style="margin-top:8px;background:var(--card2);color:var(--danger)" onclick="removeDeliveryBoy('${r.phone}')">🗑️ List se hatayein</button>`:''}</div>`;
+  }).join('');
+}
+async function rejectPrepaidOrder(id){
+  if(!isAdminUser) return;
+  const o=allAdminOrdersCache.find(x=>x.id===id); if(!o) return;
+  if(!confirm('Payment nahi hua? Order cancel karke customer ko bata dein?')) return;
+  showLoading();
+  try{
+    const d={status:'Cancelled',paymentStatus:'Rejected',cancelReason:'Payment nahi hua. Order karne ke liye pehle payment karein.',cancelledAt:serverTimestamp()};
+    if(o.stockReserved) d.restockPending=true;
+    await setDoc(doc(db,'orders',id),d,{merge:true});
+    pushNotify({type:'order_status',id,col:'orders'});
+    showToast('❌ Order cancel kar diya');
+  }catch(e){alert('Error: '+e.message)}
+  hideLoading();
+}
 function renderAdminOrdersList(){
+    try{renderRiderReport()}catch(e){}
     const list = document.getElementById('adminOrdersList');
-    let filtered = allAdminOrdersCache;
+    const pend = allAdminOrdersCache.filter(isPendingPrepaid);
+    const pc=document.getElementById('pendingCount'); if(pc){pc.textContent=pend.length;pc.style.display=pend.length?'inline-block':'none'}
+    if(adminOrdersTab==='pending'){
+        let pf=pend;
+        if(adminOrderSearchTerm){const t=adminOrderSearchTerm.toLowerCase();pf=pf.filter(o=>(o.orderCode&&o.orderCode.toLowerCase().includes(t))||(o.customerName&&o.customerName.toLowerCase().includes(t))||(o.phone&&o.phone.includes(t)))}
+        list.innerHTML=pf.length?pf.map(o=>getAdminOrderCardHTML(o)+`<div style="display:flex;gap:8px;margin:-6px 0 14px"><button class="btn-small" style="flex:1;background:var(--success);color:#fff;font-weight:800" onclick="markOrderAsPaid('${o.id}')">✅ Accept (payment mila)</button><button class="btn-small" style="flex:1;background:var(--danger);color:#fff;font-weight:800" onclick="rejectPrepaidOrder('${o.id}')">❌ Reject (payment nahi)</button></div>`).join(''):'<div class="loading-row">Koi pending order nahi hai</div>';
+        return;
+    }
+    let filtered = allAdminOrdersCache.filter(o=>!isPendingPrepaid(o));
 
     // 1. Search Filter
     if(adminOrderSearchTerm){
@@ -4888,7 +5129,7 @@ async function saveDeliveryBoy(id){
   
   const n = document.getElementById('db-name-'+id).value.trim();
   const p = document.getElementById('db-phone-'+id).value.trim();
-  await setDoc(doc(db,'orders',id),{deliveryBoy:{name:n,phone:p}},{merge:true});
+  { const prev=(allAdminOrdersCache.find(x=>x.id===id)||{}).deliveryBoy; await setDoc(doc(db,'orders',id),{deliveryBoy:{name:n,phone:p,assignedAt:(prev&&prev.phone===p&&prev.assignedAt)?prev.assignedAt:serverTimestamp()}},{merge:true}); }
   if(p) pushNotify({type:'rider',id,col:'orders'});
   showToast('✅ Delivery Boy Saved!');
 }
@@ -4958,7 +5199,7 @@ function showAdminNotifs(){const l=document.getElementById('adminNotifList');let
 function closeAdminNotifs(){document.getElementById('adminNotifModal').style.display='none'}
 
 function loadAdminPreOrders(){const list=document.getElementById('adminPreOrdersList');if(!list)return;if(unsubPreOrders)unsubPreOrders();unsubPreOrders=onSnapshot(query(collection(db,'pre_orders'),orderBy('date','desc'),limit(100)),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No pre-orders</div>';return}let arr=snap.docs.map(d=>({id:d.id,...clean(d.data())}));arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));allAdminPreOrdersCache=arr;updateAdminNotifBadge();renderAdminPreOrdersList()})}
-function renderAdminPreOrdersList(){const list=document.getElementById('adminPreOrdersList');let filtered=allAdminPreOrdersCache;if(adminPreOrderSearchTerm){const t=adminPreOrderSearchTerm.toLowerCase();filtered=filtered.filter(o=>(o.orderCode&&o.orderCode.toLowerCase().includes(t))||(o.phone&&o.phone.includes(t)))}if(filtered.length===0){list.innerHTML='<div class="loading-row">No pre-orders</div>';return}list.innerHTML=filtered.map(getAdminPreOrderCardHTML).join('')}
+function renderAdminPreOrdersList(){try{renderRiderReport()}catch(e){}const list=document.getElementById('adminPreOrdersList');let filtered=allAdminPreOrdersCache;if(adminPreOrderSearchTerm){const t=adminPreOrderSearchTerm.toLowerCase();filtered=filtered.filter(o=>(o.orderCode&&o.orderCode.toLowerCase().includes(t))||(o.phone&&o.phone.includes(t)))}if(filtered.length===0){list.innerHTML='<div class="loading-row">No pre-orders</div>';return}list.innerHTML=filtered.map(getAdminPreOrderCardHTML).join('')}
 function filterAdminPreOrders(){adminPreOrderSearchTerm=document.getElementById('adminPreOrderSearch').value.trim();renderAdminPreOrdersList()}
 function calculatePreOrderTotal(id){const p=parseFloat(document.getElementById('pre-prod-'+id).value)||0;const d=parseFloat(document.getElementById('pre-del-'+id).value)||0;const pf=parseFloat(document.getElementById('pre-plat-'+id).value)||0;const h=parseFloat(document.getElementById('pre-hand-'+id).value)||0;document.getElementById('pre-total-'+id).textContent=p+d+pf+h}
 async function sendPreOrderPrice(id){const p=parseFloat(document.getElementById('pre-prod-'+id).value)||0;const d=parseFloat(document.getElementById('pre-del-'+id).value)||0;const pf=parseFloat(document.getElementById('pre-plat-'+id).value)||0;const h=parseFloat(document.getElementById('pre-hand-'+id).value)||0;const total=p+d+pf+h;if(total<=0)return alert('Enter valid prices');showLoading();try{await updateDoc(doc(db,'pre_orders',id),{productPrice:p,deliveryFee:d,platformFee:pf,handlingFee:h,totalPrice:total,status:'Priced'});alert('✅ Price sent!')}catch(e){alert('Error: '+e.message)}hideLoading()}
@@ -4967,7 +5208,7 @@ async function savePreOrderDeliveryBoy(id){
   
   const n = document.getElementById('pre-db-name-'+id).value.trim();
   const p = document.getElementById('pre-db-phone-'+id).value.trim();
-  await setDoc(doc(db,'pre_orders',id),{deliveryBoy:{name:n,phone:p}},{merge:true});
+  { const prev=(allAdminPreOrdersCache.find(x=>x.id===id)||{}).deliveryBoy; await setDoc(doc(db,'pre_orders',id),{deliveryBoy:{name:n,phone:p,assignedAt:(prev&&prev.phone===p&&prev.assignedAt)?prev.assignedAt:serverTimestamp()}},{merge:true}); }
   if(p) pushNotify({type:'rider',id,col:'pre_orders'});
   showToast('✅ Delivery Boy Saved!');
 }
@@ -5329,7 +5570,8 @@ function renderShop(){
       if(filterTabs) filterTabs.style.display = 'flex';
       if(isCategoryFiltered) {
           if(bannerContainer) bannerContainer.style.display = 'none';
-          if(flashSaleBanner) flashSaleBanner.style.display = 'none';
+          if(mainCategory==='Flash'){ if(typeof renderFlashSaleBanner === 'function') renderFlashSaleBanner(); }
+          else if(flashSaleBanner) flashSaleBanner.style.display = 'none';
       } else {
           if(bannerUrls && bannerUrls.length > 0 && bannerContainer) bannerContainer.style.display = 'flex';
           if(typeof renderFlashSaleBanner === 'function') renderFlashSaleBanner();
@@ -5341,6 +5583,7 @@ function renderShop(){
   
   let items=[...categoriesCache];
   if(mainCategory==='Watchlist')items=items.filter(c=>watchlistIds.has(c.id));
+  else if(mainCategory==='Flash')items=items.filter(c=>isFlashActive(c));
   else if(mainCategory!=='All')items=items.filter(c=>c.mainCategory===mainCategory);
   
   if(searchQuery) {
@@ -5666,6 +5909,20 @@ function calculateWalletRedemption(){calculateTotal()}
 function useMaxWallet(){let subtotal=cartItems.reduce((s,item)=>{const c=categoriesCache.find(x=>x.id===item.productId);return s+(c?calculateItemPrice(item,c):0)},0);const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;const ac=subtotal-cd;let del=(ac>0&&ac<freeDeliveryAbove)?deliveryCharge:0;let pf=ac>0?platformFee:0,hc=ac>0?handlingCharge:0;const rEl=document.getElementById('chkRedeemPoints');let rp=rEl?(parseInt(rEl.value)||0):0;const maxR=Math.min(userPoints,Math.floor(ac*0.5));if(rp>maxR)rp=maxR;const afterPoints=Math.max(0,ac+del+pf+hc-rp);const maxW=Math.min(userWallet,afterPoints);document.getElementById('chkWalletAmount').value=Math.floor(maxW);calculateTotal()}
 async function applyCoupon(){const code=document.getElementById('couponInput').value.trim().toUpperCase();const f=couponsCache.find(c=>c.code===code);if(f&&f.isWelcome){const p=await getDocs(query(collection(db,'orders'),where('userId','==',currentUid),limit(1)));if(!p.empty)return alert('Ye coupon sirf pehle order ke liye hai')}if(f){discountPercent=f.discountPercent;appliedCoupon=f.code;alert(`✅ ${discountPercent}% Off!`)}else{discountPercent=0;appliedCoupon='';alert('❌ Invalid')}calculateTotal()}
 
+function cartPayRestriction(){
+  const sets=[];
+  (cartItems||[]).forEach(i=>{const c=categoriesCache.find(x=>x.id===i.productId);const p=c&&c.payOption;
+    if(p==='upi')sets.push(['upi']);else if(p==='razorpay')sets.push(['razorpay']);else if(p==='upi_razorpay')sets.push(['upi','razorpay'])});
+  if(!sets.length) return null;
+  let inter=sets.reduce((a,b)=>a.filter(x=>b.includes(x)));
+  if(!inter.length) inter=[...new Set(sets.flat())];
+  return inter;
+}
+function isPendingPrepaid(o){
+  if(!o||o.status!=='Pending'||o.paymentStatus==='Paid') return false;
+  if(o.prepaidRequired===true) return true;
+  return (o.items||[]).some(i=>{const c=categoriesCache.find(x=>x.id===i.productId);return c&&['upi','razorpay','upi_razorpay'].includes(c.payOption)});
+}
 function renderPaymentOptions(){
   const container=document.getElementById('paymentOptions');if(!container)return;
   
@@ -5674,14 +5931,23 @@ function renderPaymentOptions(){
   const showUpi = (paymentMode === 'cod_upi' || paymentMode === 'all');
   const showRazorpay = RAZORPAY_ENABLED && (paymentMode === 'cod_razorpay' || paymentMode === 'all');
 
-  // COD hamesha rahega
-  options.push({id:'cod', label:'💵 Cash on Delivery'});
-  if(showUpi) options.push({id:'upi', label:'📱 UPI Direct'});
-  if(showRazorpay) options.push({id:'razorpay', label:'💳 Online (Razorpay)'});
-
+  const restr=cartPayRestriction();
+  if(restr){
+    const okUpi=restr.includes('upi')&&!!upiId, okRp=restr.includes('razorpay')&&RAZORPAY_ENABLED&&!!razorpayKey;
+    if(okUpi) options.push({id:'upi', label:'📱 UPI Direct'});
+    if(okRp) options.push({id:'razorpay', label:'💳 Online (Razorpay)'});
+    if(!options.length&&!!upiId) options.push({id:'upi', label:'📱 UPI Direct'});
+  } else {
+    // COD hamesha rahega
+    options.push({id:'cod', label:'💵 Cash on Delivery'});
+    if(showUpi) options.push({id:'upi', label:'📱 UPI Direct'});
+    if(showRazorpay) options.push({id:'razorpay', label:'💳 Online (Razorpay)'});
+  }
+  if(!options.length){ selectedPaymentMethod=''; container.innerHTML='<div style="padding:12px;color:var(--danger);font-weight:700;font-size:13px">❌ Is order ke liye online payment abhi available nahi hai. Admin se sampark karein.</div>'; return; }
   selectedPaymentMethod=options[0].id;
+  const prepaidNote=restr?'<div style="font-size:12px;font-weight:800;color:#3498db;background:rgba(52,152,219,0.1);padding:8px 10px;border-radius:8px;margin-bottom:8px">💳 Is order me aise product hain jinka payment pehle karna zaroori hai (COD nahi). Payment verify hone par hi order confirm hoga.</div>':'';
 
-  container.innerHTML=options.map(o => {
+  container.innerHTML=prepaidNote+options.map(o => {
     let extraHtml = '';
     // COD ke box ke andar charge aur text dalo
     if(o.id === 'cod') {
@@ -5713,6 +5979,7 @@ function openCheckout(){if(!isShopOpen)return alert('🛑 Shop is closed');if(ca
 
 
 async function submitOrder(){
+  { const _r=cartPayRestriction(); if(!selectedPaymentMethod) return alert('Payment option chunein'); if(_r&&selectedPaymentMethod==='cod') return alert('Is order me payment pehle karna zaroori hai. UPI chunein.'); }
   if(!isShopOpen)return alert('🛑 Shop closed');
   const name=document.getElementById('chkName').value.trim(),phone=document.getElementById('chkPhone').value.trim();
   const building=document.getElementById('chkBuilding').value.trim(),address=document.getElementById('chkAddress').value.trim(),landmark=document.getElementById('chkLandmark').value.trim();
@@ -5764,7 +6031,7 @@ async function submitOrder(){
   const earned=Math.floor(Math.max(0,afterPoints-wp)/100);let total=Math.max(0,afterPoints-wp);let finalCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
 total = total + finalCodFee;
   const orderCode=newCode('FF');const deliveryOtp=String(Math.floor(1000+Math.random()*9000));
-  const orderData={userId:currentUid,customerName:name,phone,building,address:withPin(address,document.getElementById('chkPincode').value.trim()),landmark,items,couponUsed:appliedCoupon||'',couponDiscount:cd,subtotal:Math.round(subtotal),deliveryCharge:del,platformFee:pf,handlingCharge:hc,total:Math.round(total), codFee:finalCodFee,pointsRedeemed:rp,pointsEarned:earned,walletUsed:wp,status:'Pending',latitude:orderLat,longitude:orderLng,locationShared:locShared,orderCode,deliveryOtp,paymentMethod:selectedPaymentMethod,paymentStatus:selectedPaymentMethod==='cod'?'Pending':'Pending',date:serverTimestamp()};
+  const orderData={userId:currentUid,customerName:name,phone,building,address:withPin(address,document.getElementById('chkPincode').value.trim()),landmark,items,couponUsed:appliedCoupon||'',couponDiscount:cd,subtotal:Math.round(subtotal),deliveryCharge:del,platformFee:pf,handlingCharge:hc,total:Math.round(total), codFee:finalCodFee,pointsRedeemed:rp,pointsEarned:earned,walletUsed:wp,status:'Pending',latitude:orderLat,longitude:orderLng,locationShared:locShared,orderCode,deliveryOtp,paymentMethod:selectedPaymentMethod,paymentStatus:selectedPaymentMethod==='cod'?'Pending':'Pending',prepaidRequired:!!cartPayRestriction(),date:serverTimestamp()};
   
   const finalizeOrder=async(paymentExtra={})=>{
     try{
@@ -6140,7 +6407,7 @@ async function saveReturnDeliveryBoy(id) {
 
   showLoading();
   try {
-    await setDoc(doc(db, 'orders', id), { returnDeliveryBoy: { name: name, phone: phone } }, { merge: true });
+    await setDoc(doc(db, 'orders', id), { returnDeliveryBoy: { name: name, phone: phone, assignedAt: serverTimestamp() } }, { merge: true });
     pushNotify({type:'rider',id,col:'orders',returnTrip:true});
     showToast('✅ Return Delivery Boy Assigned!');
   } catch(e) { alert('Error: ' + e.message); }
@@ -6747,8 +7014,8 @@ setTimeout(() => {
 })();
 </script>
 
-<div id="permSheet" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center">
-  <div style="background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));">
+<div id="permSheet" style="display:none;position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center">
+  <div style="background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));">
     <div style="font-size:17px;font-weight:800;margin-bottom:4px">🔐 App permissions</div>
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Ye sirf ek baar poochha jayega. Baad me Account &gt; Permissions se badal sakte hain.</div>
     <div class="perm-row"><div><b style="font-size:13px">🔔 Notifications</b><div style="font-size:11px;color:var(--text-dim)">Order status, naye product aur sale</div></div><div style="display:flex;gap:6px"><button class="btn-small" style="flex:0" id="ps-notify-y" onclick="permSheetSet('notify',true)">Allow</button><button class="btn-small" style="flex:0" id="ps-notify-n" onclick="permSheetSet('notify',false)">Deny</button></div></div>
@@ -6759,4 +7026,3 @@ setTimeout(() => {
 </div>
 </body>
 </html>
-
