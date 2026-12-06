@@ -5,7 +5,6 @@
 <meta name="theme-color" content="#EF82AA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="logo-192.png">
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -1163,16 +1162,16 @@ body.dark .addr-bar{background:var(--card);color:var(--text)}
 @property --hdr3{syntax:'<color>';inherits:true;initial-value:#F8A9C5}
 @property --hdr4{syntax:'<color>';inherits:true;initial-value:#FDE0EA}
 html.banner-tint{background:var(--hdr1)!important}
-html{transition:--hdr1 .6s,--hdr2 .6s,--hdr3 .6s,--hdr4 .6s}
 html.banner-tint body.light{background:linear-gradient(180deg,var(--hdr1) 0px,var(--hdr2) 60px,var(--hdr3) 120px,var(--hdr4) 180px,#F7F7F7 230px) fixed no-repeat!important}
 
 /* ===== Status bar: upar ka area banner ke color ke saath badle ===== */
-#statusStrip{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--hdr1);z-index:2147483000;pointer-events:none}
+#statusStrip{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 8px);background:var(--hdr1);z-index:2147483000;pointer-events:none}
 html body{padding-top:env(safe-area-inset-top,0px)!important}
 html body.light{background:linear-gradient(180deg,var(--hdr1) 0px,var(--hdr1) env(safe-area-inset-top,0px),var(--hdr2) calc(env(safe-area-inset-top,0px) + 60px),var(--hdr3) calc(env(safe-area-inset-top,0px) + 120px),var(--hdr4) calc(env(safe-area-inset-top,0px) + 180px),#F7F7F7 calc(env(safe-area-inset-top,0px) + 230px)) fixed no-repeat!important}
 html body .top-bar,html body .header{top:env(safe-area-inset-top,0px)!important}
 html body.light #screen-shop .top-bar{padding-top:8px!important}
 #fullSearchPage{padding-top:env(safe-area-inset-top,0px);height:100%!important}
+html body.light:not(#_){background-color:var(--hdr1)!important}
 
 html body .chat-container{height:calc(100vh - 120px - env(safe-area-inset-top,0px))}
 /* ===== Product page (Flipkart/Amazon jaisa) ===== */
@@ -1245,6 +1244,8 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 .nf-item{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid var(--border);background:var(--card,#fff);color:var(--text,#222);font-size:13px;font-weight:700;cursor:pointer}
 .nf p{margin:26px 0 4px;font-size:13px;line-height:1.6;text-align:center;color:var(--text,#222)}
 .nf .wide-btn{display:block;margin:12px auto 0}
+.pw-wrap{position:relative;display:block;width:100%}.pw-wrap input{width:100%;padding-right:46px!important;box-sizing:border-box}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:none;background:none;font-size:18px;cursor:pointer;opacity:.7;padding:0;line-height:1}
 </style>
 </head>
 <body class="light">
@@ -1615,6 +1616,11 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
       <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="handleCSVUpload(event)">
       <button class="btn-primary" onclick="document.getElementById('csvFileInput').click()" style="background:var(--gold);color:#000">📁 Import Products from CSV</button>
     </div>
+    <div class="settings-section" style="border:1px solid var(--border); margin-bottom:20px;">
+      <h3 style="color:var(--text)">📣 Customers ko Notification</h3>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">Jinhone notification allow ki hai unko turant jayegi (sale, offer, naya stock).</p>
+      <button class="btn-primary" onclick="adminBroadcast()" style="background:var(--gold);color:#000">📣 Notification Bhejein</button>
+    </div>
     <!-- Ye naya box add karo -->
     <div class="settings-section" style="border:1px solid var(--border)">
       <h3 style="color:var(--text)">👑 Add New Admin</h3>
@@ -1900,6 +1906,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
       <div style="font-size:15px;font-weight:800;margin-bottom:8px">🔐 Permissions</div>
       <div class="perm-row"><div><b style="font-size:13px">📍 Location</b><div style="font-size:11px;color:var(--text-dim)">Delivery ke liye location bhejna</div></div><button class="btn-small" style="flex:0;min-width:88px" id="perm-location" onclick="togglePermission('location')"></button></div>
       <div class="perm-row"><div><b style="font-size:13px">🖼️ Gallery</b><div style="font-size:11px;color:var(--text-dim)">Pre-order aur review me photo chunna</div></div><button class="btn-small" style="flex:0;min-width:88px" id="perm-gallery" onclick="togglePermission('gallery')"></button></div>
+      <div class="perm-row"><div><b style="font-size:13px">🔔 Notifications</b><div style="font-size:11px;color:var(--text-dim)">Order update, naye product aur sale ki alert</div></div><button class="btn-small" style="flex:0;min-width:88px" id="perm-notify" onclick="togglePermission('notify')"></button></div>
       <div style="font-size:11px;color:var(--text-dim);margin-top:6px">Ye is phone par app ki setting hai. Phone/browser ki permission browser settings se badalti hai.</div>
     </div>
 
@@ -3463,7 +3470,8 @@ onAuthStateChanged(auth,async(user)=>{
   isAdminUser = (user.email === ADMIN_EMAIL) || allowedAdmins.includes(user.email);
   listenCategories();listenConfig();listenCoupons();listenAds();
   if(isAdminUser){showScreen('admin');renderAdminCategories();fixMissingCreatedAt();watchSettlements()}
-  else{listenCart();listenWatchlist();showScreen('shop');try{await Promise.all([initUserRewards().then(checkFirstOrderBonus),loadMyStockAlerts()])}catch(e){console.log(e)}}
+  else{listenCart();listenWatchlist();showScreen('shop');try{await Promise.all([initUserRewards().then(checkFirstOrderBonus),loadMyStockAlerts()])}catch(e){console.log(e)}
+    setTimeout(()=>{maybeAskPermissions(); if(notifyOn()) enablePush('customer')},1200)}
   setTimeout(()=>checkDeepLink(), 1500);
 });
 
@@ -3548,7 +3556,7 @@ async function handleCustomerForgot(){
   }
   hideLoading();
 }
-  async function handleLogout(){await signOut(auth)}
+  async function handleLogout(){try{await Promise.race([deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)),new Promise(r=>setTimeout(r,2500))])}catch(e){} await signOut(auth)}
   async function deleteCustomerAccount() {
     const picked=document.querySelector('input[name="delReason"]:checked');
     if(!picked) return alert('Pehle ek reason chunein');
@@ -3772,10 +3780,60 @@ function ensureLocationOn(){
   if(!confirm('App me Location band hai. Allow karein?')) return false;
   setPerm('location',true); return true;
 }
+const PUSH_URL=CLOUDINARY_SIGN_URL+'/push';
+const VAPID_KEY="BODY90YXYHo0t81vkp1EiJw9-SHy9rPMrvE29X-gSqfVb1h9OTEPNpPeB6LjJnCCzrj6zpauqdF8du4REDxhfi0";
+function notifyOn(){ try{return ('Notification' in window)&&Notification.permission==='granted'&&localStorage.getItem('perm_notify')==='on'}catch(e){return false} }
+async function pushNotify(payload){ try{ if(!auth.currentUser) return; const t=await auth.currentUser.getIdToken(); await fetchT(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(payload)}) }catch(e){console.log('push',e)} }
+async function enablePush(role){
+  try{
+    if(!auth.currentUser||!('Notification' in window)||!('serviceWorker' in navigator)||VAPID_KEY.indexOf('PASTE')===0) return false;
+    if(Notification.permission==='denied') return false;
+    const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+    if(p!=='granted') return false;
+    const reg=await navigator.serviceWorker.register('./firebase-messaging-sw.js',{scope:'./fcm-c/'});
+    const {getMessaging,getToken}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
+    const token=await getToken(getMessaging(app),{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+    if(!token) return false;
+    await setDoc(doc(db,'push_tokens',auth.currentUser.uid),{token,role,updatedAt:serverTimestamp()});
+    try{localStorage.setItem('perm_notify','on')}catch(e){}
+    return true;
+  }catch(e){console.log('enablePush',e);return false}
+}
+async function disablePush(){ try{ localStorage.setItem('perm_notify','off') }catch(e){} try{ if(auth.currentUser) await deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)) }catch(e){} }
 function renderPermissions(){
+  const nb=document.getElementById('perm-notify'); if(nb){const on=notifyOn();nb.textContent=on?'✓ Allowed':'✕ Denied';nb.style.background=on?'var(--success)':'var(--card2)';nb.style.color=on?'#fff':'var(--text)'}
   ['location','gallery'].forEach(k=>{const b=document.getElementById('perm-'+k);if(!b)return;const on=permAllowed(k);b.textContent=on?'✓ Allowed':'✕ Denied';b.style.background=on?'var(--success)':'var(--card2)';b.style.color=on?'#fff':'var(--text)'});
 }
+function permAskedKey(){ return 'perm_asked_'+(currentUid||'') }
+function maybeAskPermissions(){
+  try{ if(!currentUid||isAdminUser||localStorage.getItem(permAskedKey())) return; }catch(e){return}
+  const el=document.getElementById('permSheet'); if(el) el.style.display='flex';
+}
+function closePermSheet(){ try{localStorage.setItem(permAskedKey(),'1')}catch(e){} const el=document.getElementById('permSheet'); if(el) el.style.display='none'; renderPermissions(); }
+async function permSheetSet(k,on){
+  const mark=()=>{ const y=document.getElementById('ps-'+k+'-y'),n=document.getElementById('ps-'+k+'-n'); if(y){y.style.background=on?'var(--success)':'';y.style.color=on?'#fff':''} if(n){n.style.background=on?'':'var(--danger,#e53935)';n.style.color=on?'':'#fff'} };
+  if(k==='notify'){
+    if(!on){ await disablePush(); mark(); return; }
+    const ok=await enablePush('customer'); if(!ok){ showToast('Notification chalu nahi hui'); return; } mark(); return;
+  }
+  setPerm(k,on);
+  if(k==='location'&&on){ try{navigator.geolocation.getCurrentPosition(()=>{},()=>{},{timeout:8000})}catch(e){} }
+  mark();
+}
+async function adminBroadcast(){
+  if(!isAdminUser) return;
+  const title=(prompt('Notification ka title (max 60):')||'').trim(); if(!title) return;
+  const body=(prompt('Message (max 160):')||'').trim();
+  if(!confirm('Sab customers ko bhej dein?\n\n'+title+'\n'+body)) return;
+  showLoading(); await pushNotify({type:'broadcast',title,body}); hideLoading(); showToast('📣 Notification bhej di');
+}
 async function togglePermission(k){
+  if(k==='notify'){
+    if(notifyOn()){ await disablePush(); renderPermissions(); showToast('🔕 Notifications band'); return; }
+    if('Notification' in window&&Notification.permission==='denied'){ alert('Browser/phone ne notification block kar rakhi hai. Phone Settings > App/Browser > Notifications me allow karein, phir yahan dobara try karein.'); return; }
+    showLoading(); const ok=await enablePush('customer'); hideLoading(); renderPermissions();
+    showToast(ok?'🔔 Notifications chalu':'Notification chalu nahi ho payi'); return;
+  }
   const on=!permAllowed(k); setPerm(k,on);
   if(k==='location'&&!on){
     window.preOrderLat=window.preOrderLng=null;
@@ -3968,7 +4026,7 @@ async function openDeleteReasons(){
     box.innerHTML=snap.empty?'Abhi koi reason nahi.':snap.docs.map(d=>{const r=d.data();return `<div class="sheet-row"><b>${escapeHtml(String(r.reason||''))}</b>${r.note?'<br>'+escapeHtml(String(r.note)):''}<br><small>${r.createdAt?.toMillis?new Date(r.createdAt.toMillis()).toLocaleDateString():''}</small></div>`}).join('');
   }catch(e){box.textContent='Load nahi hua. Naye Firestore rules publish karein.'}
 }
-Object.assign(window,{togglePermission,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
+Object.assign(window,{togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
 
 let frontBannerInterval = null;
 
@@ -4019,7 +4077,18 @@ async function updateHeaderTint(){
   if(pal){pal.c.forEach((v,n)=>root.style.setProperty('--hdr'+(n+1),v));root.style.setProperty('--hdr-ink',pal.ink)}
   else{[1,2,3,4].forEach(n=>root.style.removeProperty('--hdr'+n));root.style.removeProperty('--hdr-ink')}
   root.classList.toggle('banner-tint',!!pal);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',pal?pal.c[0]:'#EF82AA');
+  refreshStatusBar(pal?pal.c[0]:'#EF82AA');
+}
+// iPhone upar ka color tabhi dobara padhta hai jab top wali layer hat kar wapas aaye
+let statusColor='', statusTimer=null;
+function refreshStatusBar(color){
+  if(color===statusColor) return;
+  statusColor=color;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta){ meta.setAttribute('content',color); const m=meta.cloneNode(); m.setAttribute('content',color); meta.replaceWith(m) }
+  const strip=document.getElementById('statusStrip');
+  strip.style.backgroundColor=color; strip.style.display='none';
+  clearTimeout(statusTimer); statusTimer=setTimeout(()=>{ strip.style.display='block' },60);
 }
 let tintScrollTimer=null;
 document.getElementById('shopBanner')?.addEventListener('scroll',()=>{clearTimeout(tintScrollTimer);tintScrollTimer=setTimeout(updateHeaderTint,80)},{passive:true});
@@ -4043,7 +4112,7 @@ function renderBannerCarousel(){
   }
   
   c.style.display = 'flex';
-  c.innerHTML = bannerUrls.map(u => `<div class="banner-slide"><img loading="lazy" decoding="async" src="${u}" style="width:100%; height:100%; object-fit:cover;"></div>`).join('');
+  c.innerHTML = bannerUrls.map(u => `<div class="banner-slide"><img decoding="async" src="${u}" style="width:100%; height:100%; object-fit:cover;"></div>`).join('');
   c.scrollLeft = 0;
   updateHeaderTint();
   
@@ -4427,6 +4496,7 @@ async function saveCategory(){
     if(!editingId)payload.createdAt=serverTimestamp();
     if(isRestock) payload.lastRestockedAt = serverTimestamp();
     await setDoc(doc(db,'categories',id),payload,{merge:true});
+    if(!editingId||(fp>0&&!(categoriesCache.find(x=>x.id===id)?.flashPrice>0))){ const isNew=!editingId; setTimeout(()=>{ if(confirm(isNew?'Naya product save hua. Sab customers ko notification bhejein?':'Flash sale lagi hai. Sab customers ko notification bhejein?')) pushNotify({type:'broadcast',title:isNew?'🆕 Naya product aaya!':'⚡ Sale shuru!',body:name.slice(0,80)+' — abhi dekhein'}).then(()=>showToast('📣 Notification bhej di')) },300) }
     if(isRestock){ try{ const alertsSnap = await getDocs(query(collection(db,'stock_alerts'), where('productId','==',id), where('notified','==',false))); if(!alertsSnap.empty){ const phones = []; for(const d of alertsSnap.docs){ await updateDoc(d.ref, {notified:true}); const ph = d.data().phone; if(ph) phones.push(ph); } alert(`🔔 Restock alert! ${alertsSnap.size} customer(s) ne notify maanga tha.\n\n${phones.length?'Phone numbers ready hain — WhatsApp par bhejein.':''}`); } }catch(e){ console.log(e); } }
     showScreen('settings');
   }catch(e){document.getElementById('catError').textContent=e.message}
@@ -4777,7 +4847,7 @@ function renderAdminOrdersList(){
     
     list.innerHTML = filtered.map(getAdminOrderCardHTML).join('') + (allAdminOrdersCache.length >= adminOrderLimit-5 ? '<button class="btn-primary" onclick="loadMoreAdminOrders()">Purane orders dikhao</button>' : '');
 }
-async function updateOrderStatus(id,s){const o=allAdminOrdersCache.find(x=>x.id===id);if(o&&['Processing','Shipped','Out for Delivery'].includes(s)){const r=await checkOrderAmount(o);const unpaid=o.paymentStatus==='Pending Verification';if((amountIsLow(o,r)||unpaid)&&!confirm(amountIsLow(o,r)?'🚨 Is order ka amount hisaab se KAM/galat hai. Phir bhi status badlein?':'⏳ UPI payment abhi verify nahi hui. Phir bhi status badlein?'))return renderAdminOrdersList();}const d={status:s};if(s==='Cancelled'&&o?.stockReserved&&o.status!=='Cancelled')d.restockPending=true;if(o?.status==='Cancelled'&&s!=='Cancelled'&&o.stockReserved)return alert('Cancelled order dobara chalu nahi hoga. Naya order banwayein.');await setDoc(doc(db,'orders',id),d,{merge:true})}
+async function updateOrderStatus(id,s){const o=allAdminOrdersCache.find(x=>x.id===id);if(o&&['Processing','Shipped','Out for Delivery'].includes(s)){const r=await checkOrderAmount(o);const unpaid=o.paymentStatus==='Pending Verification';if((amountIsLow(o,r)||unpaid)&&!confirm(amountIsLow(o,r)?'🚨 Is order ka amount hisaab se KAM/galat hai. Phir bhi status badlein?':'⏳ UPI payment abhi verify nahi hui. Phir bhi status badlein?'))return renderAdminOrdersList();}const d={status:s};if(s==='Cancelled'&&o?.stockReserved&&o.status!=='Cancelled')d.restockPending=true;if(o?.status==='Cancelled'&&s!=='Cancelled'&&o.stockReserved)return alert('Cancelled order dobara chalu nahi hoga. Naya order banwayein.');await setDoc(doc(db,'orders',id),d,{merge:true});pushNotify({type:'order_status',id,col:'orders'})}
 // Admin panel khula ho to cancel ka stock/refund aur delivery ke points apne aap
 let unsubSettle=[];
 function watchSettlements(){
@@ -4819,6 +4889,7 @@ async function saveDeliveryBoy(id){
   const n = document.getElementById('db-name-'+id).value.trim();
   const p = document.getElementById('db-phone-'+id).value.trim();
   await setDoc(doc(db,'orders',id),{deliveryBoy:{name:n,phone:p}},{merge:true});
+  if(p) pushNotify({type:'rider',id,col:'orders'});
   showToast('✅ Delivery Boy Saved!');
 }
 async function adminAdjustWallet(userId,name){
@@ -4897,6 +4968,7 @@ async function savePreOrderDeliveryBoy(id){
   const n = document.getElementById('pre-db-name-'+id).value.trim();
   const p = document.getElementById('pre-db-phone-'+id).value.trim();
   await setDoc(doc(db,'pre_orders',id),{deliveryBoy:{name:n,phone:p}},{merge:true});
+  if(p) pushNotify({type:'rider',id,col:'pre_orders'});
   showToast('✅ Delivery Boy Saved!');
 }
 async function updatePreOrderStatus(id,s){
@@ -4905,6 +4977,7 @@ async function updatePreOrderStatus(id,s){
       updateData.deliveryOtp = String(Math.floor(1000+Math.random()*9000));
   }
   await updateDoc(doc(db,'pre_orders',id), updateData);
+  pushNotify({type:'order_status',id,col:'pre_orders'});
 }
 
 async function deletePreOrder(id){
@@ -6068,6 +6141,7 @@ async function saveReturnDeliveryBoy(id) {
   showLoading();
   try {
     await setDoc(doc(db, 'orders', id), { returnDeliveryBoy: { name: name, phone: phone } }, { merge: true });
+    pushNotify({type:'rider',id,col:'orders',returnTrip:true});
     showToast('✅ Return Delivery Boy Assigned!');
   } catch(e) { alert('Error: ' + e.message); }
   hideLoading();
@@ -6660,5 +6734,29 @@ setTimeout(() => {
     </div>
   </div>
 </div>
+<script>
+// Password dikhane wali aankh
+(function(){
+  function add(i){ if(i.dataset.eye) return; i.dataset.eye=1;
+    var w=document.createElement('span'); w.className='pw-wrap'; i.parentNode.insertBefore(w,i); w.appendChild(i);
+    var b=document.createElement('button'); b.type='button'; b.className='pw-eye'; b.setAttribute('aria-label','Show password'); b.textContent='\u{1F441}\uFE0F';
+    b.onclick=function(){ var s=i.type==='password'; i.type=s?'text':'password'; b.textContent=s?'\u{1F648}':'\u{1F441}\uFE0F'; b.setAttribute('aria-label',s?'Hide password':'Show password') };
+    w.appendChild(b); }
+  function run(){ document.querySelectorAll('input[type=password]').forEach(add) }
+  run(); document.addEventListener('DOMContentLoaded',run);
+})();
+</script>
+
+<div id="permSheet" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center">
+  <div style="background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));">
+    <div style="font-size:17px;font-weight:800;margin-bottom:4px">🔐 App permissions</div>
+    <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Ye sirf ek baar poochha jayega. Baad me Account &gt; Permissions se badal sakte hain.</div>
+    <div class="perm-row"><div><b style="font-size:13px">🔔 Notifications</b><div style="font-size:11px;color:var(--text-dim)">Order status, naye product aur sale</div></div><div style="display:flex;gap:6px"><button class="btn-small" style="flex:0" id="ps-notify-y" onclick="permSheetSet('notify',true)">Allow</button><button class="btn-small" style="flex:0" id="ps-notify-n" onclick="permSheetSet('notify',false)">Deny</button></div></div>
+    <div class="perm-row"><div><b style="font-size:13px">📍 Location</b><div style="font-size:11px;color:var(--text-dim)">Delivery ke liye</div></div><div style="display:flex;gap:6px"><button class="btn-small" style="flex:0" id="ps-location-y" onclick="permSheetSet('location',true)">Allow</button><button class="btn-small" style="flex:0" id="ps-location-n" onclick="permSheetSet('location',false)">Deny</button></div></div>
+    <div class="perm-row"><div><b style="font-size:13px">🖼️ Gallery</b><div style="font-size:11px;color:var(--text-dim)">Review/pre-order photo</div></div><div style="display:flex;gap:6px"><button class="btn-small" style="flex:0" id="ps-gallery-y" onclick="permSheetSet('gallery',true)">Allow</button><button class="btn-small" style="flex:0" id="ps-gallery-n" onclick="permSheetSet('gallery',false)">Deny</button></div></div>
+    <button class="btn-primary" style="margin-top:12px" onclick="closePermSheet()">Done</button>
+  </div>
+</div>
 </body>
 </html>
+
