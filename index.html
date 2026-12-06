@@ -1396,25 +1396,25 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 
 <div id="screen-admin" class="screen">
   <div class="admin-header">
-    <div style="margin-bottom:15px"><h2>QUMO</h2><p style="font-size:12px;color:var(--text-dim)">Admin Panel</p></div>
+    <div style="margin-bottom:15px"><h2>QUMO</h2><p style="font-size:12px;color:var(--text-dim)">Admin Panel</p><button id="adminPushBtn" class="btn-small" style="display:none;margin-top:8px;font-size:11px;font-weight:700" onclick="adminEnablePush()">🔔 Is phone pe naye order ki notification chalu karein</button></div>
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%">
-      <button class="btn-small" style="padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;font-weight:700;margin:0" onclick="showScreen('admin-orders')"><span style="font-size:16px">📦</span>Orders</button>
-      <button class="btn-small" style="padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;font-weight:700;margin:0" onclick="showScreen('admin-preorders')"><span style="font-size:16px">📝</span>Pre</button>
+      <button class="btn-small" style="padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;font-weight:700;margin:0;position:relative" onclick="showScreen('admin-orders')"><span style="font-size:16px">📦</span>Orders<span class="notif-badge" id="pendOrdBadge" style="display:none">0</span></button>
+      <button class="btn-small" style="padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;font-weight:700;margin:0;position:relative" onclick="showScreen('admin-preorders')"><span style="font-size:16px">📝</span>Pre<span class="notif-badge" id="pendPreBadge" style="display:none">0</span></button>
       <button class="btn-small" style="padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;font-weight:700;margin:0" onclick="showScreen('admin-reviews')"><span style="font-size:16px">⭐</span>Reviews</button>
       <button class="btn-small" style="padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;font-weight:700;margin:0;position:relative" onclick="showScreen('admin-dashboard')"><span style="font-size:16px">📊</span>Dash</button>
       <button class="btn-small notif-bell" style="padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;font-weight:700;margin:0;position:relative" onclick="showAdminNotifs()"><span style="font-size:16px">🔔</span>Alerts<span class="notif-badge" id="adminNotifBadge">0</span></button>
       <button class="btn-small" style="padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;font-weight:700;margin:0" onclick="promptSettingsPassword()"><span style="font-size:16px">⚙️</span>Set</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px">
-      <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-qa')">❓ Q&A</button>
-      <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-chats')">💬 Chats</button>
+      <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-qa')" style="position:relative">❓ Q&A<span class="notif-badge" id="qaPendBadge" style="display:none">0</span></button>
+      <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700;position:relative" onclick="showScreen('admin-chats')">💬 Chats<span class="notif-badge" id="chatPendBadge" style="display:none">0</span></button>
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-ads')">📢 Ads</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-abandoned')">🛒 Abandoned Carts</button>
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-analytics')">📈 Analytics</button>
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700;grid-column:1 / -1" onclick="showScreen('admin-riders')">🛵 Delivery Boys</button>
-      <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;grid-column:1 / -1">
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="showScreen('admin-stock-alerts')">🔔 Stock Alerts</button>
       <button class="btn-small" style="padding:10px 3px;font-size:10px;font-weight:700" onclick="openDeleteReasons()">🗑️ Account delete reasons</button>
     </div>
@@ -1741,7 +1741,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
     <div class="top-row" style="margin-bottom: 8px;">
       <h2 style="color: var(--primary); font-size: 22px; font-weight: 900; letter-spacing: 1px; margin: 0;">QUMO</h2>
       <div style="display:flex;gap:8px">
-        <button class="icon-btn" onclick="showScreen('cart')" style="background: transparent; border: none; box-shadow: none; font-size: 24px; width:auto; height:auto; padding: 5px;">🛒<span class="badge" id="shopCartBadge" style="background: var(--primary); border: 2px solid var(--bg); top: -2px; right: -2px;">0</span></button>
+        
       </div>
     </div>
     
@@ -1875,7 +1875,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-customer-settings" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2 onclick="secretTap()">Account</h2></div>
+  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2 onclick="secretTap()">Profile</h2></div>
   <div class="form-container" style="max-width: 500px;">
     
     <!-- Profile Card - Clickable to open details -->
@@ -2058,11 +2058,6 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 <div id="screen-contact" class="screen">
   <div class="header"><button class="back-btn" onclick="showScreen('customer-settings')">←</button><h2>Contact Us</h2></div>
   <div class="form-container">
-    <button class="btn-primary" style="background:var(--card2);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;gap:15px;margin-bottom:15px;padding:15px;text-align:left" onclick="contactCall()"><span style="font-size:24px">📞</span><div><div style="font-size:16px;font-weight:800">Call Us</div></div></button>
-    <button class="btn-primary" style="background:#25D366;color:#fff;border:none;display:flex;align-items:center;gap:15px;margin-bottom:15px;padding:15px;text-align:left" onclick="contactWhatsApp()">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-      <div><div style="font-size:16px;font-weight:800">WhatsApp Us</div></div>
-    </button>
     <button class="btn-primary" style="background:var(--card2);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;gap:15px;margin-bottom:15px;padding:15px;text-align:left" onclick="contactEmail()"><span style="font-size:24px">✉️</span><div><div style="font-size:16px;font-weight:800">Email Us</div></div></button>
   </div>
 </div>
@@ -2282,7 +2277,9 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-my-preorders" class="screen" style="padding-bottom:100px">
-  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>My Pre-Orders</h2></div>
+  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>My Orders</h2></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="showScreen('orders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:#fff;color:#222">Normal Order</button><button onclick="showScreen('my-preorders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:var(--primary);color:#fff">Pre Order</button></div>
+  <input type="search" id="ordSearchP" placeholder="🔍 Order search (naam / code / status)" oninput="onOrdSearch(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px">
   <div id="myPreOrdersList" class="category-list"><div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
 </div>
 
@@ -2370,7 +2367,8 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 <div id="screen-orders" class="screen" style="padding-bottom:100px">
   <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>My Orders</h2></div>
   <div id="ordersAdsCarousel" style="display:none;position:relative;border-radius:12px;overflow:hidden;margin-bottom:15px;height:140px;background:var(--card2)"></div>
-  <button onclick="showScreen('my-preorders')" style="width:100%;margin-bottom:15px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">📋 My Pre-Orders</button>
+  <div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="showScreen('orders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:var(--primary);color:#fff">Normal Order</button><button onclick="showScreen('my-preorders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:#fff;color:#222">Pre Order</button></div>
+  <input type="search" id="ordSearchN" placeholder="🔍 Order search (naam / code / status)" oninput="onOrdSearch(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px">
   <div style="display:flex;gap:8px;margin-bottom:15px;overflow-x:auto">
     <div class="filter-chip active" id="filterAll" onclick="setOrderFilter('all')">All</div>
     <div class="filter-chip" id="filterActive" onclick="setOrderFilter('active')">Active</div>
@@ -2401,7 +2399,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
   
   <button class="nav-item" data-screen="customer-settings" onclick="showScreen('customer-settings')">
     <span class="nav-icon" style="font-size: 24px;">👤</span>
-    <span id="navAccLabel">Account</span>
+    <span id="navAccLabel">Profile</span>
   </button>
 </div>
 <!-- PRE-ORDER PAYMENT MODAL -->
@@ -2457,9 +2455,42 @@ const CLOUDINARY_CLOUD_NAME="vsp6mp0d";
 const CLOUDINARY_UPLOAD_PRESET="FAIZ-FASHION";
 const CLOUDINARY_SIGN_URL = "https://fragrant-violet-e6f9.shahidquamar742462.workers.dev";
 
+const MAX_IMG_MB=5, MAX_IMG_MB_ADMIN=8, MAX_AUDIO_MB=4, MAX_REC_SEC=180;
+function fileLimitMsg(f){
+  if(!f) return '';
+  const mb=f.size/1048576;
+  if(f.type&&f.type.indexOf('image/')===0){ const lim=isAdminUser?MAX_IMG_MB_ADMIN:MAX_IMG_MB; if(mb>lim) return 'Photo bahut badi hai ('+mb.toFixed(1)+' MB). Max '+lim+' MB allowed hai.'; return ''; }
+  if(f.type&&f.type.indexOf('audio/')===0){ if(mb>MAX_AUDIO_MB) return 'Audio bahut bada hai. Max '+MAX_AUDIO_MB+' MB.'; return ''; }
+  return 'Sirf photo (image) upload kar sakte hain.';
+}
+document.addEventListener('change',e=>{
+  const t=e.target; if(!t||t.tagName!=='INPUT'||t.type!=='file'||t.id==='csvFileInput') return;
+  const files=[...(t.files||[])]; if(!files.length) return;
+  let msg='';
+  for(const f of files){ msg=fileLimitMsg(f); if(msg) break; }
+  if(!msg&&t.id==='revPhotos'&&files.length>3) msg='Review me max 3 photos laga sakte hain.';
+  if(msg){ e.stopImmediatePropagation(); t.value=''; alert('⚠️ '+msg); }
+},true);
+function compressImage(file){
+  return new Promise(res=>{
+    try{
+      if(!file.type||file.type.indexOf('image/')!==0||file.type==='image/gif'||file.size<350*1024) return res(file);
+      const img=new Image(); const u=URL.createObjectURL(file);
+      img.onload=()=>{ try{
+        const M=1600; let w=img.width,h=img.height; const k=Math.min(1,M/Math.max(w,h)); w=Math.round(w*k); h=Math.round(h*k);
+        const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+        c.toBlob(b=>{ URL.revokeObjectURL(u); res(b&&b.size<file.size?b:file) },'image/jpeg',0.82);
+      }catch(e){ res(file) } };
+      img.onerror=()=>{ URL.revokeObjectURL(u); res(file) };
+      img.src=u;
+    }catch(e){ res(file) }
+  });
+}
 async function uploadToCloudinary(file, resourceType = 'image') {
   if (!auth.currentUser) throw new Error('Upload ke liye login karein');
-  if (file.size > 10 * 1024 * 1024) throw new Error('File 10 MB se chhoti honi chahiye');
+  if (!file.type && resourceType==='video') { /* audio blob */ }
+  const lm=fileLimitMsg(file); if(lm) throw new Error(lm);
+  file = await compressImage(file);
   const token = await auth.currentUser.getIdToken();
   const signRes = await fetchT(CLOUDINARY_SIGN_URL, {
     method: 'POST',
@@ -2498,7 +2529,7 @@ let editingCouponCode=null,editingId=null,currentPhotoFiles=[],existingPhotoUrls
 let currentPrePhotoFile=null,mediaRecorder=null,audioChunks=[],audioBlob=null;
 let unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubReviews,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds,unsubAdminSess,adminHeartbeat;
 let previousScreenForDetails='shop';
-let orderFilter='all',savedAddressesCache=[],allOrdersCache=[],allMyPreOrdersCache=[],allAdminOrdersCache=[],allAdminPreOrdersCache=[],countdownInterval=null;
+let ordSearch='',ordSearchT=null,orderFilter='all',savedAddressesCache=[],allOrdersCache=[],allMyPreOrdersCache=[],allAdminOrdersCache=[],allAdminPreOrdersCache=[],countdownInterval=null;
 let filterInStock=false,filterMaxPrice=null;
 let bannerUrls=[],sizeGuideUrl='';
 let userPoints=0,userRefCode='',userWallet=0,lifetimePoints=0;
@@ -2542,7 +2573,7 @@ let tempFilterDeal = false;
 let activeFilterTab = 'brand';
 
 let currentLang = localStorage.getItem('lang') || 'en';
-const LANG = { shop: {en:'Shop', hi:'दुकान'}, preorder: {en:'Pre-Order', hi:'प्री-ऑर्डर'}, cart: {en:'Cart', hi:'कार्ट'}, account: {en:'Account', hi:'खाता'} };
+const LANG = { shop: {en:'Shop', hi:'दुकान'}, preorder: {en:'Pre-Order', hi:'प्री-ऑर्डर'}, cart: {en:'Cart', hi:'कार्ट'}, account: {en:'Profile', hi:'प्रोफ़ाइल'} };
 function t(key){ return (LANG[key] && LANG[key][currentLang]) || key; }
 function applyLanguage(){
   const labels = {navShopLabel:'shop', navPreLabel:'preorder', navCartLabel:'cart', navAccLabel:'account'};
@@ -3517,7 +3548,7 @@ onAuthStateChanged(auth,async(user)=>{
   currentUid=user.uid; 
   isAdminUser = (user.email === ADMIN_EMAIL) || allowedAdmins.includes(user.email);
   listenCategories();listenConfig();listenCoupons();listenAds();
-  if(isAdminUser){showScreen('admin');renderAdminCategories();fixMissingCreatedAt();watchSettlements();startAdminSession()}
+  if(isAdminUser){showScreen('admin');renderAdminCategories();fixMissingCreatedAt();watchSettlements();watchPendingBadges();adminPushInit();startAdminSession()}
   else{listenCart();listenWatchlist();showScreen('shop');try{await Promise.all([initUserRewards().then(checkFirstOrderBonus),loadMyStockAlerts()])}catch(e){console.log(e)}
     setTimeout(()=>{maybeAskPermissions(); if(notifyOn()) enablePush('customer')},1200);
     if(new URLSearchParams(location.search).get('admin')==='1') setTimeout(()=>showScreen('login'),300)}
@@ -3914,6 +3945,44 @@ async function enablePush(role){
     return true;
   }catch(e){console.log('enablePush',e);return false}
 }
+async function workerPost(path,body){ try{ if(!auth.currentUser) return null; const t=await auth.currentUser.getIdToken(); const r=await fetchT(CLOUDINARY_SIGN_URL+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(body)},15000); return await r.json() }catch(e){ console.log(path,e); return null } }
+function notifyBlockedHelp(){
+  window.__wantPush=isAdminUser?'admin':'customer';
+  alert('🔕 Notification block hai.\n\nEk baar "Deny/Block" dabane ke baad phone/browser app ko dobara poochne nahi deta, isliye yahan se allow nahi ho sakta. Aise chalu karein:\n\n1) Phone Settings → Apps → (QUMO ya Chrome) → Notifications → Allow\n   (Chrome me: address bar ka 🔒 icon → Permissions → Notifications → Allow)\n2) Phir app me wapas aayein — notification apne aap chalu ho jayegi.');
+}
+document.addEventListener('visibilitychange',()=>{
+  try{
+    if(document.visibilityState!=='visible'||!window.__wantPush||!auth.currentUser) return;
+    if(!('Notification' in window)||Notification.permission!=='granted') return;
+    const role=window.__wantPush; window.__wantPush=null;
+    enablePush(role).then(ok=>{ if(ok){ renderPermissions(); showToast('🔔 Notifications chalu ho gayi'); const b=document.getElementById('adminPushBtn'); if(b) b.style.display='none'; } });
+  }catch(e){}
+});
+async function adminEnablePush(){
+  if(!isAdminUser) return;
+  if('Notification' in window&&Notification.permission==='denied'){ notifyBlockedHelp(); return; }
+  showLoading(); const ok=await enablePush('admin'); hideLoading();
+  const b=document.getElementById('adminPushBtn'); if(ok){ if(b) b.style.display='none'; showToast('🔔 Is phone pe naye order ki notification chalu'); } else showToast('Notification chalu nahi hui, dobara try karein');
+}
+function adminPushInit(){
+  const b=document.getElementById('adminPushBtn'); if(!b) return;
+  if(!('Notification' in window)){ b.style.display='none'; return; }
+  if(Notification.permission==='granted'){ enablePush('admin').then(ok=>{ b.style.display=ok?'none':'block' }); }
+  else b.style.display='block';
+}
+let unsubBadges=[];
+function watchPendingBadges(){
+  unsubBadges.forEach(u=>u());
+  const setB=(id,n)=>{ const e=document.getElementById(id); if(!e) return; e.textContent=n>99?'99+':String(n); e.style.display=n>0?'block':'none'; };
+  const er=e=>console.log('badge',e);
+  unsubBadges=[
+    onSnapshot(query(collection(db,'orders'),where('status','==','Pending')),sn=>setB('pendOrdBadge',sn.size),er),
+    onSnapshot(query(collection(db,'pre_orders'),where('status','==','Pending')),sn=>setB('pendPreBadge',sn.size),er),
+    onSnapshot(query(collection(db,'product_questions'),orderBy('date','desc'),limit(100)),sn=>setB('qaPendBadge',sn.docs.filter(d=>!d.data().answer).length),er),
+    onSnapshot(query(collection(db,'support_chats'),where('unreadAdmin','>',0)),sn=>setB('chatPendBadge',sn.size),er)
+  ];
+}
+function pendLine(n,what){ return n>0?`<div style="background:var(--danger);color:#fff;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;margin-bottom:10px;text-align:center">⏳ ${n} ${what} ka jawab baaki hai</div>`:''; }
 async function disablePush(){ try{ localStorage.setItem('perm_notify','off') }catch(e){} try{ if(auth.currentUser) await deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)) }catch(e){} }
 function renderPermissions(){
   const nb=document.getElementById('perm-notify'); if(nb){const on=notifyOn();nb.textContent=on?'✓ Allowed':'✕ Denied';nb.style.background=on?'var(--success)':'var(--card2)';nb.style.color=on?'#fff':'var(--text)'}
@@ -3929,7 +3998,8 @@ async function permSheetSet(k,on){
   const mark=()=>{ const y=document.getElementById('ps-'+k+'-y'),n=document.getElementById('ps-'+k+'-n'); if(y){y.style.background=on?'var(--success)':'';y.style.color=on?'#fff':''} if(n){n.style.background=on?'':'var(--danger,#e53935)';n.style.color=on?'':'#fff'} };
   if(k==='notify'){
     if(!on){ await disablePush(); mark(); return; }
-    const ok=await enablePush('customer'); if(!ok){ showToast('Notification chalu nahi hui'); return; } mark(); return;
+    if('Notification' in window&&Notification.permission==='denied'){ notifyBlockedHelp(); return; }
+    const ok=await enablePush('customer'); if(!ok){ if('Notification' in window&&Notification.permission==='denied') notifyBlockedHelp(); else showToast('Notification chalu nahi hui'); return; } mark(); return;
   }
   setPerm(k,on);
   if(k==='location'&&on){ try{navigator.geolocation.getCurrentPosition(()=>{},()=>{},{timeout:8000})}catch(e){} }
@@ -3945,9 +4015,9 @@ async function adminBroadcast(){
 async function togglePermission(k){
   if(k==='notify'){
     if(notifyOn()){ await disablePush(); renderPermissions(); showToast('🔕 Notifications band'); return; }
-    if('Notification' in window&&Notification.permission==='denied'){ alert('Browser/phone ne notification block kar rakhi hai. Phone Settings > App/Browser > Notifications me allow karein, phir yahan dobara try karein.'); return; }
+    if('Notification' in window&&Notification.permission==='denied'){ notifyBlockedHelp(); return; }
     showLoading(); const ok=await enablePush('customer'); hideLoading(); renderPermissions();
-    showToast(ok?'🔔 Notifications chalu':'Notification chalu nahi ho payi'); return;
+    if(!ok&&'Notification' in window&&Notification.permission==='denied') notifyBlockedHelp(); else showToast(ok?'🔔 Notifications chalu':'Notification chalu nahi ho payi'); return;
   }
   const on=!permAllowed(k); setPerm(k,on);
   if(k==='location'&&!on){
@@ -4102,27 +4172,62 @@ async function myRecentOrders(){
   const t=o=>o.date?.toMillis?o.date.toMillis():0;
   return snap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>!o.deletedByCustomer).sort((a,b)=>t(b)-t(a)).slice(0,3);
 }
+let helpMiss=0,helpHits=[];
+const hasW=(t,re)=>re.test(t);
+function helpFindProducts(t){
+  const stop=new Set(['kya','hai','ka','ki','ke','me','mein','kitna','kitne','price','rate','available','stock','hain','mil','milega','chahiye','dikhao','batao','the','for','and','kaise','koi','aur','ya','se','to','ko','abhi','ye','wo','kab','product','item']);
+  const tok=t.split(/[^a-z0-9ऀ-ॿ]+/).filter(w=>w.length>=3&&!stop.has(w));
+  if(!tok.length) return [];
+  return categoriesCache.map(c=>{const n=String(c.name||'').toLowerCase();let sc=0;tok.forEach(w=>{if(n.includes(w))sc++});return{c,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3).map(x=>x.c);
+}
 async function helpAnswer(q){
-  const t=q.toLowerCase();
-  if(/password|admin|dusr|doosr|other customer|kisi aur/.test(t)) return 'Main sirf aapke apne account ki jaankari bata sakta hoon. Password ya kisi aur ki jaankari nahi.';
-  if(/cancel/.test(t)) return 'Account > Orders me order kholein. Agar "Cancel" button dikh raha hai to wahi se cancel karein.';
-  if(/return|exchange|wapas/.test(t)) return 'Account > Orders me delivered order kholein. Product ki policy me return/exchange ho to uska button wahi milega.';
-  if(/charge|fee|shipping/.test(t)) return `Delivery charge ₹${deliveryCharge} hai. ₹${freeDeliveryAbove} ya usse upar ke order par free.${codFee?` Cash on Delivery charge ₹${codFee}.`:''} Platform aur handling fee cart me dikhti hai.`;
-  if(/wallet|point|coupon/.test(t)) return `Aapke wallet me ₹${Math.round(userWallet)} aur ${userPoints} points hain. Checkout par use kar sakte hain.`;
-  if(/address|location/.test(t)) return 'Shop page par sabse upar address bar se address badlein. Kisi order ki location bhejne ke liye us order ko kholein.';
+  const t=q.toLowerCase().trim(); helpHits=[]; const prevMiss=helpMiss<9?helpMiss:0; helpMiss=0;
+  if(/password|otp bata|admin ka|dusr|doosr|other customer|kisi aur ka/.test(t)) return 'Main sirf aapke apne account ki jaankari bata sakta hoon. Password ya kisi aur ki jaankari nahi de sakta.';
+  if(/^(hi|hello|hey|namaste|namaskar|hlo|hii+)\b/.test(t)) return 'Namaste! 😊 Bataiye, order, payment, return, delivery ya kisi product ke baare me kya jaanna hai?';
+  if(/thank|shukriya|dhanyawad|thanks|thx/.test(t)) return 'Aapka swagat hai! Aur kuch poochna ho to bataiye. 😊';
+  if(/executive|insaan|human|agent|support se|baat karni|baat karna/.test(t)){ helpMiss=9; return 'Zaroor! Neeche button se customer executive ko seedha message bhej sakte hain.'; }
+  if(/kharab|damage|toota|tuta|galat (product|item|saman)|wrong (product|item)|fraud|dhokha|scam|complaint|shikayat/.test(t)){ helpMiss=9; return 'Ye sunke bura laga. Is mamle me customer executive aapki sabse achhi madad karenge — neeche button se message bhejein, order ka naam/photo bhi likh dein.'; }
+  if(/cancel/.test(t)) return 'Profile > Orders me order kholein. Agar "Cancel" button dikh raha hai to wahi se cancel karein. Order Shipped/Delivered ho chuka ho to cancel nahi hota.';
+  if(/return|exchange|wapas|replace/.test(t)) return 'Profile > Orders me delivered order kholein. Product ki policy me return/exchange ho to uska button wahi milega. Policy har product ke page par likhi hoti hai.';
+  if(/pre.?order|pre order|custom|mangwa|manga/.test(t)) return 'Pre-Order: neeche "Pre-Order" tab kholein → jo chahiye uska description likhein, chahein to photo ya voice (max 3 min) jodein, budget aur address bharein. Admin price bhejega; aap confirm karenge to order aage badhega. Status Profile > Orders > Pre Order me dikhta hai.';
+  if(/charge|fee|shipping|delivery.*(paise|price|rate)|delivery charge/.test(t)) return `Delivery charge ₹${deliveryCharge} hai. ₹${freeDeliveryAbove} ya usse upar ke order par free.${codFee?` Cash on Delivery charge ₹${codFee}.`:''} Platform aur handling fee cart me dikhti hai.`;
+  if(/wallet|point|coin|tier|reward/.test(t)) return `Aapke wallet me ₹${Math.round(userWallet)} aur ${userPoints} points hain. Delivery ke baad points milte hain aur checkout par use kar sakte hain.`;
+  if(/coupon|promo|code|discount|offer/.test(t)) return 'Checkout page par "Coupon" box me code daalein. Naye offers shop ke upar banner me dikhte hain. Pehle order par welcome coupon bhi mil sakta hai.';
+  if(/refer|invite/.test(t)) return 'Profile me aapka referral code hai — "Share" se dosto ko bhejein. Dost us code se judkar pehla order kare to dono ko reward milta hai.';
+  if(/address|location|pata|pin/.test(t)) return 'Shop page par sabse upar address bar se address badlein ya naya jodein. Kisi order ki live location bhejne ke liye us order ko kholein.';
+  if(/notif|alert|bell/.test(t)) return 'Profile > Permissions me Notifications ON karein. Agar pehle "Deny" dabaya tha to phone Settings > Apps > QUMO/Chrome > Notifications > Allow karein, phir app me wapas aayein.';
+  if(/review|rating|star/.test(t)) return 'Product kholkar neeche "Write a review" se star, text aur photo (max 3) ke saath review de sakte hain. Product card par average rating dikhti hai.';
+  if(/size|naap|measure|fitting/.test(t)) return 'Jin products me size guide hai unke page par "Size Guide" button milta hai. Na ho to question puchne ke liye product page par "Ask a question" use karein.';
+  if(/wishlist|favourite|favorite|pasand|heart/.test(t)) return 'Product ke 🤍 par tap karein — wo Wishlist me save ho jayega.';
+  if(/out of stock|stock|notify|kab aayega/.test(t)&&!helpFindProducts(t).length) return 'Out of stock product par "🔔 Notify Me" dabayein — stock aate hi aapko notification milegi.';
+  if(/language|bhasha|hindi|english/.test(t)) return 'Profile me Language option se English ya हिंदी chun sakte hain.';
+  if(/dark|theme|light mode/.test(t)) return 'Profile me dark mode ka toggle hai.';
+  if(/delete.*account|account.*delete|account band/.test(t)) return 'Profile ke neeche "Delete Account" hai (laal button). Delete karne se aapka data hat jata hai, isliye soch samajh kar dabayein.';
+  if(/login|logout|sign|google|account/.test(t)) return 'Login Google se hota hai. Profile > Profile Details me apna naam/phone badal sakte hain. Logout Profile ke neeche laal button se.';
+  if(/cod|cash on|upi|payment method|kaise pay|pay kaise/.test(t)&&!/status|kata|refund|nahi hua/.test(t)) return 'Cash on Delivery aur UPI dono ka option checkout par aata hai (kuch products sirf online/prepaid hote hain). UPI se pay karne ke baad admin payment verify karta hai.';
+  if(/otp/.test(t)) return 'Delivery OTP order kholne par dikhta hai jab order Out for Delivery ho. Ye OTP sirf delivery wale ko batayein jab saman mil jaye.';
+  if(/contact|mail|email/.test(t)) return 'Hum email se bhi jude hain: Profile > Contact Us. Jaldi madad ke liye yahin customer executive ko message bhi bhej sakte hain.';
   const pay=/pay|upi|paisa|paise|refund/.test(t);
-  if(pay||/order|kaha|kahan|status|track|parcel|kab/.test(t)){
+  if(pay||/order|kaha|kahan|status|track|parcel|kab|delivery|deliver/.test(t)){
     const list=await myRecentOrders();
-    if(!list.length) return 'Aapke account me abhi koi order nahi mila. Pre-order ho to Pre-Order section me dekhein.';
+    if(!list.length) return 'Aapke account me abhi koi order nahi mila. Pre-order ho to Profile > Orders > Pre Order me dekhein.';
     const payText=o=>o.paymentStatus==='Paid'?'Payment mil gayi':o.paymentStatus==='Pending Verification'?'UPI payment verify ho rahi hai':'Cash on Delivery / payment baaki';
-    return (pay?'Aapke haal ke orders ki payment:':'Aapke haal ke orders:')+'\n\n'+list.map(o=>`#${o.orderCode||o.id.slice(-8).toUpperCase()} · ₹${o.total}\n${pay?payText(o):'Status: '+(o.status||'Pending')}`).join('\n\n')+(pay?'\n\nPaisa kata hai par status nahi badla, ya refund chahiye, to executive se baat karein.':'');
+    return (pay?'Aapke haal ke orders ki payment:':'Aapke haal ke orders:')+'\n\n'+list.map(o=>`#${o.orderCode||o.id.slice(-8).toUpperCase()} · ₹${o.total}\n${pay?payText(o):'Status: '+(o.status||'Pending')}`).join('\n\n')+(pay?'\n\nPaisa kata hai par status nahi badla ho to thodi der baad dobara dekhein; fir bhi na ho to executive ko batayein.':'\n\nLive location/tracking ke liye order kholein.');
   }
-  return 'Ye main samajh nahi paya. Neeche se topic chunein ya customer executive se baat karein.';
+  const hits=helpFindProducts(t);
+  if(hits.length){ helpHits=hits; helpMiss=0; return 'Ye products mile:\n\n'+hits.map(c=>`${c.name} · ₹${getEffectivePrice(c)} · ${(c.times||0)>0?'Stock me hai':'Abhi out of stock'}`).join('\n')+'\n\nDekhne ke liye neeche tap karein.'; }
+  helpMiss=prevMiss+1;
+  return helpMiss>=2?'Maaf kijiye, mai ab bhi theek se samajh nahi paya. Aap customer executive se seedha baat kar sakte hain.':'Mujhe poora samajh nahi aaya. Thoda alag tareeke se likhein — jaise "order kahan hai", "return kaise karein", "payment status", "delivery charge" ya kisi product ka naam.';
 }
 async function askHelp(q){
   helpLastQuestion=q; helpSay(q,'customer');
-  let a; try{a=await helpAnswer(q)}catch(e){a='Abhi jaankari nahi mil payi.'}
-  helpSay(a,'admin',[['📦 Mere Orders',()=>showScreen('orders')],['👍 Theek hai',()=>helpSay('Khushi hui! Aur kuch poochna ho to chunein.','admin',helpTopics())],['🙋 Customer executive se baat',talkToExecutive]]);
+  let a; try{a=await helpAnswer(q)}catch(e){a='Abhi jaankari nahi mil payi, thodi der baad try karein.'}
+  const chips=[];
+  helpHits.forEach(c=>chips.push(['🛍️ '+String(c.name).slice(0,22),()=>openProductDetails(c.id)]));
+  if(helpMiss>=2){ chips.push(['🙋 Customer executive se baat',talkToExecutive]); }
+  else if(helpMiss===1){ helpTopics().forEach(x=>chips.push(x)); }
+  else { chips.push(['📦 Mere Orders',()=>showScreen('orders')],['👍 Theek hai',()=>{helpMiss=0;helpSay('Khushi hui! Aur kuch poochna ho to chunein.','admin',helpTopics())}],['👎 Aur madad chahiye',()=>helpSay('Apna sawal thoda detail me likhein, ya neeche se topic chunein.','admin',[...helpTopics(),['🙋 Customer executive',talkToExecutive]])]); }
+  helpSay(a,'admin',chips);
 }
 function sendHelpQuestion(){const i=document.getElementById('helpInput'),q=i.value.trim();if(!q)return;i.value='';askHelp(q)}
 
@@ -5233,6 +5338,8 @@ function loadMyPreOrders(){
     let arr=snap.docs.map(d=>({id:d.id,...d.data()}));
     arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));
     allMyPreOrdersCache = arr;
+    if(ordSearch) arr=arr.filter(ordMatch);
+    if(!arr.length){list.innerHTML='<div class="loading-row">Koi pre-order match nahi hua</div>';return}
     
     list.innerHTML=arr.map(o=>{
       const date=o.date?new Date(o.date.toMillis()).toLocaleDateString():'Recent';
@@ -5391,19 +5498,19 @@ function loadAdminReviews(){const list=document.getElementById('adminReviewsList
 async function syncRatings(ids){ // sirf admin: product rating update
   for(const pid of ids){ try{ const s=await getDocs(query(collection(db,'reviews'),where('productId','==',pid)));let t=0;s.forEach(d=>t+=Number(d.data().rating)||0);if(s.size)await updateDoc(doc(db,'categories',pid),{averageRating:Number((t/s.size).toFixed(1)),reviewCount:s.size}) }catch(e){} }
 }
-async function deleteReview(id){if(confirm('Delete?'))await deleteDoc(doc(db,'reviews',id))}
+async function deleteReview(id){if(!confirm('Delete?'))return;let pid=null;try{const sn=await getDoc(doc(db,'reviews',id));pid=sn.exists()?sn.data().productId:null}catch(e){}await deleteDoc(doc(db,'reviews',id));if(pid)workerPost('/rating',{productId:pid})}
 
 async function loadProductQA(pid){const list=document.getElementById('qaList');if(!list)return;if(unsubQA)unsubQA();unsubQA=onSnapshot(query(collection(db,'product_questions'),where('productId','==',pid)),snap=>{if(snap.empty){list.innerHTML='<div style="color:var(--text-dim);font-size:13px">No questions yet. Ask one!</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=arr.map(q=>`<div class="qa-item"><div class="qa-question">Q: ${escapeHtml(q.question)}</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">by ${escapeHtml(q.name)}</div>${q.answer?`<div class="qa-answer">A: ${escapeHtml(q.answer)}</div>`:`<div class="qa-pending">⏳ Awaiting answer from admin</div>`}</div>`).join('')})}
 function openQAForm(){document.getElementById('qaModal').style.display='flex'}
 function closeQAForm(){document.getElementById('qaModal').style.display='none'}
 async function submitQA(){const name=document.getElementById('qaName').value.trim();const text=document.getElementById('qaText').value.trim();if(!name||!text){alert('Name and question required');return}showLoading();try{await addDoc(collection(db,'product_questions'),{productId:currentDetailProduct.id,userId:currentUid,name,question:text,answer:'',date:serverTimestamp()});alert('✅ Question submitted! Admin will answer soon.');closeQAForm();document.getElementById('qaName').value='';document.getElementById('qaText').value=''}catch(e){alert('Error: '+e.message)}hideLoading()}
-function loadAdminQA(){const list=document.getElementById('adminQAList');if(!list)return;if(unsubAdminQA)unsubAdminQA();unsubAdminQA=onSnapshot(query(collection(db,'product_questions'),orderBy('date','desc'),limit(100)),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No questions yet</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=arr.map(q=>{const prod=categoriesCache.find(c=>c.id===q.productId);const answered=!!q.answer;return`<div class="order-card" style="${answered?'':'border-color:var(--gold)'}"><div style="display:flex;justify-content:space-between;align-items:start"><div><b style="color:var(--text)">${answered?'✅':'⏳'} Q:</b> ${escapeHtml(q.question)}</div><button onclick="deleteQuestion('${q.id}')" style="background:none;border:none;color:var(--danger);font-size:14px;cursor:pointer">🗑️</button></div><div style="font-size:11px;color:var(--text-dim);margin-top:4px">by ${escapeHtml(q.name)} | Product: ${prod?escapeHtml(prod.name):'(deleted)'}</div>${answered?`<div style="margin-top:8px;padding:8px;background:var(--card2);border-left:2px solid var(--success);border-radius:4px;font-size:13px"><b>A:</b> ${escapeHtml(q.answer)}</div>`:`<div style="display:flex;gap:5px;margin-top:10px"><input type="text" id="qa-ans-${q.id}" placeholder="Type answer..." style="flex:1;padding:8px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px"><button class="btn-small" style="flex:0;padding:8px 15px;background:var(--text);color:#fff;font-weight:800" onclick="answerQuestion('${q.id}')">Answer</button></div>`}</div>`}).join('')})}
+function loadAdminQA(){const list=document.getElementById('adminQAList');if(!list)return;if(unsubAdminQA)unsubAdminQA();unsubAdminQA=onSnapshot(query(collection(db,'product_questions'),orderBy('date','desc'),limit(100)),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No questions yet</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>((a.answer?1:0)-(b.answer?1:0))||((b.date?.toMillis()||0)-(a.date?.toMillis()||0)));list.innerHTML=pendLine(arr.filter(q=>!q.answer).length,'sawal')+arr.map(q=>{const prod=categoriesCache.find(c=>c.id===q.productId);const answered=!!q.answer;return`<div class="order-card" style="${answered?'':'border-color:var(--gold)'}"><div style="display:flex;justify-content:space-between;align-items:start"><div><b style="color:var(--text)">${answered?'✅':'⏳'} Q:</b> ${escapeHtml(q.question)}</div><button onclick="deleteQuestion('${q.id}')" style="background:none;border:none;color:var(--danger);font-size:14px;cursor:pointer">🗑️</button></div><div style="font-size:11px;color:var(--text-dim);margin-top:4px">by ${escapeHtml(q.name)} | Product: ${prod?escapeHtml(prod.name):'(deleted)'}</div>${answered?`<div style="margin-top:8px;padding:8px;background:var(--card2);border-left:2px solid var(--success);border-radius:4px;font-size:13px"><b>A:</b> ${escapeHtml(q.answer)}</div>`:`<div style="display:flex;gap:5px;margin-top:10px"><input type="text" id="qa-ans-${q.id}" placeholder="Type answer..." style="flex:1;padding:8px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px"><button class="btn-small" style="flex:0;padding:8px 15px;background:var(--text);color:#fff;font-weight:800" onclick="answerQuestion('${q.id}')">Answer</button></div>`}</div>`}).join('')})}
 async function answerQuestion(id){const input=document.getElementById('qa-ans-'+id);const ans=input.value.trim();if(!ans)return alert('Type answer');try{await updateDoc(doc(db,'product_questions',id),{answer:ans,answeredAt:serverTimestamp(),answeredBy:'admin'});alert('✅ Answered!')}catch(e){alert('Error: '+e.message)}}
 async function deleteQuestion(id){if(confirm('Delete?'))await deleteDoc(doc(db,'product_questions',id))}
 
 async function openCustomerChat(){showScreen('customer-chat');const messagesEl=document.getElementById('customerChatMessages');messagesEl.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubChat)unsubChat();const chatRef=doc(db,'support_chats',currentUid);const chatSnap=await getDoc(chatRef);if(!chatSnap.exists()){await setDoc(chatRef,{userId:currentUid,userName:userRefCode||'Customer',lastMessage:'',lastMessageAt:serverTimestamp(),unreadAdmin:0,unreadCustomer:0})}await updateDoc(chatRef,{unreadCustomer:0});unsubChat=onSnapshot(query(collection(db,'support_chats',currentUid,'messages'),orderBy('date','asc')),snap=>{if(snap.empty){messagesEl.innerHTML='<div style="text-align:center;color:var(--text-dim);padding:20px;font-size:13px">No messages yet. Say hi!</div>';return}messagesEl.innerHTML=snap.docs.map(d=>{const m=d.data();const time=m.date?new Date(m.date.seconds*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';return`<div class="chat-msg ${m.sender}">${escapeHtml(m.text)}<div class="chat-msg-time">${time}</div></div>`}).join('');messagesEl.scrollTop=messagesEl.scrollHeight})}
 async function sendCustomerChatMsg(){const inp=document.getElementById('customerChatInput');const text=inp.value.trim();if(!text)return;inp.value='';try{await addDoc(collection(db,'support_chats',currentUid,'messages'),{sender:'customer',text,date:serverTimestamp()});await updateDoc(doc(db,'support_chats',currentUid),{lastMessage:text,lastMessageAt:serverTimestamp(),unreadAdmin:increment(1)})}catch(e){alert('Error: '+e.message)}}
-function loadAdminChats(){const list=document.getElementById('adminChatsList');if(!list)return;if(unsubAdminChats)unsubAdminChats();unsubAdminChats=onSnapshot(query(collection(db,'support_chats'),orderBy('lastMessageAt','desc'),limit(100)),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No chats yet</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>(b.lastMessageAt?.toMillis()||0)-(a.lastMessageAt?.toMillis()||0));list.innerHTML=arr.map(c=>{const time=c.lastMessageAt?new Date(c.lastMessageAt.toMillis()).toLocaleString():'';const unread=c.unreadAdmin||0;return`<div class="order-card" style="cursor:pointer" onclick="openAdminChat('${jsSafe(c.id)}','${jsSafe(c.userName||'Customer')}')"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="color:var(--text)">${escapeHtml(c.userName||'Customer')}</b>${unread>0?`<span style="background:var(--danger);color:#fff;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:800;margin-left:8px">${unread} new</span>`:''}</div><div style="font-size:10px;color:var(--text-dim)">${time}</div></div><div style="font-size:12px;color:var(--text-dim);margin-top:5px">${escapeHtml(c.lastMessage||'No messages')}</div></div>`}).join('')})}
+function loadAdminChats(){const list=document.getElementById('adminChatsList');if(!list)return;if(unsubAdminChats)unsubAdminChats();unsubAdminChats=onSnapshot(query(collection(db,'support_chats'),orderBy('lastMessageAt','desc'),limit(100)),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No chats yet</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>((b.unreadAdmin>0?1:0)-(a.unreadAdmin>0?1:0))||((b.lastMessageAt?.toMillis()||0)-(a.lastMessageAt?.toMillis()||0)));list.innerHTML=pendLine(arr.filter(c=>(c.unreadAdmin||0)>0).length,'chat')+arr.map(c=>{const time=c.lastMessageAt?new Date(c.lastMessageAt.toMillis()).toLocaleString():'';const unread=c.unreadAdmin||0;return`<div class="order-card" style="cursor:pointer" onclick="openAdminChat('${jsSafe(c.id)}','${jsSafe(c.userName||'Customer')}')"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="color:var(--text)">${escapeHtml(c.userName||'Customer')}</b>${unread>0?`<span style="background:var(--danger);color:#fff;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:800;margin-left:8px">${unread} new</span>`:''}</div><div style="font-size:10px;color:var(--text-dim)">${time}</div></div><div style="font-size:12px;color:var(--text-dim);margin-top:5px">${escapeHtml(c.lastMessage||'No messages')}</div></div>`}).join('')})}
 async function openAdminChat(uid,name){currentAdminChatUid=uid;currentAdminChatUserName=name;document.getElementById('adminChatUserName').textContent=name;showScreen('admin-chat-view');await updateDoc(doc(db,'support_chats',uid),{unreadAdmin:0});const messagesEl=document.getElementById('adminChatMessages');messagesEl.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubAdminChat)unsubAdminChat();unsubAdminChat=onSnapshot(query(collection(db,'support_chats',uid,'messages'),orderBy('date','asc')),snap=>{if(snap.empty){messagesEl.innerHTML='<div style="text-align:center;color:var(--text-dim);padding:20px;font-size:13px">No messages</div>';return}messagesEl.innerHTML=snap.docs.map(d=>{const m=d.data();const time=m.date?new Date(m.date.seconds*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';const sender=m.sender==='admin'?'customer':'admin';return`<div class="chat-msg ${sender==='customer'?'customer':'admin'}">${escapeHtml(m.text)}<div class="chat-msg-time">${time}</div></div>`}).join('');messagesEl.scrollTop=messagesEl.scrollHeight})}
 async function sendAdminChatMsg(){const inp=document.getElementById('adminChatInput');const text=inp.value.trim();if(!text||!currentAdminChatUid)return;inp.value='';try{await addDoc(collection(db,'support_chats',currentAdminChatUid,'messages'),{sender:'admin',text,date:serverTimestamp()});await updateDoc(doc(db,'support_chats',currentAdminChatUid),{lastMessage:text,lastMessageAt:serverTimestamp(),unreadCustomer:increment(1)})}catch(e){alert('Error: '+e.message)}}
 
@@ -5538,6 +5645,7 @@ function getProductCardHTML(c) {
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="15" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
   </button>
   <button class="heart-btn ${liked?'liked':''}" onclick="event.stopPropagation();toggleWatchlist('${c.id}')">${liked?'❤️':'🤍'}</button>${flashBadge}
+  ${c.averageRating?`<div class="rating-badge">${Number(c.averageRating).toFixed(1)} ★ (${Number(c.reviewCount)||0})</div>`:''}
   ${out?'<div style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;z-index:2;pointer-events:none;letter-spacing:2px">OUT OF STOCK</div>':''}</div><div class="product-info"><div class="pname">${escapeHtml(c.name)}</div><div class="price-line"><span class="disc" style="${isFlash?'color:#E7709B':''}">₹${price}</span>${isFlash?`<span style="text-decoration:line-through;font-size:11px;color:var(--text-dim)">₹${c.discountPrice}</span>`:''}<span style="text-decoration:line-through;font-size:11px;color:var(--text-dim)">₹${c.originalPrice}</span>${off>0?`<span style="color:${isFlash?'#E7709B':'var(--success)'};font-size:11px;font-weight:800">${off}% OFF</span>`:''}</div>${(c.bundleQty>0&&c.bundlePrice>0)?`<div class="bundle-badge">🎁 ${c.bundleQty}@₹${c.bundlePrice}</div>`:''}${(c.wholesalePrice>0)?`<div style="font-size:10px;color:var(--success);font-weight:700;margin-top:3px">📦 Wholesale ${c.wholesaleMinQty}+ @ ₹${c.wholesalePrice}</div>`:''}<div class="product-actions">${actionBtn}</div></div></div>`;
 }
 
@@ -5676,7 +5784,7 @@ function openProductDetails(id){
   const flashInfoEl=document.getElementById('detailFlashInfo');if(isFlash){flashInfoEl.style.display='block';const endTime=new Date(c.flashEnd.seconds?c.flashEnd.seconds*1000:c.flashEnd).toLocaleString();flashInfoEl.innerHTML=`⚡ <b>FLASH SALE!</b> Ends ${endTime} — was ₹${c.discountPrice}, now ₹${c.flashPrice}`}else flashInfoEl.style.display='none';
   const bundleEl=document.getElementById('detailBundleInfo');if(c.bundleQty>0&&c.bundlePrice>0){bundleEl.style.display='block';bundleEl.innerHTML=`🎁 <b>Bundle:</b> Buy ${c.bundleQty} for ₹${c.bundlePrice}`}else bundleEl.style.display='none';
   const wsEl=document.getElementById('detailWholesaleInfo');if(c.wholesalePrice>0&&c.wholesaleMinQty>0){wsEl.style.display='block';wsEl.innerHTML=`📦 <b>Wholesale:</b> Buy ${c.wholesaleMinQty}+ units at ₹${c.wholesalePrice}/unit`}else wsEl.style.display='none';
-  const sgBtn=document.getElementById('sizeGuideBtn');const catSG=c.sizeGuideUrl||sizeGuideUrl;sgBtn.style.display=catSG?'block':'none';sgBtn.dataset.url=catSG||''; 
+  const sgBtn=document.getElementById('sizeGuideBtn');const catSG=c.sizeGuideUrl||'';sgBtn.style.display=catSG?'block':'none';sgBtn.dataset.url=catSG||''; 
   selectedDetailSize = '';
   selectedDetailColor = '';
   const sizesArr = c.sizes || [];
@@ -5978,6 +6086,15 @@ function selectPaymentMethod(id){
 function openCheckout(){if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();window.skipOrderLocation=false;loadSavedAddresses().then(()=>useSelectedAddress('chk'));updateDeliverTo();showScreen('checkout')}
 
 
+async function orderApi(body){
+  if(!auth.currentUser) throw new Error('Login required');
+  const t=await auth.currentUser.getIdToken();
+  let r; try{ r=await fetchT(CLOUDINARY_SIGN_URL+'/order',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(body)},25000) }
+  catch(e){ throw new Error('❌ Internet ya server ki problem hai. Dobara try karein.') }
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok){ const er=new Error(j.message||j.error||'Order nahi ho paya'); er.code=j.error; er.quote=j.quote; throw er }
+  return j;
+}
 async function submitOrder(){
   { const _r=cartPayRestriction(); if(!selectedPaymentMethod) return alert('Payment option chunein'); if(_r&&selectedPaymentMethod==='cod') return alert('Is order me payment pehle karna zaroori hai. UPI chunein.'); }
   if(!isShopOpen)return alert('🛑 Shop closed');
@@ -6022,41 +6139,18 @@ async function submitOrder(){
   if(window.skipOrderLocation||!permAllowed('location')){orderLat=null;orderLng=null}
   const locShared=!!(orderLat&&orderLng);
   
-  let subtotal=items.reduce((s,i)=>{const c=categoriesCache.find(x=>x.id===i.productId);return s+(c?calculateItemPrice({qty:i.qty,size:i.size},c):i.price*i.qty)},0);
-  const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;const ac=subtotal-cd;
-  let del=(ac>0&&ac<freeDeliveryAbove)?deliveryCharge:0;let pf=ac>0?platformFee:0,hc=ac>0?handlingCharge:0;
-  const rEl=document.getElementById('chkRedeemPoints');const rp=Math.max(0,Math.min(rEl?(parseInt(rEl.value)||0):0,userPoints,Math.floor(ac*0.5)));
-  const afterPoints=Math.max(0,ac+del+pf+hc-rp);
-  const wEl=document.getElementById('chkWalletAmount');let wp=wEl?(parseFloat(wEl.value)||0):0;const maxW=Math.min(userWallet,afterPoints);if(wp>maxW)wp=maxW;wp=Math.max(0,Math.floor(wp));
-  const earned=Math.floor(Math.max(0,afterPoints-wp)/100);let total=Math.max(0,afterPoints-wp);let finalCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
-total = total + finalCodFee;
-  const orderCode=newCode('FF');const deliveryOtp=String(Math.floor(1000+Math.random()*9000));
-  const orderData={userId:currentUid,customerName:name,phone,building,address:withPin(address,document.getElementById('chkPincode').value.trim()),landmark,items,couponUsed:appliedCoupon||'',couponDiscount:cd,subtotal:Math.round(subtotal),deliveryCharge:del,platformFee:pf,handlingCharge:hc,total:Math.round(total), codFee:finalCodFee,pointsRedeemed:rp,pointsEarned:earned,walletUsed:wp,status:'Pending',latitude:orderLat,longitude:orderLng,locationShared:locShared,orderCode,deliveryOtp,paymentMethod:selectedPaymentMethod,paymentStatus:selectedPaymentMethod==='cod'?'Pending':'Pending',prepaidRequired:!!cartPayRestriction(),date:serverTimestamp()};
+  const pinV=document.getElementById('chkPincode').value.trim();
+  const rEl=document.getElementById('chkRedeemPoints'),wEl=document.getElementById('chkWalletAmount');
+  const base={items:cartItems.map(i=>({productId:i.productId,size:i.size||'',color:i.color||'',qty:i.qty||1})),name,phone,building,address:withPin(address,pinV),landmark,pincode:pinV,latitude:orderLat,longitude:orderLng,couponCode:appliedCoupon||'',pointsRedeem:rEl?(parseInt(rEl.value)||0):0,walletUse:wEl?(parseFloat(wEl.value)||0):0,paymentMethod:selectedPaymentMethod};
+  let Q; try{ Q=(await orderApi({...base,dryRun:true})).quote }catch(e){ return stop(e.message) }
+  const subtotal=Q.subtotal, cd=Q.couponDiscount, del=Q.deliveryCharge, pf=Q.platformFee, hc=Q.handlingCharge, rp=Q.pointsRedeemed, wp=Q.walletUsed, earned=Q.pointsEarned, finalCodFee=Q.codFee; let total=Q.total;
+  const orderCode=newCode('FF');const orderRefId=doc(collection(db,'orders')).id;
+  const orderData={userId:currentUid,customerName:name,phone,building,address:withPin(address,document.getElementById('chkPincode').value.trim()),landmark,items,couponUsed:appliedCoupon||'',couponDiscount:cd,subtotal:Math.round(subtotal),deliveryCharge:del,platformFee:pf,handlingCharge:hc,total:Math.round(total), codFee:finalCodFee,pointsRedeemed:rp,pointsEarned:earned,walletUsed:wp,status:'Pending',latitude:orderLat,longitude:orderLng,locationShared:locShared,orderCode,paymentMethod:selectedPaymentMethod,paymentStatus:selectedPaymentMethod==='cod'?'Pending':'Pending',prepaidRequired:!!cartPayRestriction(),date:serverTimestamp()};
   
   const finalizeOrder=async(paymentExtra={})=>{
     try{
-      const orderRef = doc(collection(db,'orders'));
-      await runTransaction(db, async (tx) => {
-        const need = {};
-        items.forEach(i => need[i.productId] = (need[i.productId]||0) + i.qty);
-        const prods = [];
-        for (const pid of Object.keys(need)) {
-          const ref = doc(db,'categories',pid); const d = await tx.get(ref);
-          if (!d.exists()) throw new Error('Product not found');
-          const left = (d.data().times||0) - need[pid];
-          if (left < 0) throw new Error('Out of stock: ' + d.data().name);
-          prods.push({ref, left});
-        }
-        let userRef = null;
-        if (wp > 0 || rp > 0) {
-          userRef = doc(db,'users',currentUid); const u = await tx.get(userRef);
-          if ((u.data()?.walletBalance||0) < wp) throw new Error('Wallet balance kam hai');
-          if ((u.data()?.points||0) < rp) throw new Error('Points kam hain');
-        }
-        prods.forEach(p => tx.update(p.ref, {times: p.left}));
-        if (userRef) tx.update(userRef, {walletBalance: increment(-wp), points: increment(-rp), lastOrderId: orderRef.id});
-        tx.set(orderRef, {...orderData, ...paymentExtra, stockReserved: true, pointsCredited: false});
-      });
+      const orderRef = {id: orderRefId};
+      await orderApi({...base, orderId: orderRefId, orderCode, expectedTotal: total, upiPaid: paymentExtra.paymentStatus==='Pending Verification'});
       userWallet -= wp; userPoints -= rp; updateRewardsDisplay();
       if(saveAddr)await saveAddressOnce({name,phone,building,address,landmark,pincode:document.getElementById('chkPincode').value.trim()});
       await Promise.all(cartItems.map(item=>deleteDoc(doc(db,'users',currentUid,'cart',item.cartId))));
@@ -6065,7 +6159,7 @@ total = total + finalCodFee;
       const wEl2=document.getElementById('chkWalletAmount');if(wEl2)wEl2.value='';
       discountPercent=0;appliedCoupon='';hideLoading();btn.disabled=false;btn.textContent='Place Order';showScreen('shop');
       showOrderSuccess({kind:'order',id:orderRef.id,code:orderCode,eta:true,note:paymentExtra.paymentStatus==='Pending Verification'?'Payment verify hote hi order aage badhega.':orderData.paymentMethod==='cod'?'Delivery ke waqt cash dein.':''});
-    }catch(err){hideLoading();btn.disabled=false;btn.textContent='Place Order';alert('❌ '+err.message)}
+    }catch(err){hideLoading();btn.disabled=false;btn.textContent='Place Order';alert(String(err.message||'').startsWith('❌')||String(err.message||'').startsWith('⚠️')?err.message:'❌ '+err.message)}
   };
   
   if(selectedPaymentMethod==='cod'){await finalizeOrder()}
@@ -6170,6 +6264,8 @@ function showAddAddressForm(){document.getElementById('addAddressForm').style.di
 async function saveNewAddress(){const n=document.getElementById('addrName').value.trim(),p=document.getElementById('addrPhone').value.trim(),b=document.getElementById('addrBuilding').value.trim(),a=document.getElementById('addrText').value.trim(),l=document.getElementById('addrLandmark').value.trim();if(!n||!p||!a){alert('Required fields');return}if(!/^\d{10}$/.test(p)){alert('10 digit phone');return}await setDoc(doc(db,'users',currentUid,'addresses',Date.now().toString()),{name:n,phone:p,building:b,address:a,landmark:l});await loadAddressBook();alert('✅ Saved!');['addrName','addrPhone','addrBuilding','addrText','addrLandmark'].forEach(id=>document.getElementById(id).value='');document.getElementById('addAddressForm').style.display='none';renderAddressesScreen()}
 async function deleteAddress(id){if(!confirm('Delete?'))return;await deleteDoc(doc(db,'users',currentUid,'addresses',id));await loadAddressBook();renderAddressesScreen()}
 
+function onOrdSearch(v){ ordSearch=String(v||'').trim().toLowerCase(); ['ordSearchN','ordSearchP'].forEach(id=>{const e=document.getElementById(id);if(e&&e.value!==v)e.value=v}); renderCustomerOrders(); clearTimeout(ordSearchT); ordSearchT=setTimeout(()=>{ if(document.getElementById('screen-my-preorders').classList.contains('active')) loadMyPreOrders() },250); }
+function ordMatch(o){ if(!ordSearch) return true; const parts=[o.orderCode,o.status,o.id,o.description,o.paymentMethod,(o.items||[]).map(i=>i.name).join(' ')]; return parts.join(' ').toLowerCase().includes(ordSearch); }
 function setOrderFilter(f){orderFilter=f;['all','active','delivered','cancelled'].forEach(k=>{const el=document.getElementById('filter'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.classList.toggle('active',k===f)});renderCustomerOrders()}
 function openOrderDetail(orderId){currentOrderDetailId=orderId;showScreen('order-detail');renderOrderDetail()}
 
@@ -6243,7 +6339,8 @@ function renderCustomerOrders(){
   if(orderFilter==='active')filtered=filtered.filter(o=>['Pending','Processing','Shipped','Out for Delivery'].includes(o.status));
   else if(orderFilter==='delivered')filtered=filtered.filter(o=>o.status==='Delivered');
   else if(orderFilter==='cancelled')filtered=filtered.filter(o=>o.status==='Cancelled');
-  if(filtered.length===0){list.innerHTML='<div class="loading-row">No orders</div>';return}
+  if(ordSearch)filtered=filtered.filter(ordMatch);
+  if(filtered.length===0){list.innerHTML='<div class="loading-row">'+(ordSearch?'Koi order match nahi hua':'No orders')+'</div>';return}
   list.innerHTML=filtered.map(o=>{
     const firstItem=o.items[0]||{}; const img=firstItem.img||'';
     const variant=[firstItem.size?`Size: ${firstItem.size}`:'',firstItem.color?`Color: ${firstItem.color}`:''].filter(Boolean).join(' | ');
@@ -6321,6 +6418,7 @@ async function submitReview(){
         date:serverTimestamp()
     });
 
+    try{ await workerPost('/rating',{productId:currentDetailProduct.id}) }catch(e){}
     alert('✅ Review Submitted Successfully!'); 
     closeReviewForm();
     ['revName','revText'].forEach(id=>document.getElementById(id).value='');
@@ -6337,7 +6435,29 @@ async function submitReview(){
 function loadRelatedProducts(cat,cid){const cur=categoriesCache.find(x=>x.id===cid);if(!cur)return;const scored=categoriesCache.filter(c=>c.id!==cid).map(c=>{let s=0;if(c.mainCategory===cat)s+=3;return{c,score:s}}).filter(x=>x.score>0).slice(0,6).map(x=>x.c);const grid=document.getElementById('relatedProducts');if(scored.length===0){grid.innerHTML='<div style="color:var(--text-dim);font-size:12px">No related</div>';return}grid.innerHTML=scored.map(c=>{const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:c.photoUrl;return`<div class="related-card" onclick="openProductDetails('${c.id}')"><img src="${optImg(img,200)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;">₹${getEffectivePrice(c)}</p></div>`}).join('')}
 
 function previewPrePhoto(e){const f=e.target.files[0];if(!f)return;currentPrePhotoFile=f;document.getElementById('prePhotoPreview').src=URL.createObjectURL(f);document.getElementById('prePhotoPreview').style.display='block';document.getElementById('prePhotoPlaceholder').style.display='none'}
-async function toggleVoiceRecord(){const btn=document.getElementById('voiceRecordBtn');if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();btn.textContent='🎤 Start Recording';btn.classList.remove('recording');return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});mediaRecorder=new MediaRecorder(stream);audioChunks=[];mediaRecorder.ondataavailable=e=>{audioChunks.push(e.data)};mediaRecorder.onstop=()=>{audioBlob=new Blob(audioChunks,{type:'audio/webm'});const url=URL.createObjectURL(audioBlob);document.getElementById('voicePlayback').src=url;document.getElementById('voicePlayback').style.display='block'};mediaRecorder.start();btn.textContent='⏹️ Stop Recording';btn.classList.add('recording')}catch(e){alert('Microphone denied')}}
+let recTimer=null,recSecs=0;
+function stopVoiceRecord(auto){
+  const btn=document.getElementById('voiceRecordBtn');
+  clearInterval(recTimer); recTimer=null;
+  try{ if(mediaRecorder&&mediaRecorder.state==='recording') mediaRecorder.stop(); }catch(e){}
+  try{ if(mediaRecorder&&mediaRecorder.stream) mediaRecorder.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+  if(btn){ btn.textContent='🎤 Start Recording'; btn.classList.remove('recording'); }
+  if(auto) alert('⏱️ Recording limit reach ho gayi! Max 3 minute ki recording allowed hai. Recording rok di gayi.');
+}
+async function toggleVoiceRecord(){
+  const btn=document.getElementById('voiceRecordBtn');
+  if(mediaRecorder&&mediaRecorder.state==='recording'){ stopVoiceRecord(false); return; }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder=new MediaRecorder(stream); audioChunks=[];
+    mediaRecorder.ondataavailable=e=>{audioChunks.push(e.data)};
+    mediaRecorder.onstop=()=>{ audioBlob=new Blob(audioChunks,{type:'audio/webm'}); const url=URL.createObjectURL(audioBlob); const pb=document.getElementById('voicePlayback'); pb.src=url; pb.style.display='block'; };
+    mediaRecorder.start(); recSecs=0;
+    const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+    btn.textContent='⏹️ Stop ('+fmt(0)+' / 3:00)'; btn.classList.add('recording');
+    recTimer=setInterval(()=>{ recSecs++; btn.textContent='⏹️ Stop ('+fmt(recSecs)+' / 3:00)'; if(recSecs>=MAX_REC_SEC) stopVoiceRecord(true); },1000);
+  }catch(e){ alert('Microphone allow nahi hai') }
+}
 // Pre-Order Location Share
 async function requestPreOrderLocation(){
   if(!ensureLocationOn())return;
@@ -6379,12 +6499,13 @@ async function submitPreOrder(btn){
         await setDoc(doc(db,'users',currentUid,'addresses',Date.now().toString()),{name,phone,building,address,landmark,pincode});
     }
 
-    await addDoc(collection(db,'pre_orders'),{
+    const preRef=await addDoc(collection(db,'pre_orders'),{
         userId:currentUid, description:desc, budget, name, phone, building, address, landmark, pincode,
         photoUrl, audioUrl, latitude:preLat, longitude:preLng,
         status:'Pending', date:serverTimestamp()
     });
     
+    workerPost('/notify',{type:'preorder',id:preRef.id});
     showOrderSuccess({kind:'pre',title:'Pre-Order bhej diya!',note:'Admin jaldi price batayega. Confirm karne ke baad 1 din mein delivery.'});
     ['preDesc','prePhone','preAddress','preBudget','preName','preBuilding','prePincode','preLandmark'].forEach(id=>{if(document.getElementById(id))document.getElementById(id).value=''});
     document.getElementById('prePhotoPreview').style.display='none';
@@ -6907,7 +7028,7 @@ const allHtmlFunctions = {
     openReviewForProduct, quickAddToCart, sharePreOrderLocation, shareOrderLocation, openLiveMap, closeLiveMap, shareReferralCode, showTierInfo, goToAd, deleteReview, viewCustomerOrders, loadMoreAdminOrders,
     loadMoreCategories, toggleWatchlist, toggleWatchlistDetails, shareProduct, shareProductCard, openReviewForm, closeReviewForm,
     submitReview, openQAForm, closeQAForm, submitQA, openSizeGuide, closeSizeGuide, validateSizeColor,
-    openImageZoom, closeImageZoom, requestStockAlert, contactCall, contactWhatsApp, contactEmail,
+    openImageZoom, closeImageZoom, requestStockAlert, contactCall, contactWhatsApp, contactEmail, adminEnablePush, onOrdSearch, stopVoiceRecord,
     loginWithGoogle, handleLogout, toggleDarkMode, openProfileDetails, saveProfileDetails,
     openCustomerChat, sendCustomerChatMsg, requestGlobalLocation, requestCheckoutLocation, setLanguage,
     setOrderFilter, openOrderDetail, openCancelModal, closeCancelModal, confirmCancelOrder,
