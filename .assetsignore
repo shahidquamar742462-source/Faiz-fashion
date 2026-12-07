@@ -1,0 +1,8 @@
+cloudflare-worker.js
+firestore-rules.txt
+SETUP-steps.txt
+wrangler.jsonc
+.assetsignore
+.git
+.github
+README.md
