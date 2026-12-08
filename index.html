@@ -1870,12 +1870,12 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-watchlist" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('customer-settings')">←</button><h2>❤️ My Watchlist</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>❤️ My Watchlist</h2></div>
   <div id="watchlistGrid" class="product-grid"></div>
 </div>
 
 <div id="screen-customer-settings" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2 onclick="secretTap()">Profile</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2 onclick="secretTap()">Profile</h2></div>
   <div class="form-container" style="max-width: 500px;">
     
     <!-- Profile Card - Clickable to open details -->
@@ -1970,7 +1970,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 
 <!-- NEW: PROFILE DETAILS SCREEN -->
 <div id="screen-profile-details" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('customer-settings')">←</button><h2>Profile Details</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Profile Details</h2></div>
   <div class="form-container">
     <div class="input-group"><label>First Name</label><input type="text" id="profFirstName" placeholder="Enter first name"></div>
     <div class="input-group"><label>Last Name</label><input type="text" id="profLastName" placeholder="Enter last name"></div>
@@ -2034,7 +2034,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div></div>
 
 <div id="screen-help-bot" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('customer-settings')">←</button><h2>🤖 Help Assistant</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>🤖 Help Assistant</h2></div>
   <div class="chat-container">
     <div class="chat-messages" id="helpMessages"></div>
     <div class="chat-input-row">
@@ -2045,7 +2045,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-customer-chat" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('customer-settings')">←</button><h2>💬 Support Chat</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>💬 Support Chat</h2></div>
   <div class="chat-container">
     <div class="chat-messages" id="customerChatMessages"></div>
     <div class="chat-input-row">
@@ -2056,7 +2056,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-contact" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('customer-settings')">←</button><h2>Contact Us</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Contact Us</h2></div>
   <div class="form-container">
     <button class="btn-primary" style="background:var(--card2);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;gap:15px;margin-bottom:15px;padding:15px;text-align:left" onclick="contactEmail()"><span style="font-size:24px">✉️</span><div><div style="font-size:16px;font-weight:800">Email Us</div></div></button>
   </div>
@@ -2138,7 +2138,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 
 
 <div id="screen-order-detail" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('orders')">←</button><h2>Order Details</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('orders')">←</button><h2>Order Details</h2></div>
   <div id="orderDetailContent"><div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
 </div>
 
@@ -2235,7 +2235,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-preorder" class="screen" style="padding-bottom:100px">
-  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>Custom Pre-Order</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>Custom Pre-Order</h2></div>
   <div class="form-container">
     <button onclick="showScreen('my-preorders')" style="width:100%;margin-bottom:18px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:14px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer">📋 View My Pre-Orders</button>
     <div class="input-group"><label>Product Description</label><textarea id="preDesc" rows="3" maxlength="1000"></textarea></div>
@@ -2277,14 +2277,14 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-my-preorders" class="screen" style="padding-bottom:100px">
-  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>My Orders</h2></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="showScreen('orders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:#fff;color:#222">Normal Order</button><button onclick="showScreen('my-preorders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:var(--primary);color:#fff">Pre Order</button></div>
+  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>My Orders</h2></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="navSwap('orders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:#fff;color:#222">Normal Order</button><button onclick="navSwap('my-preorders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:var(--primary);color:#fff">Pre Order</button></div>
   <input type="search" id="ordSearchP" placeholder="🔍 Order search (naam / code / status)" oninput="onOrdSearch(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px">
   <div id="myPreOrdersList" class="category-list"><div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
 </div>
 
 <div id="screen-cart" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>Cart</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>Cart</h2></div>
   <div id="freeDeliveryBanner" style="display:none; background:var(--card); padding:15px; border-radius:12px; margin-bottom:15px; border:1px dashed var(--gold); text-align:center; box-shadow:var(--shadow-sm);">
     <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:10px;" id="freeDeliveryText"></div>
     <div style="width:100%; height:8px; background:var(--card2); border-radius:4px; overflow:hidden; margin-bottom:12px;">
@@ -2306,7 +2306,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-addresses" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('checkout')">←</button><h2>My Addresses</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('checkout')">←</button><h2>My Addresses</h2></div>
   <div id="addressesList"></div>
   <button class="btn-primary" style="margin-top:15px;background:var(--card);border:1px solid var(--border);color:var(--text)" onclick="showAddAddressForm()">+ Add New Address</button>
   <div id="addAddressForm" style="display:none;margin-top:20px">
@@ -2322,7 +2322,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-checkout" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('cart')">←</button><h2>Checkout</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('cart')">←</button><h2>Checkout</h2></div>
   <div class="form-container">
     <button onclick="showScreen('addresses')" style="width:100%;margin-bottom:15px;background:var(--card2);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">📋 Manage Addresses</button>
     <div class="input-group" id="savedAddressGroup" style="display:none"><label>Saved Address</label><select id="chkSavedAddress" onchange="fillSavedAddress(this.value)"><option value="">-- Select --</option></select></div>
@@ -2365,9 +2365,9 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-orders" class="screen" style="padding-bottom:100px">
-  <div class="header"><button class="back-btn" onclick="showScreen('shop')">←</button><h2>My Orders</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>My Orders</h2></div>
   <div id="ordersAdsCarousel" style="display:none;position:relative;border-radius:12px;overflow:hidden;margin-bottom:15px;height:140px;background:var(--card2)"></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="showScreen('orders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:var(--primary);color:#fff">Normal Order</button><button onclick="showScreen('my-preorders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:#fff;color:#222">Pre Order</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="navSwap('orders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:var(--primary);color:#fff">Normal Order</button><button onclick="navSwap('my-preorders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:#fff;color:#222">Pre Order</button></div>
   <input type="search" id="ordSearchN" placeholder="🔍 Order search (naam / code / status)" oninput="onOrdSearch(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px">
   <div style="display:flex;gap:8px;margin-bottom:15px;overflow-x:auto">
     <div class="filter-chip active" id="filterAll" onclick="setOrderFilter('all')">All</div>
@@ -2386,18 +2386,18 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
     <span id="navShopLabel">Shop</span>
   </button>
   
-  <button class="nav-item" data-screen="preorder" onclick="showScreen('preorder')">
+  <button class="nav-item" data-screen="preorder" onclick="navTab('preorder')">
     <span class="nav-icon" style="font-size: 24px;">📝</span>
     <span id="navPreLabel">Pre-Order</span>
   </button>
   
-  <button class="nav-item" data-screen="cart" onclick="showScreen('cart')">
+  <button class="nav-item" data-screen="cart" onclick="navTab('cart')">
     <span class="nav-icon" style="font-size: 24px;">🛒</span>
     <span id="navCartLabel">Cart</span>
     <span class="badge" id="navCartBadge" style="top:-2px">0</span>
   </button>
   
-  <button class="nav-item" data-screen="customer-settings" onclick="showScreen('customer-settings')">
+  <button class="nav-item" data-screen="customer-settings" onclick="navTab('customer-settings')">
     <span class="nav-icon" style="font-size: 24px;">👤</span>
     <span id="navAccLabel">Profile</span>
   </button>
@@ -2836,8 +2836,21 @@ function renderNewArrivalsAndHot(){
     else { hotSec.style.display = 'block'; hotGrid.innerHTML = hotItems.map(c => { const img = (c.photoUrls && c.photoUrls.length > 0) ? c.photoUrls[0] : c.photoUrl; return `<div class="recent-card" onclick="openProductDetails('${c.id}')"><img src="${optImg(img,200)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;">₹${getEffectivePrice(c)} 🔥${c.views||0}</p></div>`; }).join(''); }
   }
 }
+const CN_SCREENS=new Set(['shop','filters','watchlist','customer-settings','profile-details','help-bot','customer-chat','contact','product-details','order-detail','preorder','my-preorders','cart','addresses','checkout','orders']);
+let navNoPush=false, navIgnore=0;
+function noPush(fn){ navNoPush=true; try{ return fn() } finally{ navNoPush=false } }
+function resetBack(){ const n=backStack.length; backStack.length=0; if(n){ navIgnore=1; history.go(-n) } }
+function goBack(fb){ if(backStack.length) history.back(); else noPush(()=>showScreen(fb)) }
+function navTab(name){ resetBack(); noPush(()=>showScreen(name)) }
+function navSwap(name){ noPush(()=>showScreen(name)) }
 function showScreen(name){
   if(ADMIN_SCREENS.includes(name)&&!isAdminUser){alert('Admin required');return}
+  if(!navNoPush){
+    const curEl=document.querySelector('.screen.active'); const cur=curEl?curEl.id.replace('screen-',''):'';
+    if(cur&&cur!==name&&CN_SCREENS.has(cur)&&CN_SCREENS.has(name)&&name!=='product-details'){
+      pushBack(()=>noPush(()=>showScreen(cur)));
+    }
+  }
   
   if(typeof closeSearchPage === 'function') closeSearchPage();
 
@@ -3508,7 +3521,7 @@ function getAdminPreOrderCardHTML(o) {
       }
   }
 
-  return`<div class="order-card"><div style="display:flex;justify-content:space-between"><div><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800;margin-bottom:5px">#${o.orderCode||'Pending'}</div><h4>Pre-Order — ${date}</h4>${lowPaidHtml(o,o.totalPrice)}</div><button onclick="deletePreOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div><p>📞 ${escapeHtml(o.phone)} | 📍 ${escapeHtml(o.address)}</p><p>📝 ${escapeHtml(o.description)}</p>${o.photoUrl?`<p>📷 <a href="${o.photoUrl}" target="_blank" style="color:var(--text)">View</a></p>`:''}${o.audioUrl?`<audio controls src="${o.audioUrl}" style="width:100%;margin-top:5px"></audio>`:''}${verifyPrePayBtn}${pricingHtml}${dbHtml}${mapBtn}${otpDisplay}${verifyOtpBtn}<div style="margin-top:15px"><span class="order-status ${cls}">${s}</span><select style="background:var(--card2);color:var(--text);border:1px solid var(--border);padding:5px;border-radius:5px;float:right;margin-top:10px" onchange="updatePreOrderStatus('${o.id}',this.value)">${['Pending','Priced','Accepted','Processing','Packed','Shipped','Out for Delivery','Cancelled'].map(opt=>`<option value="${opt}" ${s===opt?'selected':''}>${opt}</option>`).join('')}</select></div></div>`;
+  return`<div class="order-card"><div style="display:flex;justify-content:space-between"><div><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800;margin-bottom:5px">#${o.orderCode||'Pending'}</div><h4>Pre-Order — ${date}</h4>${lowPaidHtml(o,o.totalPrice)}</div><button onclick="deletePreOrder('${o.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">🗑️</button></div><p>📞 ${escapeHtml(o.phone)} | 📍 ${escapeHtml(o.address)}</p><p>📝 ${escapeHtml(o.description)}</p>${o.photoUrl?`<p>📷 <img src="${optImg(safeUrl(o.photoUrl),200)}" data-u="${safeUrl(o.photoUrl)}" onclick="zoomPhoto(this.dataset.u)" style="width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer;vertical-align:middle"> <span style="font-size:12px;color:var(--text-dim)">Tap to open</span></p>`:''}${o.audioUrl?`<audio controls src="${o.audioUrl}" style="width:100%;margin-top:5px"></audio>`:''}${verifyPrePayBtn}${pricingHtml}${dbHtml}${mapBtn}${otpDisplay}${verifyOtpBtn}<div style="margin-top:15px"><span class="order-status ${cls}">${s}</span><select style="background:var(--card2);color:var(--text);border:1px solid var(--border);padding:5px;border-radius:5px;float:right;margin-top:10px" onchange="updatePreOrderStatus('${o.id}',this.value)">${['Pending','Priced','Accepted','Processing','Packed','Shipped','Out for Delivery','Cancelled'].map(opt=>`<option value="${opt}" ${s===opt?'selected':''}>${opt}</option>`).join('')}</select></div></div>`;
 }
 
 
@@ -3550,7 +3563,7 @@ onAuthStateChanged(auth,async(user)=>{
   listenCategories();listenConfig();listenCoupons();listenAds();
   if(isAdminUser){showScreen('admin');renderAdminCategories();fixMissingCreatedAt();watchSettlements();watchPendingBadges();adminPushInit();startAdminSession()}
   else{listenCart();listenWatchlist();showScreen('shop');try{await Promise.all([initUserRewards().then(checkFirstOrderBonus),loadMyStockAlerts()])}catch(e){console.log(e)}
-    setTimeout(()=>{maybeAskPermissions(); if(notifyOn()) enablePush('customer')},1200);
+    setTimeout(()=>{maybeAskPermissions(); syncPush()},1200);
     if(new URLSearchParams(location.search).get('admin')==='1') setTimeout(()=>showScreen('login'),300)}
   setTimeout(()=>checkDeepLink(), 1500);
 });
@@ -3957,16 +3970,27 @@ function friendlyErr(e){
 }
 const safeErr=m=>Object.assign(new Error(m),{safe:true});
 async function workerPost(path,body){ try{ if(!auth.currentUser) return null; const t=await auth.currentUser.getIdToken(); const r=await fetchT(CLOUDINARY_SIGN_URL+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(body)},15000); return await r.json() }catch(e){ console.log(path,e); return null } }
+function syncPush(){
+  try{
+    if(!auth.currentUser||!('Notification' in window)) return;
+    if(Notification.permission!=='granted') return;
+    if(localStorage.getItem('perm_notify')==='off') return;
+    enablePush(isAdminUser?'admin':'customer').then(ok=>{ if(ok) renderPermissions() });
+  }catch(e){}
+}
 function notifyBlockedHelp(){
   window.__wantPush=isAdminUser?'admin':'customer';
-  alert('🔕 Notification block hai.\n\nEk baar "Deny/Block" dabane ke baad phone/browser app ko dobara poochne nahi deta, isliye yahan se allow nahi ho sakta. Aise chalu karein:\n\n1) Phone Settings → Apps → (QUMO ya Chrome) → Notifications → Allow\n   (Chrome me: address bar ka 🔒 icon → Permissions → Notifications → Allow)\n2) Phir app me wapas aayein — notification apne aap chalu ho jayegi.');
+  const app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||document.referrer.indexOf('android-app://')===0;
+  const how=app
+    ? '1) Phone ki Settings kholo → Apps → QUMO → Notifications → ON karo.\n   (Ya app icon ko dabake rakho → App info → Notifications → ON)'
+    : '1) Chrome me address bar ke left ka 🔒 icon dabao → Permissions → Notifications → Allow.\n   (Ya Phone Settings → Apps → Chrome → Notifications → ON)';
+  alert('🔕 Notification block hai.\n\nEk baar Deny dabane ke baad phone app ko dobara poochne nahi deta, isliye yahin se allow nahi hota. Aise chalu karo:\n\n'+how+'\n2) Phir QUMO app me wapas aao. Notification apne aap chalu ho jayegi.');
 }
 document.addEventListener('visibilitychange',()=>{
   try{
-    if(document.visibilityState!=='visible'||!window.__wantPush||!auth.currentUser) return;
-    if(!('Notification' in window)||Notification.permission!=='granted') return;
-    const role=window.__wantPush; window.__wantPush=null;
-    enablePush(role).then(ok=>{ if(ok){ renderPermissions(); showToast('🔔 Notifications chalu ho gayi'); const b=document.getElementById('adminPushBtn'); if(b) b.style.display='none'; } });
+    if(document.visibilityState!=='visible') return;
+    window.__wantPush=null; syncPush();
+    setTimeout(()=>{ try{ renderPermissions(); const b=document.getElementById('adminPushBtn'); if(b&&notifyOn()) b.style.display='none' }catch(e){} },1500);
   }catch(e){}
 });
 async function adminEnablePush(){
@@ -5607,7 +5631,7 @@ function selectFullSearch(name) {displayLimit=20;
   window.scrollTo(0,0);
 }
 // Bottom Nav ka Shop button fix karne ke liye
-function goToShopHome() {
+function goToShopHome() { try{resetBack()}catch(e){} 
   const searchPage = document.getElementById('fullSearchPage');
   if(searchPage) searchPage.classList.remove('active');
   
@@ -5781,7 +5805,7 @@ function renderWatchlistGrid(){
   }).join('');
 }
 function goBackFromDetails(){ backOr(leaveProduct) }
-function leaveProduct(){ if(document.getElementById('screen-product-details').classList.contains('active')) showScreen(previousScreenForDetails||'shop') }
+function leaveProduct(){ if(document.getElementById('screen-product-details').classList.contains('active')) noPush(()=>showScreen(previousScreenForDetails||'shop')) }
 function openProductDetails(id){
   const fromScreen=document.querySelector('.screen.active')?.id?.replace('screen-','');if(fromScreen&&fromScreen!=='product-details')previousScreenForDetails=fromScreen;
   const enteringProduct=fromScreen!=='product-details';
@@ -5946,15 +5970,25 @@ async function shareItem(c){
   try{ await navigator.clipboard.writeText(text+'\n'+url); showToast('🔗 Link copy ho gaya, jahan chahein paste karein') }
   catch(e){ prompt('Ye link copy karein:',url) }
 }
-function openImageZoom(e){
-  if(e.target.tagName!=='IMG') return;
-  const imgs=[...document.querySelectorAll('#detailGallery img')], at=Math.max(0,imgs.indexOf(e.target));
+function zoomSrc(u){ u=String(u||''); return u.includes('/upload/')?u.replace(/w_\d+/,'w_1400'):u }
+function showZoom(srcs,at){
   const t=document.getElementById('zoomTrack');
-  t.innerHTML=imgs.map(i=>`<div class="zoom-slide" onclick="this.classList.toggle('big')"><img src="${(i.getAttribute('src')||'').replace('w_800','w_1400')}"></div>`).join('');
+  t.innerHTML=srcs.map(u=>`<div class="zoom-slide" onclick="this.classList.toggle('big')"><img src="${safeUrl(u)}"></div>`).join('');
   document.getElementById('imageZoomModal').style.display='block';
-  t.scrollLeft=at*t.clientWidth;
+  t.scrollLeft=(at||0)*t.clientWidth;
   pushBack(hideImageZoom);
 }
+function openImageZoom(e){
+  if(e.target.tagName!=='IMG') return;
+  const inGallery=e.target.closest('#detailGallery');
+  if(inGallery){
+    const imgs=[...document.querySelectorAll('#detailGallery img')], at=Math.max(0,imgs.indexOf(e.target));
+    showZoom(imgs.map(i=>zoomSrc(i.getAttribute('src'))),at);
+  } else {
+    showZoom([zoomSrc(e.target.getAttribute('data-full')||e.target.getAttribute('src'))],0);
+  }
+}
+function zoomPhoto(u){ if(u) showZoom([zoomSrc(u)],0) }
 function closeImageZoom(){ backOr(hideImageZoom) }
 function hideImageZoom(){ document.getElementById('imageZoomModal').style.display='none' }
 
@@ -6755,7 +6789,7 @@ async function confirmUpiPaid() {
 }
   function contactCall(){window.location.href='tel:+917838647693'}
 function contactWhatsApp(customMsg){let msg='Hello QUMO';if(customMsg)msg=customMsg;window.open('https://wa.me/917838647693?text='+encodeURIComponent(msg),'_blank')}
-function contactEmail(){window.open('mailto:shahidquamar72@gmail.com','_blank')}
+function contactEmail(){window.open('mailto:qumosite@gmail.com','_blank')}
 
 function checkSpinWheel(){const last=localStorage.getItem('lastSpinDate');const today=new Date().toDateString();if(last!==today&&!isAdminUser){setTimeout(()=>{document.getElementById('spinWheelModal').style.display='flex'},2000)}}
 function closeSpinWheel(){document.getElementById('spinWheelModal').style.display='none'}
@@ -6838,7 +6872,7 @@ async function fetchT(url,opts={},ms=10000){ const c=new AbortController(), t=se
 const backStack=[];
 function pushBack(fn){ backStack.push(fn); history.pushState({qumo:backStack.length},'') }
 function backOr(fn){ if(backStack[backStack.length-1]===fn) history.back(); else fn() }
-window.addEventListener('popstate',()=>{ const f=backStack.pop(); if(f) f() });
+window.addEventListener('popstate',()=>{ if(navIgnore){ navIgnore=0; return } const f=backStack.pop(); if(f) noPush(f) });
 
 function setupProductView(c,count){
   const g=document.getElementById('detailGallery'), dots=document.getElementById('pdDots');
@@ -7047,7 +7081,7 @@ const allHtmlFunctions = {
     openReviewForProduct, quickAddToCart, sharePreOrderLocation, shareOrderLocation, openLiveMap, closeLiveMap, shareReferralCode, showTierInfo, goToAd, deleteReview, viewCustomerOrders, loadMoreAdminOrders,
     loadMoreCategories, toggleWatchlist, toggleWatchlistDetails, shareProduct, shareProductCard, openReviewForm, closeReviewForm,
     submitReview, openQAForm, closeQAForm, submitQA, openSizeGuide, closeSizeGuide, validateSizeColor,
-    openImageZoom, closeImageZoom, requestStockAlert, contactCall, contactWhatsApp, contactEmail, adminEnablePush, onOrdSearch, stopVoiceRecord,
+    openImageZoom, closeImageZoom, requestStockAlert, contactCall, contactWhatsApp, contactEmail, adminEnablePush, onOrdSearch, stopVoiceRecord, goBack, navTab, navSwap, zoomPhoto,
     loginWithGoogle, handleLogout, toggleDarkMode, openProfileDetails, saveProfileDetails,
     openCustomerChat, sendCustomerChatMsg, requestGlobalLocation, requestCheckoutLocation, setLanguage,
     setOrderFilter, openOrderDetail, openCancelModal, closeCancelModal, confirmCancelOrder,
