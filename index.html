@@ -42,6 +42,14 @@ body.light{--bg:#f5f5f6;--card:#ffffff;--card2:#f1f3f5;--border:#e9ecef;--text:#
 body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
 .screen{display:none;min-height:100vh;padding:20px;animation:fadeIn .3s ease}
 html,body{overscroll-behavior-y:none}
+#cartBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:99990;background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:18px;box-shadow:0 -4px 18px rgba(0,0,0,.18);overflow:hidden}
+body.cart-on #cartBar{display:block}
+#cbSave{background:#e8f5e9;color:#1b7a3a;font-size:13px;font-weight:700;padding:7px 14px;display:none}
+#cartBar .cb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px}
+#cartBar .cb-amt{display:flex;flex-direction:column;line-height:1.15}
+#cartBar .cb-amt s{font-size:12px;color:var(--text-dim,#6c757d);display:none}
+#cartBar .cb-amt b{font-size:20px;font-weight:900;color:var(--text,#212529)}
+#cartBar button{border:0;background:var(--grad-fk,#EF82AA);color:#fff;font-weight:800;font-size:15px;padding:12px 30px;border-radius:12px}
 #ptr{position:fixed;top:-50px;left:50%;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;background:var(--card,#fff);box-shadow:0 3px 12px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:99998;transition:top .2s}
 #ptr i{width:20px;height:20px;border:3px solid var(--primary,#EF82AA);border-top-color:transparent;border-radius:50%}
 #ptr.spin i{animation:ptrspin .6s linear infinite}
@@ -865,7 +873,7 @@ body {
   object-fit: cover;
 }
   #screen-cart, #screen-checkout {
-    padding-bottom: 160px !important; 
+    padding-bottom: 230px !important; 
 }
 
 body:not(.light) {
@@ -2312,7 +2320,13 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
     <div class="summary-row"><span>Handling</span><span id="cartHandlingFee">₹0</span></div>
     <div class="summary-row total"><span>Total</span><span id="cartTotal">₹0</span></div>
   </div>
-  <button class="btn-wa" onclick="openCheckout()">Proceed to Checkout</button>
+</div>
+<div id="cartBar">
+  <div id="cbSave"></div>
+  <div class="cb-row">
+    <div class="cb-amt"><s id="cbMrp"></s><b id="cbTotal">₹0</b></div>
+    <button onclick="openCheckout()">Continue</button>
+  </div>
 </div>
 
 <div id="screen-addresses" class="screen">
@@ -2459,12 +2473,34 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, addDoc, query, where, updateDoc, increment, orderBy, runTransaction, limit, startAfter, getDocFromServer, documentId, getCountFromServer, getAggregateFromServer, sum } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e"};
+const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e",measurementId:"G-ZJG8C0NEN2"};
 const ADMIN_EMAIL="shahidquamar72@gmail.com";
 const CLOUDINARY_CLOUD_NAME="vsp6mp0d";
 const CLOUDINARY_UPLOAD_PRESET="FAIZ-FASHION";
 const CLOUDINARY_SIGN_URL = "https://fragrant-violet-e6f9.shahidquamar742462.workers.dev";
 
+const CLARITY_ID='zpvf57mpnl';           // Microsoft Clarity project id (e.g. abcd1234ef)
+const GA_MEASUREMENT_ID='G-ZJG8C0NEN2';    // Firebase Analytics measurement id (G-XXXXXXXXXX)
+let _ga=null;
+function track(name,params){ try{ if(_ga) _ga.then(a=>a&&a.fn(a.an,name,params||{})).catch(()=>{}) }catch(e){} }
+window.track=track;
+(function(){
+  try{
+    if(CLARITY_ID){ (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",CLARITY_ID) }
+    if(GA_MEASUREMENT_ID){ setTimeout(()=>{ _ga=import("https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js").then(m=>({fn:m.logEvent,an:m.getAnalytics(app)})).catch(()=>null) },3000) }
+  }catch(e){}
+})();
+let _errN=0; const _errSeen=new Set();
+function logAppError(msg,src){
+  try{
+    if(!auth.currentUser||_errN>=5) return;
+    msg=String(msg||'').slice(0,300); if(!msg||_errSeen.has(msg)) return; _errSeen.add(msg); _errN++;
+    const el=document.querySelector('.screen.active');
+    addDoc(collection(db,'app_errors'),{uid:auth.currentUser.uid,msg:msg,src:String(src||'').slice(0,200),screen:el?el.id.slice(0,40):'',ua:String(navigator.userAgent||'').slice(0,150),date:serverTimestamp()}).catch(()=>{});
+  }catch(e){}
+}
+window.addEventListener('error',e=>logAppError(e.message,(e.filename||'')+':'+(e.lineno||'')));
+window.addEventListener('unhandledrejection',e=>logAppError('Promise: '+((e.reason&&e.reason.message)||e.reason),''));
 const _qaQ=[];
 function qaShow(){ const el=document.getElementById('qAlert'); if(!el||!_qaQ.length){ if(el) el.style.display='none'; return } document.getElementById('qaMsg').textContent=_qaQ[0]; el.style.display='flex' }
 function qaClose(){ _qaQ.shift(); qaShow() }
@@ -2867,6 +2903,8 @@ function goBack(fb){ if(backStack.length) history.back(); else noPush(()=>showSc
 function navTab(name){ resetBack(); noPush(()=>showScreen(name)) }
 function navSwap(name){ noPush(()=>showScreen(name)) }
 function showScreen(name){
+  document.body.classList.toggle('cart-on', name==='cart' && cartItems.length>0);
+  try{ track('screen_view',{screen_name:name}) }catch(e){}
   if(ADMIN_SCREENS.includes(name)&&!isAdminUser){alert('Admin required');return}
   if(!navNoPush){
     const curEl=document.querySelector('.screen.active'); const cur=curEl?curEl.id.replace('screen-',''):'';
@@ -6042,6 +6080,14 @@ function calculateTotal(){
   document.getElementById('cartPlatformFee').textContent='₹'+pf;
   document.getElementById('cartHandlingFee').textContent='₹'+hc;
   document.getElementById('cartTotal').textContent='₹'+Math.round(ft); 
+  try{
+    let mrp=0; cartItems.forEach(item=>{const c=categoriesCache.find(x=>x.id===item.productId); if(!c) return; const q=item.qty||1; const o=Number(c.sizeOrigPrices?.[item.size]??c.originalPrice)||0; mrp+=Math.max(o*q,calculateItemPrice(item,c))});
+    const save=Math.round(mrp-ac), bar=document.getElementById('cartBar');
+    document.getElementById('cbTotal').textContent='₹'+Math.round(ft);
+    const sv=document.getElementById('cbSave'), mEl=document.getElementById('cbMrp');
+    if(save>0){ sv.style.display='block'; sv.textContent="You'll save ₹"+save+" on this order"; mEl.style.display='block'; mEl.textContent='₹'+Math.round(mrp+del+pf+hc) } else { sv.style.display='none'; mEl.style.display='none' }
+    document.body.classList.toggle('cart-on', cartItems.length>0 && document.getElementById('screen-cart').classList.contains('active'));
+  }catch(e){}
   
   // ✅ 2. Checkout page ke liye COD fee calculate karo
   let currentCodFee = (selectedPaymentMethod === 'cod') ? codFee : 0;
@@ -6151,7 +6197,7 @@ function selectPaymentMethod(id){
   });
   calculateTotal();
 }
-function openCheckout(){if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();window.skipOrderLocation=false;loadSavedAddresses().then(()=>useSelectedAddress('chk'));updateDeliverTo();showScreen('checkout')}
+function openCheckout(){try{track('begin_checkout')}catch(e){}if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();window.skipOrderLocation=false;loadSavedAddresses().then(()=>useSelectedAddress('chk'));updateDeliverTo();showScreen('checkout')}
 
 
 async function orderApi(body){
@@ -6194,7 +6240,7 @@ async function submitOrder(){
   const posP=(window.skipOrderLocation||!permAllowed('location'))?Promise.resolve(null):getAppPosition({timeout:3500,enableHighAccuracy:false,maximumAge:120000}).catch(()=>null);
   const btn=document.getElementById('btnPlaceOrder');
   btn.disabled=true;btn.textContent='Placing...';showLoading();
-  const stop=msg=>{hideLoading();btn.disabled=false;btn.textContent='Place Order';calculateTotal();alert(msg)};
+  const stop=msg=>{hideLoading();btn.disabled=false;btn.textContent='Place Order';calculateTotal();try{logAppError('OrderFail: '+msg,'checkout');track('order_failed',{reason:String(msg).slice(0,80)})}catch(e){}alert(msg)};
   const refreshCart=()=>{ verifyCartFresh(items).then(()=>{ if(typeof calculateTotal==='function') calculateTotal() }).catch(()=>{}) };
   
   // Order ke waqt ki taza location, na mile to pehle saved wali
@@ -6212,7 +6258,7 @@ async function submitOrder(){
   const isCod=selectedPaymentMethod==='cod';
   let Q=null;
   if(!isCod){ try{ Q=(await orderApi({...base,dryRun:true})).quote }catch(e){ refreshCart(); return stop(e.message) } }
-  else { const shown=Number(String((document.getElementById('cartTotal')||{}).textContent||'').replace(/[^0-9.]/g,'')); Q={subtotal:0,couponDiscount:0,deliveryCharge:0,platformFee:0,handlingCharge:0,pointsRedeemed:0,walletUsed:0,pointsEarned:0,codFee:0,total:shown}; }
+  else { const shown=Number(String((document.getElementById('cartTotal')||{}).textContent||'').replace(/[^0-9.]/g,'')); Q={subtotal:0,couponDiscount:0,deliveryCharge:0,platformFee:0,handlingCharge:0,pointsRedeemed:0,walletUsed:0,pointsEarned:0,codFee:0,total:shown+(Number(codFee)||0)}; }
   const subtotal=Q.subtotal, cd=Q.couponDiscount, del=Q.deliveryCharge, pf=Q.platformFee, hc=Q.handlingCharge, earned=Q.pointsEarned, finalCodFee=Q.codFee; let rp=Q.pointsRedeemed, wp=Q.walletUsed, total=Q.total;
   const orderCode=newCode('FF');const orderRefId=doc(collection(db,'orders')).id;
   const orderData={userId:currentUid,customerName:name,phone,building,address:withPin(address,document.getElementById('chkPincode').value.trim()),landmark,items,couponUsed:appliedCoupon||'',couponDiscount:cd,subtotal:Math.round(subtotal),deliveryCharge:del,platformFee:pf,handlingCharge:hc,total:Math.round(total), codFee:finalCodFee,pointsRedeemed:rp,pointsEarned:earned,walletUsed:wp,status:'Pending',latitude:orderLat,longitude:orderLng,locationShared:locShared,orderCode,paymentMethod:selectedPaymentMethod,paymentStatus:selectedPaymentMethod==='cod'?'Pending':'Pending',prepaidRequired:!!cartPayRestriction(),date:serverTimestamp()};
@@ -6234,6 +6280,7 @@ async function submitOrder(){
       const rEl2=document.getElementById('chkRedeemPoints');if(rEl2)rEl2.value='';
       const wEl2=document.getElementById('chkWalletAmount');if(wEl2)wEl2.value='';
       discountPercent=0;appliedCoupon='';hideLoading();btn.disabled=false;btn.textContent='Place Order';showScreen('shop');
+      try{track('purchase',{value:Math.round(total),payment:selectedPaymentMethod})}catch(e){}
       showOrderSuccess({kind:'order',id:orderRef.id,code:orderCode,eta:true,note:paymentExtra.paymentStatus==='Pending Verification'?'Payment verify hote hi order aage badhega.':orderData.paymentMethod==='cod'?'Delivery ke waqt cash dein.':''});
     }catch(err){hideLoading();btn.disabled=false;btn.textContent='Place Order';alert(String(friendlyErr(err)||'').startsWith('❌')||String(friendlyErr(err)||'').startsWith('⚠️')?friendlyErr(err):'❌ '+friendlyErr(err))}
   };
