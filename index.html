@@ -42,14 +42,20 @@ body.light{--bg:#f5f5f6;--card:#ffffff;--card2:#f1f3f5;--border:#e9ecef;--text:#
 body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
 .screen{display:none;min-height:100vh;padding:20px;animation:fadeIn .3s ease}
 html,body{overscroll-behavior-y:none}
-#cartBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:99990;background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:18px;box-shadow:0 -4px 18px rgba(0,0,0,.18);overflow:hidden}
+#cartBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(var(--navh,70px) + 18px + env(safe-area-inset-bottom));z-index:99990;background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:18px;box-shadow:0 -4px 18px rgba(0,0,0,.18);overflow:hidden}
 body.cart-on #cartBar{display:block}
-#cbSave{background:#e8f5e9;color:#1b7a3a;font-size:13px;font-weight:700;padding:7px 14px;display:none}
-#cartBar .cb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px}
+#cbSave{background:#e8f5e9;color:#1b7a3a;font-size:13px;font-weight:700;padding:5px 14px;display:none}
+#cartBar .cb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px}
 #cartBar .cb-amt{display:flex;flex-direction:column;line-height:1.15}
 #cartBar .cb-amt s{font-size:12px;color:var(--text-dim,#6c757d);display:none}
 #cartBar .cb-amt b{font-size:20px;font-weight:900;color:var(--text,#212529)}
 #cartBar button{border:0;background:var(--grad-fk,#EF82AA);color:#fff;font-weight:800;font-size:15px;padding:12px 30px;border-radius:12px}
+#helpTopBtn{position:absolute;top:14px;right:14px;z-index:5;display:flex;align-items:center;gap:6px;border:1.5px solid var(--text,#212529);border-radius:14px;padding:9px 16px;font-weight:800;font-size:15px;color:var(--text,#212529);background:var(--card,#fff);cursor:pointer}
+#helpTopCard{display:none;position:absolute;top:62px;right:14px;z-index:5;background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.login-brand{text-align:center;padding:42px 0 14px}
+.login-brand img{width:112px;height:112px;object-fit:contain;border-radius:50%}
+.login-brand .lb-name{font-size:24px;font-weight:900;letter-spacing:3px;background:var(--grad-fk);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:2px}
+.login-brand .lb-tag{font-size:11px;letter-spacing:2px;color:var(--text-dim);margin-top:2px}
 #ptr{position:fixed;top:-50px;left:50%;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;background:var(--card,#fff);box-shadow:0 3px 12px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:99998;transition:top .2s}
 #ptr i{width:20px;height:20px;border:3px solid var(--primary,#EF82AA);border-top-color:transparent;border-radius:50%}
 #ptr.spin i{animation:ptrspin .6s linear infinite}
@@ -873,7 +879,7 @@ body {
   object-fit: cover;
 }
   #screen-cart, #screen-checkout {
-    padding-bottom: 230px !important; 
+    padding-bottom: 200px !important; 
 }
 
 body:not(.light) {
@@ -1327,8 +1333,10 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 </div>
 
-<div id="screen-customer-login" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('landing')">←</button><h2>Customer Login</h2></div>
+<div id="screen-customer-login" class="screen" style="position:relative">
+  <div id="helpTopBtn" onclick="toggleHelpTop()">🎧 Help</div>
+  <div id="helpTopCard"><div style="font-size:12px;color:var(--text-dim);margin-bottom:4px">Contact us</div><a href="mailto:qumosite@gmail.com" style="color:var(--text);font-weight:800;font-size:14px;text-decoration:none">📧 qumosite@gmail.com</a></div>
+  <div class="login-brand" onclick="secretTap()"><img src="logo.png" alt="QUMO" onerror="this.style.display='none'"><div class="lb-name">QUMO</div><div class="lb-tag">EVERYTHING IN MINUTES</div></div>
   <div class="form-container">
     <p style="text-align:center;color:var(--text-dim);font-size:14px;margin-bottom:20px">Order tracking, wallet aur exclusive rewards ke liye login karein.</p>
     
@@ -1386,7 +1394,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="screen-login" class="screen">
-  <div class="header"><button class="back-btn" onclick="showScreen('landing')">←</button><h2>Admin Login</h2></div>
+  <div class="header"><button class="back-btn" onclick="showScreen('customer-login')">←</button><h2>Admin Login</h2></div>
   <div class="form-container">
     <div id="admStep1">
       <div class="input-group"><label>Admin Gmail</label><input type="email" id="loginEmail" placeholder="Admin Gmail likhein" autocomplete="username" onkeydown="if(event.key==='Enter')adminEmailNext()"></div>
@@ -1859,7 +1867,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
     <span class="new-arrival-title">All Products</span>
   </div>
   <div id="shopGrid" class="product-grid"><div class="sk-card"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><div class="sk-card"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><div class="sk-card"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><div class="sk-card"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
-  <div id="infiniteScrollSentinel" style="height: 20px; width: 100%; margin-bottom: 20px;"></div>
+  <div id="infiniteScrollSentinel" style="min-height: 30px; width: 100%; margin-bottom: 20px; text-align:center; color:var(--text-dim); font-size:13px"></div>
 </div>
  <!-- YE NAYA DIV ADD KARO (Auto Scroll Trigger) -->
   
@@ -2612,7 +2620,7 @@ let adsCache=[], adRotationInterval=null, adPendingFile=null;
 let currentOrderDetailId=null;
 let myStockAlerts=new Set(); 
 let allowedAdmins = [];
-let displayLimit = 20; 
+let displayLimit = 12; 
 let isFetchingMore = false;
 let lastVisibleProduct = null;
 let alloadedProducts = [];
@@ -2983,7 +2991,7 @@ const nav = document.getElementById('bottomNav');
 }
 
 // NEW: Clear Search Text Function
-function clearSearchText() {displayLimit=20;
+function clearSearchText() {displayLimit=12;
   const searchInput = document.getElementById('shopSearch');
   if(searchInput) searchInput.value = '';
   const clearBtn = document.getElementById('clearSearchBtn');
@@ -3618,7 +3626,7 @@ onAuthStateChanged(auth,async(user)=>{
   [unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
   unsubSettle.forEach(u=>u());unsubSettle=[];
   watchlistIds=new Set();cartItems=[];cartProductIds=new Set();couponsCache=[];unlockedOtps=[];myStockAlerts=new Set();
-  if(!user){currentUid=null;addrBook=[];renderAddrBar();showScreen(new URLSearchParams(location.search).get('admin')==='1'?'login':'landing');return}
+  if(!user){currentUid=null;addrBook=[];renderAddrBar();showScreen(new URLSearchParams(location.search).get('admin')==='1'?'login':'customer-login');return}
   currentUid=user.uid; 
   isAdminUser = (user.email === ADMIN_EMAIL) || allowedAdmins.includes(user.email);
   listenCategories();listenConfig();listenCoupons();listenAds();
@@ -3634,6 +3642,8 @@ async function checkDeepLink(){ const params = new URLSearchParams(window.locati
 async function loginWithGoogle(){ showLoading(); const provider=new GoogleAuthProvider(); try{await signInWithPopup(auth,provider)}catch(e){alert("Login Failed: "+friendlyErr(e))} hideLoading(); }
 let adminLoginEmail='';
 let secretTaps=[];
+function toggleHelpTop(){ const c=document.getElementById('helpTopCard'); if(c) c.style.display=c.style.display==='block'?'none':'block' }
+window.toggleHelpTop=toggleHelpTop;
 function secretTap(){
   const n=Date.now(); secretTaps=secretTaps.filter(t=>n-t<3000); secretTaps.push(n);
   if(secretTaps.length>=5){ secretTaps=[]; adminEmailBack(); showScreen('login') }
@@ -3812,7 +3822,7 @@ async function handleLogout(){
         await user.delete();
         
         alert('Aapka account aur saara data permanently delete kar diya gaya hai.');
-        showScreen('landing');
+        showScreen('customer-login');
     } catch (e) {
         if (e.code === 'auth/requires-recent-login') {
             alert('Security reasons ki wajah se, kripya logout karke dobara login karein aur fir account delete karein.');
@@ -4527,10 +4537,11 @@ function renderFlashSaleBanner(){
 
 let isFirstCategoryLoad = true; // Ye line add karni hai (agar pehle se nahi hai)
 
-const PAGE_SIZE = 20;
+let PAGE_SIZE = 12;
 let moreStarted = false;
 function listenCategories(){
   if(unsubCategories) unsubCategories();
+  PAGE_SIZE = isAdminUser ? 20 : 12;
   moreStarted = false; lastVisibleProduct = null; displayLimit = PAGE_SIZE; productsLoaded = false;
   // Pichhli baar ke products turant dikhao, taaza data peeche se aata hai
   categoriesCache = isAdminUser ? [] : readCatalog();
@@ -4564,6 +4575,7 @@ function refreshProductViews(){
 async function loadMoreCategories() {
   if (!lastVisibleProduct || isFetchingMore) return;
   isFetchingMore = true; moreStarted = true;
+  try{ const sn=document.getElementById('infiniteScrollSentinel'); if(sn) sn.textContent='⏳ Loading...' }catch(e){}
   let ok = false;
   try {
     const q = query(collection(db,'categories'), orderBy('createdAt','desc'), startAfter(lastVisibleProduct), limit(PAGE_SIZE));
@@ -4575,6 +4587,7 @@ async function loadMoreCategories() {
     ok = true;
   } catch(e) { console.log("Pagination error:", e); }
   isFetchingMore = false;
+  try{ const sn=document.getElementById('infiniteScrollSentinel'); if(sn) sn.textContent='' }catch(e){}
   if (ok) refreshProductViews();
 }
 // Cart / watchlist / shared link wale product jo abhi load nahi hue
@@ -5610,7 +5623,7 @@ function loadAdminChats(){const list=document.getElementById('adminChatsList');i
 async function openAdminChat(uid,name){currentAdminChatUid=uid;currentAdminChatUserName=name;document.getElementById('adminChatUserName').textContent=name;showScreen('admin-chat-view');await updateDoc(doc(db,'support_chats',uid),{unreadAdmin:0});const messagesEl=document.getElementById('adminChatMessages');messagesEl.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubAdminChat)unsubAdminChat();unsubAdminChat=onSnapshot(query(collection(db,'support_chats',uid,'messages'),orderBy('date','asc')),snap=>{if(snap.empty){messagesEl.innerHTML='<div style="text-align:center;color:var(--text-dim);padding:20px;font-size:13px">No messages</div>';return}messagesEl.innerHTML=snap.docs.map(d=>{const m=d.data();const time=m.date?new Date(m.date.seconds*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';const sender=m.sender==='admin'?'customer':'admin';return`<div class="chat-msg ${sender==='customer'?'customer':'admin'}">${escapeHtml(m.text)}<div class="chat-msg-time">${time}</div></div>`}).join('');messagesEl.scrollTop=messagesEl.scrollHeight})}
 async function sendAdminChatMsg(){const inp=document.getElementById('adminChatInput');const text=inp.value.trim();if(!text||!currentAdminChatUid)return;inp.value='';try{await addDoc(collection(db,'support_chats',currentAdminChatUid,'messages'),{sender:'admin',text,date:serverTimestamp()});await updateDoc(doc(db,'support_chats',currentAdminChatUid),{lastMessage:text,lastMessageAt:serverTimestamp(),unreadCustomer:increment(1)})}catch(e){alert('Error: '+friendlyErr(e))}}
 
-function setMainCategory(cat){displayLimit=20;mainCategory=cat;document.querySelectorAll('.cat-icon-item').forEach(item=>{item.classList.toggle('active',item.getAttribute('onclick').includes(`'${cat}'`))});renderShop()}
+function setMainCategory(cat){displayLimit=12;mainCategory=cat;document.querySelectorAll('.cat-icon-item').forEach(item=>{item.classList.toggle('active',item.getAttribute('onclick').includes(`'${cat}'`))});renderShop()}
 
 // UPDATED onSearchInput
  function openSearchPage() {
@@ -5683,7 +5696,7 @@ function handleFullSearch(q) {
       }).join('');
   }, 300);
 }
-function selectFullSearch(name) {displayLimit=20;
+function selectFullSearch(name) {displayLimit=12;
   closeSearchPage(); // Pehle search page band karega
   searchQuery = name.toLowerCase();
   saveRecentSearch(name);
@@ -5845,7 +5858,7 @@ function setupInfiniteScroll() {
           if (displayLimit < categoriesCache.length) { displayLimit += PAGE_SIZE; renderShop(); }
           else loadMoreCategories();
       }
-  }, { rootMargin: '200px' }); 
+  }, { rootMargin: '700px' }); 
 
   scrollObserver.observe(sentinel);
 }
@@ -6087,6 +6100,7 @@ function calculateTotal(){
     const sv=document.getElementById('cbSave'), mEl=document.getElementById('cbMrp');
     if(save>0){ sv.style.display='block'; sv.textContent="You'll save ₹"+save+" on this order"; mEl.style.display='block'; mEl.textContent='₹'+Math.round(mrp+del+pf+hc) } else { sv.style.display='none'; mEl.style.display='none' }
     document.body.classList.toggle('cart-on', cartItems.length>0 && document.getElementById('screen-cart').classList.contains('active'));
+    const nv=document.getElementById('bottomNav'); if(nv&&nv.offsetHeight) document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');
   }catch(e){}
   
   // ✅ 2. Checkout page ke liye COD fee calculate karo
