@@ -42,7 +42,7 @@ body.light{--bg:#f5f5f6;--card:#ffffff;--card2:#f1f3f5;--border:#e9ecef;--text:#
 body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
 .screen{display:none;min-height:100vh;padding:20px;animation:fadeIn .3s ease}
 html,body{overscroll-behavior-y:none}
-#cartBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(var(--navh,70px) + 18px + env(safe-area-inset-bottom));z-index:99990;background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:18px;box-shadow:0 -4px 18px rgba(0,0,0,.18);overflow:hidden}
+#cartBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(var(--navtop,88px) + 3px);z-index:99990;background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:18px;box-shadow:0 -4px 18px rgba(0,0,0,.18);overflow:hidden}
 body.cart-on #cartBar{display:block}
 #cbSave{background:#e8f5e9;color:#1b7a3a;font-size:13px;font-weight:700;padding:5px 14px;display:none}
 #cartBar .cb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px}
@@ -2912,6 +2912,7 @@ function navTab(name){ resetBack(); noPush(()=>showScreen(name)) }
 function navSwap(name){ noPush(()=>showScreen(name)) }
 function showScreen(name){
   document.body.classList.toggle('cart-on', name==='cart' && cartItems.length>0);
+  if(name==='cart') setTimeout(placeCartBar,60);
   try{ track('screen_view',{screen_name:name}) }catch(e){}
   if(ADMIN_SCREENS.includes(name)&&!isAdminUser){alert('Admin required');return}
   if(!navNoPush){
@@ -3642,6 +3643,8 @@ async function checkDeepLink(){ const params = new URLSearchParams(window.locati
 async function loginWithGoogle(){ showLoading(); const provider=new GoogleAuthProvider(); try{await signInWithPopup(auth,provider)}catch(e){alert("Login Failed: "+friendlyErr(e))} hideLoading(); }
 let adminLoginEmail='';
 let secretTaps=[];
+function placeCartBar(){ try{ const nv=document.getElementById('bottomNav'); if(!nv) return; const r=nv.getBoundingClientRect(); if(r.height>0) document.documentElement.style.setProperty('--navtop',Math.max(0,Math.round(window.innerHeight-r.top))+'px') }catch(e){} }
+window.addEventListener('resize',placeCartBar);
 function toggleHelpTop(){ const c=document.getElementById('helpTopCard'); if(c) c.style.display=c.style.display==='block'?'none':'block' }
 window.toggleHelpTop=toggleHelpTop;
 function secretTap(){
@@ -6100,7 +6103,7 @@ function calculateTotal(){
     const sv=document.getElementById('cbSave'), mEl=document.getElementById('cbMrp');
     if(save>0){ sv.style.display='block'; sv.textContent="You'll save ₹"+save+" on this order"; mEl.style.display='block'; mEl.textContent='₹'+Math.round(mrp+del+pf+hc) } else { sv.style.display='none'; mEl.style.display='none' }
     document.body.classList.toggle('cart-on', cartItems.length>0 && document.getElementById('screen-cart').classList.contains('active'));
-    const nv=document.getElementById('bottomNav'); if(nv&&nv.offsetHeight) document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');
+    placeCartBar();
   }catch(e){}
   
   // ✅ 2. Checkout page ke liye COD fee calculate karo
