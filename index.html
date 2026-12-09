@@ -1261,15 +1261,18 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 .ico-ok{color:#16a34a}.ico-err{color:#e11d48}.ico-warn{color:#f59e0b}.ico-amber{color:#f5a623}.ico-red{color:#ef4444}.ico-green{color:#22c55e}.ico-flame{color:#f97316}.ico-dim{color:#cbd5e1}.ico-flip{transform:scaleY(-1)}
 .nav-icon .ico{width:25px;height:25px}
 .box-icon .ico{width:34px;height:34px}
-.bottom-nav,#cartBar{-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%)}
-.bottom-nav{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 10px 32px rgba(150,70,110,.20),inset 0 1px 0 rgba(255,255,255,.9)!important}
-#cartBar{background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 8px 28px rgba(150,70,110,.22),inset 0 1px 0 rgba(255,255,255,.9)!important}
-body:not(.light) .bottom-nav,body:not(.light) #cartBar{background:rgba(28,30,38,.55)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 10px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)!important}
+.bottom-nav{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(253,240,246,.92))!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 10px 32px rgba(150,70,110,.20),inset 0 1px 0 rgba(255,255,255,.9)!important}
+#cartBar{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(253,242,248,.94))!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 8px 28px rgba(150,70,110,.22),inset 0 1px 0 rgba(255,255,255,.9)!important}
+body:not(.light) .bottom-nav,body:not(.light) #cartBar{background:linear-gradient(180deg,rgba(44,47,58,.96),rgba(28,30,38,.94))!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 10px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)!important}
+.bottom-nav,#cartBar{-webkit-transform:translateZ(0);transform:translateZ(0)}
 .nav-item.active{background:rgba(236,123,165,.14);border-radius:18px;padding:4px 12px;margin:-4px 0}
 .top-bar{-webkit-backdrop-filter:blur(18px) saturate(180%)!important;backdrop-filter:blur(18px) saturate(180%)!important}
-.back-btn,.icon-btn,.filter-chip,.btn-small,.pd-top button{-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);background:rgba(255,255,255,.5)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 4px 14px rgba(150,70,110,.12),inset 0 1px 0 rgba(255,255,255,.85)!important}
-body:not(.light) .back-btn,body:not(.light) .icon-btn,body:not(.light) .filter-chip,body:not(.light) .btn-small{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.back-btn:not([style*=background]),.icon-btn:not([style*=background]),.filter-chip:not([style*=background]),.btn-small:not([style*=background]),.pd-top button:not([style*=background]){-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);background:rgba(255,255,255,.5)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 4px 14px rgba(150,70,110,.12),inset 0 1px 0 rgba(255,255,255,.85)!important}
+.btn-small[style*=background]{box-shadow:0 4px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)}
+body:not(.light) .back-btn:not([style*=background]),body:not(.light) .icon-btn:not([style*=background]),body:not(.light) .filter-chip:not([style*=background]),body:not(.light) .btn-small:not([style*=background]){background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)!important}
 .filter-chip.active{background:var(--grad-gold)!important;color:#000}
+body.light .btn-small:not([style*=background]):not([style*=color]),body.light .back-btn:not([style*=color]),body.light .icon-btn:not([style*=color]){color:#1e293b}
+body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:not(.light) .back-btn:not([style*=color]),body:not(.light) .icon-btn:not([style*=color]){color:#fff}
 .btn-primary,#cartBar button,#helpTopBtn{position:relative;box-shadow:0 8px 22px rgba(236,123,165,.45),inset 0 1px 0 rgba(255,255,255,.55)!important}
 .btn-primary::after,#cartBar button::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%);pointer-events:none}
 #cartBar button{position:relative;overflow:hidden}
