@@ -1255,6 +1255,28 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 .nf .wide-btn{display:block;margin:12px auto 0}
 .pw-wrap{position:relative;display:block;width:100%}.pw-wrap input{width:100%;padding-right:46px!important;box-sizing:border-box}
 .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:none;background:none;font-size:18px;cursor:pointer;opacity:.7;padding:0;line-height:1}
+
+.ico{width:1.12em;height:1.12em;vertical-align:-.2em;display:inline-block;flex:none}
+.ico.fill{fill:currentColor}
+.ico-ok{color:#16a34a}.ico-err{color:#e11d48}.ico-warn{color:#f59e0b}.ico-amber{color:#f5a623}.ico-red{color:#ef4444}.ico-green{color:#22c55e}.ico-flame{color:#f97316}.ico-dim{color:#cbd5e1}.ico-flip{transform:scaleY(-1)}
+.nav-icon .ico{width:25px;height:25px}
+.box-icon .ico{width:34px;height:34px}
+.bottom-nav,#cartBar{-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%)}
+.bottom-nav{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 10px 32px rgba(150,70,110,.20),inset 0 1px 0 rgba(255,255,255,.9)!important}
+#cartBar{background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 8px 28px rgba(150,70,110,.22),inset 0 1px 0 rgba(255,255,255,.9)!important}
+body:not(.light) .bottom-nav,body:not(.light) #cartBar{background:rgba(28,30,38,.55)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 10px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)!important}
+.nav-item.active{background:rgba(236,123,165,.14);border-radius:18px;padding:4px 12px;margin:-4px 0}
+.top-bar{-webkit-backdrop-filter:blur(18px) saturate(180%)!important;backdrop-filter:blur(18px) saturate(180%)!important}
+.back-btn,.icon-btn,.filter-chip,.btn-small,.pd-top button{-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);background:rgba(255,255,255,.5)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 4px 14px rgba(150,70,110,.12),inset 0 1px 0 rgba(255,255,255,.85)!important}
+body:not(.light) .back-btn,body:not(.light) .icon-btn,body:not(.light) .filter-chip,body:not(.light) .btn-small{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.filter-chip.active{background:var(--grad-gold)!important;color:#000}
+.btn-primary,#cartBar button,#helpTopBtn{position:relative;box-shadow:0 8px 22px rgba(236,123,165,.45),inset 0 1px 0 rgba(255,255,255,.55)!important}
+.btn-primary::after,#cartBar button::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%);pointer-events:none}
+#cartBar button{position:relative;overflow:hidden}
+#helpTopBtn{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);background:rgba(255,255,255,.55)!important}
+#blockModal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999998;display:none;align-items:center;justify-content:center;padding:20px}
+#blockModal .bm-box{background:var(--card,#fff);color:var(--text,#212529);border-radius:18px;max-width:400px;width:100%;padding:20px}
+#blockModal select,#blockModal input{width:100%;padding:11px;margin:6px 0 12px;border-radius:10px;border:1px solid var(--border,#e2e8f0);background:var(--card2,#f8fafc);color:var(--text,#212529);font-size:14px}
 </style>
 </head>
 <body class="light">
@@ -1742,6 +1764,15 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 </div>
 
 <div id="ptr"><i></i></div><div id="qAlert"><div class="qa-box"><div class="qa-msg" id="qaMsg"></div><button onclick="qaClose()">OK</button></div></div>
+<div id="blockModal"><div class="bm-box">
+  <h3 style="margin-bottom:4px">Restrict / Ban customer</h3>
+  <div id="bmWho" style="font-size:12px;color:var(--text-dim);margin-bottom:10px;word-break:break-all"></div>
+  <label style="font-size:12px;font-weight:700">Action</label>
+  <select id="bmDur"><option value="1">Restrict - 1 din</option><option value="3">Restrict - 3 din</option><option value="7" selected>Restrict - 7 din</option><option value="30">Restrict - 30 din</option><option value="0">BAN - hamesha ke liye</option></select>
+  <label style="font-size:12px;font-weight:700">Reason (customer ko dikhega)</label>
+  <input id="bmReason" maxlength="150" placeholder="Jaise: Bar bar order cancel karna">
+  <div style="display:flex;gap:10px"><button class="btn-small" onclick="closeBlockDialog()">Cancel</button><button class="btn-primary" style="padding:12px;font-size:14px" onclick="applyBlock()">Apply</button></div>
+</div></div>
 <div id="screen-shop" class="screen">
   <div id="firstOrderBanner" class="first-order-banner">🎁 <b>Welcome!</b> First order par 10% OFF auto-apply ho gaya — code: WELCOME10</div>
   <div id="shopClosedNotice" style="display:none;background:#FFF7ED;border:1px solid var(--danger);padding:15px;border-radius:12px;text-align:center;margin-bottom:15px">
@@ -2464,7 +2495,7 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, sendEmailVerification, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, addDoc, query, where, updateDoc, increment, orderBy, runTransaction, limit, startAfter, getDocFromServer, documentId, getCountFromServer, getAggregateFromServer, sum } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e",measurementId:"G-ZJG8C0NEN2"};
@@ -2472,6 +2503,129 @@ const ADMIN_EMAIL="shahidquamar72@gmail.com";
 const CLOUDINARY_CLOUD_NAME="vsp6mp0d";
 const CLOUDINARY_UPLOAD_PRESET="FAIZ-FASHION";
 const CLOUDINARY_SIGN_URL = "https://fragrant-violet-e6f9.shahidquamar742462.workers.dev";
+
+
+/* ICON SET */
+const _IC={
+home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+bellOff:'<path d="M8.7 3A6 6 0 0 1 18 8c0 2.7.5 4.8 1.2 6.3"/><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+box:'<path d="m7.5 4.3 9 5.2"/><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.7a1 1 0 0 0-.2-.6l-3.3-4.3a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+mobile:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+stop:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/>',
+help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+chart:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
+bars:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+mega:'<path d="m3 11 18-5v12L3 14z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+spark:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
+headset:'<path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ruler:'<path d="M21.3 15.3 8.7 2.7a1 1 0 0 0-1.4 0L2.7 7.3a1 1 0 0 0 0 1.4l12.6 12.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 4.5l2 2M4.5 13.5l2 2"/>',
+logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+no:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+dot:'<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>',
+hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.4 16a2 2 0 0 1 3.2-2.4L8 15"/>',
+store:'<path d="m2 7 4.2-4.6A1 1 0 0 1 7 2h10a1 1 0 0 1 .8.4L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.6-.6 2.7 2.7 0 0 1-3.2 0 2.7 2.7 0 0 1-3.2 0 2.7 2.7 0 0 1-3.2 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/>',
+trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16M10 14.7V17c0 .6-.5 1-1.1 1.2C7.8 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1.1 1.2 1.1.6 1.9 2 1.9 3.8"/><path d="M18 2H6v7a6 6 0 0 0 12 0z"/>',
+tag:'<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+wifi:'<path d="M5 12.6a10 10 0 0 1 14 0M2 8.8a15 15 0 0 1 20 0M8.5 16.4a5 5 0 0 1 7 0M12 20h.01"/>',
+mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
+crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7z"/><path d="M5 20h14"/>',
+globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
+bot:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8V4M8 14h.01M16 14h.01"/><circle cx="12" cy="3" r="1"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',
+up:'<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.5l-2.3 8a2 2 0 0 1-1.9 1.5H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/>',
+smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1-2.1-.3-4 1.5-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.4 1-3 0 1.4 1 2.5 2 2.5z"/>',
+arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ext:'<path d="M7 17 17 7"/><path d="M7 7h10v10"/>'
+};
+/* emoji -> [icon, extra class] */
+const _EMO={
+'🏠':['home'],'🛍':['bag'],'🛒':['cart'],'👤':['user'],'🔔':['bell'],'🔕':['bellOff'],'📍':['pin'],'📦':['box'],'🗑':['trash'],'💳':['card'],
+'⚡':['bolt','ico-amber'],'💬':['chat'],'🚚':['truck'],'🛵':['truck'],'⏳':['clock'],'⏰':['clock'],'📞':['phone'],'📱':['mobile'],'🎁':['gift'],
+'🛑':['stop','ico-err'],'⛔':['stop','ico-err'],'💰':['wallet'],'💵':['cash','ico-ok'],'🔄':['refresh'],'✏':['edit'],'✍':['edit'],'📝':['file'],'📋':['file'],
+'📷':['camera'],'🖼':['image'],'🌙':['moon'],'☀':['sun'],'🔐':['lock'],'🔒':['lock'],'❤':['heart','ico-red fill'],'🤍':['heart'],'💔':['heart'],
+'⭐':['star','ico-amber fill'],'🎤':['mic'],'❓':['help'],'📈':['chart'],'📊':['bars'],'➕':['plus'],'📣':['mega'],'📢':['mega'],'🎉':['spark','ico-amber'],'✨':['spark','ico-amber'],
+'🎧':['headset'],'📅':['cal'],'📏':['ruler'],'🚪':['logout'],'🔍':['search'],'🔎':['search'],'⚠':['warn','ico-warn'],'🚨':['warn','ico-err'],
+'✅':['ok','ico-ok'],'❌':['no','ico-err'],'🟢':['dot','ico-green'],'🔴':['dot','ico-red'],'⚪':['dot','ico-dim'],'🙋':['hand'],'🏪':['store'],'👥':['users'],'🤝':['users'],
+'📤':['upload'],'⬇':['download'],'👁':['eye'],'👀':['eye'],'🏆':['trophy','ico-amber'],'🏷':['tag'],'🔗':['link'],'🛜':['wifi'],'📧':['mail'],'✉':['mail'],
+'⚙':['gear'],'📁':['folder'],'👑':['crown','ico-amber'],'🌐':['globe'],'🤖':['bot'],'ℹ':['info'],'🖨':['printer'],'👍':['up'],'👎':['up','ico-flip'],'😊':['smile'],
+'🔥':['flame','ico-flame'],'👉':['arrow'],'↗':['ext']
+};
+function _ico(name,cls){ return '<svg class="ico '+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+_IC[name]+'</svg>' }
+const _EMO_RE=new RegExp('('+Object.keys(_EMO).join('|')+')\\uFE0F?','gu');
+const _NO_TAG=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','TITLE','NOSCRIPT']);
+function _iconizeText(tn){
+  const v=tn.nodeValue; if(!v||!_EMO_RE.test(v)){ _EMO_RE.lastIndex=0; return } _EMO_RE.lastIndex=0;
+  const p=tn.parentNode; if(!p||_NO_TAG.has(p.nodeName)||(p.closest&&p.closest('[data-noicon]'))) return;
+  const frag=document.createDocumentFragment(); let last=0, m;
+  while((m=_EMO_RE.exec(v))){
+    if(m.index>last) frag.appendChild(document.createTextNode(v.slice(last,m.index)));
+    const d=_EMO[m[1]]; const t=document.createElement('span'); t.innerHTML=_ico(d[0],d[1]); frag.appendChild(t.firstChild);
+    last=m.index+m[0].length;
+  }
+  if(last<v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+  p.replaceChild(frag,tn);
+}
+function _iconizeNode(n){
+  if(!n) return;
+  if(n.nodeType===3){ _iconizeText(n); return }
+  if(n.nodeType!==1||_NO_TAG.has(n.nodeName)||n.nodeName==='svg') return;
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,{acceptNode:t=>(t.nodeValue&&t.nodeValue.length>0&&!_NO_TAG.has(t.parentNode.nodeName))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+  const list=[]; while(w.nextNode()) list.push(w.currentNode);
+  list.forEach(_iconizeText);
+}
+(function(){
+  let q=new Set(), sched=false;
+  const run=()=>{ sched=false; const items=[...q]; q.clear(); items.forEach(n=>{ try{ if(n.isConnected!==false) _iconizeNode(n) }catch(e){} }) };
+  const mo=new MutationObserver(recs=>{
+    for(const r of recs){
+      if(r.type==='characterData') q.add(r.target);
+      else r.addedNodes.forEach(n=>q.add(n));
+    }
+    if(!sched&&q.size){ sched=true; requestAnimationFrame(run) }
+  });
+  const start=()=>{ try{ _iconizeNode(document.body) }catch(e){} mo.observe(document.body,{childList:true,subtree:true,characterData:true}) };
+  if(document.body) start(); else addEventListener('DOMContentLoaded',start);
+})();
 
 const CLARITY_ID='zpvf57mpnl';
 const GA_MEASUREMENT_ID='G-ZJG8C0NEN2';
@@ -2495,6 +2649,51 @@ function logAppError(msg,src){
 }
 window.addEventListener('error',e=>logAppError(e.message,(e.filename||'')+':'+(e.lineno||'')));
 window.addEventListener('unhandledrejection',e=>logAppError('Promise: '+((e.reason&&e.reason.message)||e.reason),''));
+
+const VERIFY_FROM=Date.parse('2026-12-10T00:00:00+05:30');
+let signupBusy=false, myBlock=null;
+function validGmail(e){ e=String(e||'').trim().toLowerCase(); if(!/^[a-z0-9.]{6,30}@gmail\.com$/.test(e)) return false; const l=e.split('@')[0]; return !(l.startsWith('.')||l.endsWith('.')||l.includes('..')) }
+function blockKey(e){ return String(e||'').trim().toLowerCase().replace(/\./g,'') }
+function needsVerify(u){ try{ return !!u&&!u.emailVerified&&u.providerData.some(p=>p.providerId==='password')&&Date.parse(u.metadata.creationTime)>VERIFY_FROM }catch(e){ return false } }
+function blockMsg(b){
+  const till=b.until?new Date(Number(b.until)).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  return b.type==='ban' ? '🚫 Aapka account ban kar diya gaya hai.\n\nKaran: '+(b.reason||'Policy ka ulanghan')+'\n\nGalti lagti hai to qumosite@gmail.com par likhein.'
+                       : '🚫 You are restricted\n\nKaran: '+(b.reason||'Policy ka ulanghan')+'\nRestriction khatam hogi: '+till+'\n\nTab tak aap order nahi kar sakte. Madad: qumosite@gmail.com';
+}
+async function fetchBlock(email){
+  try{ const d=await getDoc(doc(db,'blocks',blockKey(email))); if(!d.exists()) return null; const b=d.data(); if(b.type==='restrict'&&Number(b.until)<=Date.now()) return null; return b }catch(e){ return null }
+}
+async function restrictedGuard(fresh){
+  try{
+    if(fresh&&auth.currentUser) myBlock=await fetchBlock(auth.currentUser.email);
+    if(myBlock&&(myBlock.type==='ban'||Number(myBlock.until)>Date.now())){ alert(blockMsg(myBlock)); return true }
+  }catch(e){}
+  return false;
+}
+window.restrictedGuard=restrictedGuard;
+
+let _blk={email:'',uid:''};
+function openBlockDialog(uid,email){
+  if(!email){ alert('Is customer ka email nahi mila, block nahi kar sakte.'); return }
+  _blk={email:String(email).toLowerCase(),uid:uid};
+  document.getElementById('bmWho').textContent=email; document.getElementById('bmReason').value='';
+  document.getElementById('blockModal').style.display='flex';
+}
+function closeBlockDialog(){ document.getElementById('blockModal').style.display='none' }
+async function applyBlock(){
+  if(!isAdminUser) return;
+  const days=Number(document.getElementById('bmDur').value), reason=document.getElementById('bmReason').value.trim().slice(0,150);
+  if(!reason){ alert('Reason likhna zaroori hai, customer ko dikhega.'); return }
+  try{
+    await setDoc(doc(db,'blocks',blockKey(_blk.email)),{email:_blk.email,uid:_blk.uid||'',type:days===0?'ban':'restrict',until:days===0?0:Date.now()+days*86400000,reason:reason,by:auth.currentUser.email,date:serverTimestamp()});
+    closeBlockDialog(); alert(days===0?'✅ Customer ban ho gaya.':'✅ Customer '+days+' din ke liye restrict ho gaya.'); loadDashboard();
+  }catch(e){ alert('❌ '+friendlyErr(e)) }
+}
+async function unblockUser(key){
+  if(!isAdminUser||!confirm('Is customer ko unblock karein?')) return;
+  try{ await deleteDoc(doc(db,'blocks',key)); alert('✅ Unblock ho gaya.'); loadDashboard() }catch(e){ alert('❌ '+friendlyErr(e)) }
+}
+Object.assign(window,{openBlockDialog,closeBlockDialog,applyBlock,unblockUser});
 const _qaQ=[];
 function qaShow(){ const el=document.getElementById('qAlert'); if(!el||!_qaQ.length){ if(el) el.style.display='none'; return } document.getElementById('qaMsg').textContent=_qaQ[0]; el.style.display='flex' }
 function qaClose(){ _qaQ.shift(); qaShow() }
@@ -3337,7 +3536,7 @@ async function loadAnalytics(){
 
 function generateUserHTML(u) {
   const userName = u.email || 'Anonymous'; const safeName = jsSafe(userName);
-  return `<div onclick="viewCustomerOrders('${u.id}', '${safeName}')" style="padding:8px;background:var(--card2);border-radius:8px;margin-bottom:6px;font-size:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border:1px solid transparent;transition:0.2s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='transparent'"><div><b>${escapeHtml(u.email || 'Anonymous (No Email)')}</b><br><span style="color:var(--text-dim);font-size:10px">UID: ${u.id}</span><br><span style="font-size:10px;color:var(--text);font-weight:800">👉 Click to view orders</span></div><div style="text-align:right"><span style="color:var(--success);font-weight:700">₹${Math.round(u.walletBalance||0)}</span><br><span style="color:var(--text);font-size:10px">⭐ ${u.points||0}</span></div></div>`;
+  return `<div onclick="viewCustomerOrders('${u.id}', '${safeName}')" style="padding:8px;background:var(--card2);border-radius:8px;margin-bottom:6px;font-size:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border:1px solid transparent;transition:0.2s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='transparent'"><div><b>${escapeHtml(u.email || 'Anonymous (No Email)')}</b><br><span style="color:var(--text-dim);font-size:10px">UID: ${u.id}</span><br><span style="font-size:10px;color:var(--text);font-weight:800">👉 Click to view orders</span></div><div style="text-align:right"><span style="color:var(--success);font-weight:700">₹${Math.round(u.walletBalance||0)}</span><br><span style="color:var(--text);font-size:10px">⭐ ${u.points||0}</span><br><button onclick="event.stopPropagation();openBlockDialog('${u.id}','${jsSafe(u.email||'')}')" style="margin-top:4px;background:rgba(225,29,72,.12);color:#e11d48;border:1px solid #e11d48;border-radius:8px;padding:3px 9px;font-size:10px;font-weight:800">🚫 Restrict / Ban</button></div></div>`;
 }
 
 function filterDashboardUsers(q) {
@@ -3353,6 +3552,13 @@ async function loadDashboard(){
   const cont=document.getElementById('dashboardContent'); cont.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';
   try{
     const ordersSnap=await getDocs(query(collection(db,'orders'),orderBy('date','desc'),limit(300))); const orders=ordersSnap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>o.status!=='Cancelled');
+    const cancelStat={}; ordersSnap.docs.forEach(d=>{ const o=d.data(); if(!o.userId) return; const c=cancelStat[o.userId]||(cancelStat[o.userId]={uid:o.userId,name:o.customerName||'',total:0,cancelled:0}); c.total++; if(o.status==='Cancelled') c.cancelled++ });
+    const watch=Object.values(cancelStat).filter(c=>c.cancelled>=2).sort((a,b)=>b.cancelled-a.cancelled||b.total-a.total).slice(0,8);
+    const emailMap={}; await Promise.all(watch.map(async c=>{ try{ const u=await getDoc(doc(db,'users',c.uid)); emailMap[c.uid]=u.exists()?(u.data().email||''):'' }catch(e){ emailMap[c.uid]='' } }));
+    let blockedList=[]; try{ blockedList=(await getDocs(query(collection(db,'blocks'),limit(50)))).docs.map(d=>({id:d.id,...d.data()})) }catch(e){}
+    const blockedKeys=new Set(blockedList.map(b=>b.id));
+    const watchHtml='<div class="settings-section"><h3 style="margin-bottom:6px">⚠️ Cancel Watch</h3><div style="font-size:11px;color:var(--text-dim);margin-bottom:12px">Pichhle 300 orders me jinhone 2+ order cancel kiye (sabse zyada upar)</div>'+(watch.length?watch.map(c=>{ const em=emailMap[c.uid]||''; const st=em&&blockedKeys.has(blockKey(em)); return `<div style="padding:10px;background:var(--card2);border-radius:10px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><b>${escapeHtml(c.name||'Customer')}</b><br><span style="color:var(--text-dim);font-size:10px;word-break:break-all">${escapeHtml(em||c.uid)}</span><br><span style="color:#e11d48;font-weight:800">${c.cancelled} cancelled</span> / ${c.total} orders</div>${st?'<span style="color:#e11d48;font-weight:800;font-size:11px">Blocked</span>':`<button onclick="openBlockDialog('${c.uid}','${jsSafe(em)}')" style="background:rgba(225,29,72,.12);color:#e11d48;border:1px solid #e11d48;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;white-space:nowrap">🚫 Restrict / Ban</button>`}</div>` }).join(''):'<div style="color:var(--text-dim);text-align:center;padding:10px">Koi nahi 👍</div>')+'</div>';
+    const blockedHtml='<div class="settings-section"><h3 style="margin-bottom:12px">🚫 Blocked Customers</h3>'+(blockedList.length?blockedList.map(b=>{ const act=b.type==='ban'||Number(b.until)>Date.now(); return `<div style="padding:10px;background:var(--card2);border-radius:10px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;${act?'':'opacity:.55'}"><div style="min-width:0"><b style="word-break:break-all">${escapeHtml(b.email||b.id)}</b><br><span style="font-weight:800;color:#e11d48">${b.type==='ban'?'BANNED':'Restricted till '+new Date(Number(b.until)).toLocaleDateString('en-IN')}${act?'':' (khatam)'}</span><br><span style="color:var(--text-dim)">${escapeHtml(b.reason||'')}</span></div><button onclick="unblockUser('${jsSafe(b.id)}')" style="background:rgba(22,163,74,.12);color:#16a34a;border:1px solid #16a34a;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800">Unblock</button></div>` }).join(''):'<div style="color:var(--text-dim);text-align:center;padding:10px">Koi blocked nahi</div>')+'</div>';
     const now=Date.now(); const weekAgo=now-7*24*60*60*1000; const monthAgo=now-30*24*60*60*1000;
     const days={}; for(let i=6;i>=0;i--){const d=new Date(now-i*24*60*60*1000);const key=d.toISOString().slice(5,10);days[key]={label:key,rev:0,count:0}}
     let totalRev=0,totalOrders=0; let monthRev=0; const productSales={};
@@ -3366,6 +3572,7 @@ async function loadDashboard(){
       <div class="analytics-grid"><div class="analytics-card"><div class="analytics-val">₹${Math.round(monthRev)}</div><div class="analytics-label">Last 30 Days</div></div><div class="analytics-card"><div class="analytics-val">${custCount}</div><div class="analytics-label">Customers</div></div><div class="analytics-card"><div class="analytics-val">${categoriesCache.length}</div><div class="analytics-label">Products</div></div></div>
       <div class="settings-section"><h3 style="margin-bottom:15px">📈 Last 7 Days Sales</h3><div class="dash-chart" style="margin-bottom:30px">${chartHtml}</div></div>
       <div class="settings-section"><h3 style="margin-bottom:15px">🏆 Top Selling Products</h3>${topProducts.length===0?'<div style="color:var(--text-dim);text-align:center;padding:10px">No sales yet</div>':topProducts.map((p,i)=>`<div class="dash-top-item"><span class="dash-top-rank">#${i+1}</span><span style="flex:1">${escapeHtml(p.name)}</span><span style="color:var(--success);font-weight:700">₹${Math.round(p.rev)}</span><span style="color:var(--text-dim);font-size:11px">(${p.qty} sold)</span></div>`).join('')}</div>
+      ${watchHtml}${blockedHtml}
       <div class="settings-section"><h3 style="margin-bottom:15px">👥 Recent Users (Click to view orders)</h3><input type="text" id="dashboardUserSearch" placeholder="Search by Gmail or UID..." oninput="filterDashboardUsers(this.value)" style="width:100%; padding:10px; margin-bottom:15px; background:var(--card); border:1px solid var(--border); border-radius:8px; color:var(--text); outline:none;"><div id="dashboardUsersList">${usersHtml}</div></div>
     `;
   }catch(e){cont.innerHTML='<div class="loading-row">Error: '+friendlyErr(e)+'</div>'}
@@ -3581,13 +3788,26 @@ function renderCustomerDashboardData() {
 
 
 onAuthStateChanged(auth,async(user)=>{
+  if(user&&signupBusy) return;
   window.__booted=true;
   [unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
   unsubSettle.forEach(u=>u());unsubSettle=[];
   watchlistIds=new Set();cartItems=[];cartProductIds=new Set();couponsCache=[];unlockedOtps=[];myStockAlerts=new Set();
   if(!user){currentUid=null;addrBook=[];renderAddrBar();showScreen(new URLSearchParams(location.search).get('admin')==='1'?'login':'customer-login');return}
+  if(needsVerify(user)){
+    try{ await sendEmailVerification(user) }catch(e){}
+    await signOut(auth);
+    alert('📧 Pehle apna Gmail verify karein.\n\nHamne aapke Gmail par verification link dobara bheja hai. Link kholkar verify karein (Spam folder bhi dekhein), phir Login karein.');
+    return;
+  }
   currentUid=user.uid; 
   isAdminUser = (user.email === ADMIN_EMAIL) || allowedAdmins.includes(user.email);
+  myBlock=null;
+  if(!isAdminUser){
+    myBlock=await fetchBlock(user.email);
+    if(myBlock&&myBlock.type==='ban'){ const m=blockMsg(myBlock); await signOut(auth); alert(m); return }
+    if(myBlock) setTimeout(()=>alert(blockMsg(myBlock)),900);
+  }
   listenCategories();listenConfig();listenCoupons();listenAds();
   if(isAdminUser){showScreen('admin');renderAdminCategories();fixMissingCreatedAt();watchSettlements();watchPendingBadges();adminPushInit();startAdminSession()}
   else{listenCart();listenWatchlist();showScreen('shop');try{await Promise.all([initUserRewards().then(checkFirstOrderBonus),loadMyStockAlerts()])}catch(e){console.log(e)}
@@ -3669,25 +3889,32 @@ async function handleCustomerSignup(){
   const err = document.getElementById('custSignupError');
   
   if(!name || !email || !pass) { err.textContent = 'All fields required'; return; }
+  if(!validGmail(email)) { err.textContent = '❌ Please provide your original Gmail ID (jaise name@gmail.com).'; return; }
   if(pass.length < 6) { err.textContent = 'Password must be 6 characters'; return; }
   if(pass !== confirmPass) { err.textContent = 'Passwords do not match'; return; }
   const refCode = document.getElementById('custSignupRef').value.trim().toUpperCase();
   if(refCode && !/^[A-Z0-9]{6}$/.test(refCode)) { err.textContent = 'Referral code 6 akshar ka hota hai (ya khali chhodein)'; return; }
   
   showLoading();
+  signupBusy = true;
   try {
-    const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+    const userCred = await createUserWithEmailAndPassword(auth, email.toLowerCase(), pass);
     await updateProfile(userCred.user, { displayName: name });
     await setDoc(doc(db, 'users', userCred.user.uid), {
         firstName: name
     }, { merge: true }).catch(e=>console.log(e));
     await submitReferral(userCred.user, refCode, name);
-    
-    alert('✅ Account Created!');
+    try{ await sendEmailVerification(userCred.user) }catch(e){ console.log(e) }
+    await signOut(auth);
+    signupBusy = false;
+    showScreen('customer-login');
+    alert('✅ Account ban gaya!\n\n📧 Aapke Gmail par verification link bheja gaya hai. Link kholkar email verify karein (Spam / Promotions folder bhi dekhein), phir yahan Login karein.');
     err.textContent = '';
   } catch(e) {
+    signupBusy = false;
     err.textContent = '❌ ' + (e.code === 'auth/email-already-in-use' ? 'Email already registered. Please Login.' : friendlyErr(e));
   }
+  signupBusy = false;
   hideLoading();
 }
 
@@ -6103,7 +6330,7 @@ function selectPaymentMethod(id){
   });
   calculateTotal();
 }
-function openCheckout(){try{track('begin_checkout')}catch(e){}if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();window.skipOrderLocation=false;loadSavedAddresses().then(()=>useSelectedAddress('chk'));updateDeliverTo();showScreen('checkout')}
+function openCheckout(){try{track('begin_checkout')}catch(e){}if(myBlock&&(myBlock.type==='ban'||Number(myBlock.until)>Date.now())){alert(blockMsg(myBlock));return}if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();window.skipOrderLocation=false;loadSavedAddresses().then(()=>useSelectedAddress('chk'));updateDeliverTo();showScreen('checkout')}
 
 
 async function orderApi(body){
@@ -6492,6 +6719,7 @@ async function requestPreOrderLocation(){
 }
 
 async function submitPreOrder(btn){
+  if(await restrictedGuard(true)) return;
   const desc=document.getElementById('preDesc').value.trim();
   const budget=parseFloat(document.getElementById('preBudget').value)||0;
   const name=document.getElementById('preName').value.trim();
