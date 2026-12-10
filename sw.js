@@ -1,11 +1,25 @@
-const CACHE_NAME = 'faiz-fashion-v151';
+const CACHE_NAME = 'faiz-fashion-v152';
 const IMG_CACHE = 'qumo-img-v1';   // product images (public)
 const LIB_CACHE = 'qumo-lib-v1';   // Firebase SDK (version wali files)
 const IMG_LIMIT = 200;
-const ASSETS = ['./', './index.html', './manifest.json', './logo.png'];
+const SCOPE = self.registration.scope;
+const SHELL_KEY = new URL('./index.html', SCOPE).href;
+const ASSETS = ['./manifest.json', './logo.png'];
+
+// Redirect wala response Safari navigation par reject karta hai, isliye saaf copy banate hain
+function clean(res) {
+  if (!res.redirected && res.type !== 'opaqueredirect') return res;
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers });
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => Promise.all(ASSETS.map(a => cache.add(a).catch(()=>{})))));
+  event.waitUntil(caches.open(CACHE_NAME).then(async (cache) => {
+    await Promise.all(ASSETS.map(a => cache.add(a).catch(() => {})));
+    try {
+      const r = await fetch(SCOPE, { cache: 'no-cache' });
+      if (r.ok) await cache.put(SHELL_KEY, clean(r));
+    } catch (e) {}
+  }));
   self.skipWaiting();
 });
 
@@ -52,23 +66,29 @@ self.addEventListener('fetch', (event) => {
   // Baaki bahar ki cheezein (Firestore, login, payment, upload) kabhi cache nahi
   if (url.origin !== self.location.origin || url.searchParams.has('ping')) return;
 
-  const save = (res) => {
-    if (res.ok) { const copy = res.clone(); event.waitUntil(caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(()=>{})); }
-    return res;
-  };
-
-  // PAGE: network pehle (naya code), 3 sec me na aaye to cache
+  // PAGE: network pehle (naya code), 1.5 sec me na aaye to cache turant
   if (req.mode === 'navigate') {
-    const net = fetch(req).then(save);
-    const slow = new Promise((_, reject) => setTimeout(reject, 3000));
+    const isShell = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+    const key = isShell ? SHELL_KEY : req.url;
+    const net = (isShell ? fetch(SCOPE, { cache: 'no-cache' }) : fetch(req.url)).then((r) => {
+      if (!r.ok) return r;
+      const c = clean(r);
+      event.waitUntil(caches.open(CACHE_NAME).then(x => x.put(key, c.clone())).catch(() => {}));
+      return c;
+    });
+    const slow = new Promise((_, reject) => setTimeout(reject, 1500));
     event.respondWith(
       Promise.race([net, slow]).catch(async () =>
-        (await caches.match(req, { ignoreSearch: true })) || net.catch(() => caches.match('./index.html')))
+        (await caches.match(key)) || net.catch(() => caches.match(SHELL_KEY)))
     );
     return;
   }
 
   // STATIC: cache turant, peeche se update
+  const save = (res) => {
+    if (res.ok) { const copy = res.clone(); event.waitUntil(caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(()=>{})); }
+    return res;
+  };
   event.respondWith(caches.match(req).then(hit => {
     const net = fetch(req).then(save);
     if (hit) { event.waitUntil(net.catch(()=>{})); return hit; }
