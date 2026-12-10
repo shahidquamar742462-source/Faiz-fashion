@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="theme-color" content="#EF82AA">
+<style>html{background:#EF82AA}</style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
@@ -1168,6 +1169,29 @@ body.dark .addr-bar{background:var(--card);color:var(--text)}
 .sheet input[type=text],.sheet input[type=tel],.sheet textarea{width:100%;padding:11px;margin-bottom:8px;border:1px solid var(--border);border-radius:10px;background:var(--card2);color:var(--text);font-size:16px;font-family:inherit}
 .deliver-to{border:1px solid var(--border);background:var(--card2);border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px;text-align:left;color:var(--text);line-height:1.5;word-break:break-word}
 .perm-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+
+.mrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin-bottom:8px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);text-align:left;cursor:pointer;font-family:inherit}
+.mrow .mi{width:32px;height:32px;border-radius:9px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.mrow .mt{flex:1;min-width:0}.mrow .mt b{display:block;font-size:14px;font-weight:700}.mrow .mt small{display:block;font-size:11px;color:var(--text-dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mc{color:var(--text-dim);font-size:18px;flex:none}
+.mrow.danger .mt b{color:#dc2626}
+.sw{position:relative;width:40px;height:23px;border-radius:12px;border:none;background:var(--border);flex:none;cursor:pointer;padding:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw.on{background:var(--text)}.sw.on::after{transform:translateX(17px)}
+.pbtn{padding:6px 12px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);cursor:pointer;font-family:inherit}
+.pbtn.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
+.addr-cart{background:var(--card);border:1px solid var(--border);color:var(--text);margin:0 0 10px}
+.addr-card{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;margin-bottom:8px;border:1px solid var(--border);border-radius:12px;background:var(--card);cursor:pointer}
+.addr-card.sel{border:2px solid var(--primary);padding:10px 11px}
+.addr-card .rad{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);flex:none;margin-top:2px}
+.addr-card.sel .rad{border-color:var(--primary);background:radial-gradient(var(--primary) 45%,transparent 50%)}
+.addr-card .ab{flex:1;min-width:0;font-size:13px}.addr-card .ab div{font-size:12px;color:var(--text-dim);margin-top:2px;word-break:break-word}
+.addr-card .acts{display:flex;gap:2px;flex:none}.addr-card .acts button{background:none;border:none;color:var(--text-dim);font-size:15px;padding:4px 6px;cursor:pointer}
+.lrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 14px;margin-bottom:8px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.lrow::after{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--border)}
+.lrow.active{border:2px solid var(--primary);padding:12px 13px}.lrow.active::after{border-color:var(--primary);background:radial-gradient(var(--primary) 45%,transparent 50%)}
+.dv-row b{font-size:13px}.dv-tag{font-size:10px;font-weight:800;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--text-dim)}
+.dv-kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13px}.dv-kv span:first-child{color:var(--text-dim)}.dv-kv span:last-child{text-align:right;word-break:break-word}
 .help-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
 .help-chips button{padding:8px 12px;border-radius:18px;border:1px solid var(--primary);background:var(--card);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
 
@@ -1801,7 +1825,7 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
       </div>
     </div>
     
-    <button type="button" class="addr-bar" id="addrBar" onclick="openAddrSheet()"><span>📍</span><span class="t" id="addrBarText">Delivery address chunein</span><span>▾</span></button>
+    <button type="button" class="addr-bar" id="addrBar" onclick="openAddrSheet()"><span>📍</span><span class="t addr-text" id="addrBarText">Delivery address chunein</span><span>▾</span></button>
 
     
     <div style="position: relative; width: 100%; margin-bottom: 5px;">
@@ -1976,41 +2000,13 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
       <div id="settingsRecentGrid" class="recent-grid" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px;"></div>
     </div>
 
-    <div class="settings-section" style="padding:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div style="font-size:14px;font-weight:800;">🌐 Language / भाषा</div>
-      </div>
-      <div class="lang-toggle">
-        <button class="lang-btn" id="langBtnEn" onclick="setLanguage('en')">English</button>
-        <button class="lang-btn" id="langBtnHi" onclick="setLanguage('hi')">हिंदी</button>
-      </div>
-    </div>
-
-    <button class="btn-primary" style="background:var(--card); border:1px solid var(--border); color:var(--text); display:flex; align-items:center; gap:15px; margin-bottom:15px; padding:15px; text-align:left; border-radius:16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);" onclick="showScreen('help-bot')">
-      <span style="font-size:24px">💬</span>
-      <div><div style="font-size:16px; font-weight:800;">Help & Support</div><div style="font-size:13px;color:var(--text-dim)">Turant jawab, ya executive se chat</div></div>
-    </button>
-    <button class="btn-primary" style="background:var(--card); border:1px solid var(--border); color:var(--text); display:flex; align-items:center; gap:15px; margin-bottom:15px; padding:15px; text-align:left; border-radius:16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);" onclick="showScreen('contact')">
-      <span style="font-size:24px">🎧</span>
-      <div><div style="font-size:16px; font-weight:800;">Contact Us</div><div style="font-size:13px;color:var(--text-dim)">Call, WhatsApp, Email</div></div>
-    </button>
-    <button class="btn-primary" style="background:var(--card); border:1px solid var(--border); color:var(--text); display:flex; align-items:center; gap:15px; margin-bottom:15px; padding:15px; text-align:left; border-radius:16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);" onclick="toggleDarkMode()">
-      <span style="font-size:24px" id="custThemeIcon">🌙</span>
-      <div><div style="font-size:16px; font-weight:800;">Theme</div><div style="font-size:13px;color:var(--text-dim)">Switch Light/Dark Mode</div></div>
-    </button>
-    
-    
-    <button class="btn-primary" style="background:var(--card); border:1px solid var(--gold); color:var(--text); display:flex; align-items:center; gap:15px; margin-bottom:15px; padding:15px; text-align:left; border-radius:16px;" onclick="requestGlobalLocation()">
-      <span style="font-size:24px">📍</span>
-      <div><div style="font-size:16px; font-weight:800;">Share Location</div><div style="font-size:13px;color:var(--text-dim)" id="globalLocStatus">Tap to allow GPS</div></div>
-    </button>
-<div class="settings-section" style="padding:12px">
-      <div style="font-size:15px;font-weight:800;margin-bottom:8px">🔐 Permissions</div>
-      <div class="perm-row"><div><b style="font-size:13px">📍 Location</b><div style="font-size:11px;color:var(--text-dim)">Delivery ke liye location bhejna</div></div><button class="btn-small" style="flex:0;min-width:88px" id="perm-location" onclick="togglePermission('location')"></button></div>
-      <div class="perm-row"><div><b style="font-size:13px">🖼️ Gallery</b><div style="font-size:11px;color:var(--text-dim)">Pre-order aur review me photo chunna</div></div><button class="btn-small" style="flex:0;min-width:88px" id="perm-gallery" onclick="togglePermission('gallery')"></button></div>
-      <div class="perm-row"><div><b style="font-size:13px">🔔 Notifications</b><div style="font-size:11px;color:var(--text-dim)">Order update, naye product aur sale ki alert</div></div><button class="btn-small" style="flex:0;min-width:88px" id="perm-notify" onclick="togglePermission('notify')"></button></div>
-      <div style="font-size:11px;color:var(--text-dim);margin-top:6px">Ye is phone par app ki setting hai. Phone/browser ki permission browser settings se badalti hai.</div>
-    </div>
+    <div style="font-size:12px;font-weight:800;color:var(--text-dim);margin:4px 2px 8px;letter-spacing:.4px">ACCOUNT</div>
+    <button class="mrow" onclick="showScreen('addresses')"><span class="mi">📍</span><span class="mt"><b>Saved Addresses</b><small>Delivery address manage karein</small></span><span class="mc">›</span></button>
+    <button class="mrow" onclick="showScreen('permissions')"><span class="mi">🔐</span><span class="mt"><b>Permissions</b><small>Notification, location, gallery</small></span><span class="mc">›</span></button>
+    <button class="mrow" onclick="showScreen('language')"><span class="mi">🌐</span><span class="mt"><b>Language</b><small id="langRowSub">English</small></span><span class="mc">›</span></button>
+    <button class="mrow" onclick="showScreen('privacy-centre')"><span class="mi">🔒</span><span class="mt"><b>Privacy Centre</b><small>Policy, terms, delete account</small></span><span class="mc">›</span></button>
+    <button class="mrow" onclick="showScreen('help-bot')"><span class="mi">💬</span><span class="mt"><b>Help &amp; Support</b><small>Turant jawab, ya executive se chat</small></span><span class="mc">›</span></button>
+    <button class="mrow" onclick="showScreen('contact')"><span class="mi">🎧</span><span class="mt"><b>Contact Us</b><small>Call, WhatsApp, Email</small></span><span class="mc">›</span></button>
 
 <div class="settings-section" style="margin-top: 20px; border: 1px solid var(--border); text-align: center;">
       <h3 style="margin-bottom: 15px; color: var(--text);">💳 Pay via UPI / Scan QR</h3>
@@ -2021,6 +2017,7 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
       <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 15px;" id="accountUpiIdText"></div>
       <a id="downloadQrBtn" href="" download="QUMO_UPI_QR.png" class="btn-small" style="text-decoration: none; display: inline-block; padding: 10px 15px; background: var(--card2); color: var(--text); border-radius: 8px; font-weight: 700;">⬇️ Download QR</a>
     </div>
+    <button class="mrow" style="margin-top:14px" onclick="showScreen('devices')"><span class="mi">📱</span><span class="mt"><b>Manage Devices</b><small>Jahan aapka account login hai</small></span><span class="mc">›</span></button>
  </div>
 </div>
 
@@ -2048,22 +2045,17 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
     <div style="margin-top:30px; padding-top:20px; border-top:1px solid var(--border);">
       <button class="btn-primary" style="background:#dc2626; color:#fff; box-shadow:none;" onclick="handleLogout()">🚪 Logout</button>
       
-    <div style="display:flex; justify-content:space-between; margin-bottom:20px; margin-top:10px;">
-      <a href="terms.html" target="_blank" style="font-size:13px; color:var(--text); font-weight:700; text-decoration:underline;">Terms & Conditions</a>
-      <a href="privacy.html" target="_blank" style="font-size:13px; color:var(--text); font-weight:700; text-decoration:underline;">Privacy Policy</a>
-    </div>
-      <button class="btn-primary" style="background:#fff; border:1px solid #dc2626; color:#dc2626; box-shadow:none; margin-bottom:15px; padding:15px; border-radius:16px; font-weight:800;" onclick="openDeleteSheet()">
-      🗑️ Delete My Account
-    </button>
     </div>
   </div>
 </div>
 
 <div class="sheet-bg" id="addrSheet" onclick="if(event.target===this)closeAddrSheet()"><div class="sheet">
   <h3><span>Delivery address</span><button class="x" onclick="closeAddrSheet()">✕</button></h3>
+  <div id="addrSheetPick">
   <div id="addrSheetList"></div>
   <button class="sheet-row" onclick="useCurrentLocationAddress()">📍 <b>Use my current location</b></button>
   <button class="sheet-row" onclick="showSheetAddrForm()">➕ <b>Add new address</b></button>
+  </div>
   <div id="sheetAddrForm" style="display:none">
     <div id="sheetAddrHint" style="font-size:12px;color:var(--text-dim);margin-bottom:8px"></div>
     <input type="text" id="shName" placeholder="Full name" maxlength="60">
@@ -2074,6 +2066,11 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
     <input type="text" id="shLandmark" placeholder="Landmark (optional)" maxlength="100">
     <button class="btn-primary" style="background:var(--grad-fk);color:#fff" onclick="saveSheetAddress()">Save and deliver here</button>
   </div>
+</div></div>
+
+<div class="sheet-bg" id="devSheet" onclick="if(event.target===this)this.style.display='none'"><div class="sheet">
+  <h3><span>Device details</span><button class="x" onclick="document.getElementById('devSheet').style.display='none'">✕</button></h3>
+  <div id="devSheetBody"></div>
 </div></div>
 
 <div class="sheet-bg" id="deleteSheet" onclick="if(event.target===this)closeDeleteSheet()"><div class="sheet">
@@ -2341,12 +2338,15 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
 
 <div id="screen-cart" class="screen">
   <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>Cart</h2></div>
-  <div id="freeDeliveryBanner" style="display:none; background:var(--card); padding:15px; border-radius:12px; margin-bottom:15px; border:1px dashed var(--gold); text-align:center; box-shadow:var(--shadow-sm);">
-    <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:10px;" id="freeDeliveryText"></div>
-    <div style="width:100%; height:8px; background:var(--card2); border-radius:4px; overflow:hidden; margin-bottom:12px;">
+  <button type="button" class="addr-bar addr-cart" onclick="openAddrSheet()"><span>📍</span><span class="t addr-text">Delivery address chunein</span><span>▾</span></button>
+  <div id="freeDeliveryBanner" style="display:none; background:var(--card); padding:7px 10px; border-radius:10px; margin-bottom:8px; border:1px dashed var(--gold);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px">
+      <div style="font-size:12px; font-weight:700; color:var(--text); line-height:1.25" id="freeDeliveryText"></div>
+      <button class="btn-small" onclick="goToShopHome()" style="background:var(--grad-fk); color:#fff; border:none; padding:5px 10px; font-weight:800; width:auto; flex:none; border-radius:16px; font-size:11px; box-shadow:none;">+ Add Items</button>
+    </div>
+    <div style="width:100%; height:5px; background:var(--card2); border-radius:3px; overflow:hidden;">
       <div id="freeDeliveryProgress" style="height:100%; background:linear-gradient(90deg, #ff9800, #4caf50); width:0%; transition:width 0.3s ease;"></div>
     </div>
-    <button class="btn-small" onclick="goToShopHome()" style="background:var(--grad-fk); color:#fff; border:none; padding:10px 20px; font-weight:800; width:auto; border-radius:25px; font-size:13px; box-shadow:0 4px 10px rgba(236,123,165,0.3);">🛒 Add More Items</button>
   </div>
   <div id="cartList"></div>
   <div class="coupon-box"><input type="text" id="couponInput" placeholder="Coupon Code"><button class="btn-small" style="flex:0;padding:0 20px;background:var(--card);border:1px solid var(--border);color:var(--text);font-weight:800" onclick="applyCoupon()">Apply</button></div>
@@ -2368,25 +2368,54 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
 </div>
 
 <div id="screen-addresses" class="screen">
-  <div class="header"><button class="back-btn" onclick="goBack('checkout')">←</button><h2>My Addresses</h2></div>
-  <div id="addressesList"></div>
-  <button class="btn-primary" style="margin-top:15px;background:var(--card);border:1px solid var(--border);color:var(--text)" onclick="showAddAddressForm()">+ Add New Address</button>
-  <div id="addAddressForm" style="display:none;margin-top:20px">
-    <div class="settings-section">
-      <div class="input-group"><label>Full Name</label><input type="text" id="addrName"></div>
-      <div class="input-group"><label>Phone</label><input type="tel" id="addrPhone" maxlength="10"></div>
-      <div class="input-group"><label>Building</label><input type="text" id="addrBuilding"></div>
-      <div class="input-group"><label>Address</label><textarea id="addrText" rows="2"></textarea></div>
-      <div class="input-group"><label>Landmark</label><input type="text" id="addrLandmark"></div>
-      <button class="btn-primary" style="background:var(--grad-fk);color:#fff" onclick="saveNewAddress()">Save Address</button>
-    </div>
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Saved Addresses</h2></div>
+  <div class="form-container">
+    <button class="mrow" onclick="addrFromProfile('loc')"><span class="mi">📍</span><span class="mt"><b>Use my current location</b><small>GPS se address bharein</small></span><span class="mc">›</span></button>
+    <button class="mrow" onclick="addrFromProfile('new')"><span class="mi">➕</span><span class="mt"><b>Add new address</b></span><span class="mc">›</span></button>
+    <div id="addressesList" style="margin-top:12px"></div>
+    <div style="font-size:11px;color:var(--text-dim);margin-top:6px">Jis address par tick hai wahi delivery address hai. Dusra address chunne ke liye usse tap karein.</div>
+  </div>
+</div>
+
+<div id="screen-permissions" class="screen">
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Permissions</h2></div>
+  <div class="form-container">
+    <div class="mrow" style="cursor:default"><span class="mi">🔔</span><span class="mt"><b>Notifications</b><small>Order update, naye product, sale</small></span><button class="sw" id="perm-notify" onclick="togglePermission('notify')" aria-label="Notifications"></button></div>
+    <div class="mrow" style="cursor:default"><span class="mi">📍</span><span class="mt"><b>Location</b><small>Delivery ke liye location bhejna</small></span><button class="sw" id="perm-location" onclick="togglePermission('location')" aria-label="Location"></button></div>
+    <div class="mrow" style="cursor:default"><span class="mi">🖼️</span><span class="mt"><b>Gallery</b><small>Pre-order aur review me photo chunna</small></span><button class="sw" id="perm-gallery" onclick="togglePermission('gallery')" aria-label="Gallery"></button></div>
+    <button class="mrow" onclick="requestGlobalLocation()"><span class="mi">📍</span><span class="mt"><b>Share my location now</b><small id="globalLocStatus">Tap to allow GPS</small></span><span class="mc">›</span></button>
+    <div style="font-size:11px;color:var(--text-dim);margin-top:6px">Ye is phone par app ki setting hai. Phone ya browser ki permission uski settings se badalti hai.</div>
+  </div>
+</div>
+
+<div id="screen-language" class="screen">
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Language</h2></div>
+  <div class="form-container">
+    <button class="lrow lang-btn" id="langBtnEn" onclick="setLanguage('en')">English</button>
+    <button class="lrow lang-btn" id="langBtnHi" onclick="setLanguage('hi')">हिंदी</button>
+  </div>
+</div>
+
+<div id="screen-privacy-centre" class="screen">
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Privacy Centre</h2></div>
+  <div class="form-container">
+    <a class="mrow" href="privacy.html" target="_blank" style="text-decoration:none"><span class="mi">🔒</span><span class="mt"><b>Privacy Policy</b></span><span class="mc">›</span></a>
+    <a class="mrow" href="terms.html" target="_blank" style="text-decoration:none"><span class="mi">📝</span><span class="mt"><b>Terms &amp; Conditions</b></span><span class="mc">›</span></a>
+    <button class="mrow danger" onclick="openDeleteSheet()"><span class="mi">🗑️</span><span class="mt"><b>Delete Account</b><small>Profile, cart, wishlist aur address hat jayenge</small></span><span class="mc">›</span></button>
+  </div>
+</div>
+
+<div id="screen-devices" class="screen">
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Manage Devices</h2></div>
+  <div class="form-container">
+    <div id="devicesList"><div class="loading-row">Loading...</div></div>
+    <div style="font-size:11px;color:var(--text-dim);margin-top:6px">Kisi device par aapka account khula hai to yahan dikhega. Pehchan na aaye to us device ko log out kar dein.</div>
   </div>
 </div>
 
 <div id="screen-checkout" class="screen">
   <div class="header"><button class="back-btn" onclick="goBack('cart')">←</button><h2>Checkout</h2></div>
   <div class="form-container">
-    <button onclick="showScreen('addresses')" style="width:100%;margin-bottom:15px;background:var(--card2);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">📋 Manage Addresses</button>
     <div class="input-group" id="savedAddressGroup" style="display:none"><label>Saved Address</label><select id="chkSavedAddress" onchange="fillSavedAddress(this.value)"><option value="">-- Select --</option></select></div>
     <div class="input-group"><label>Full Name</label><input type="text" id="chkName"></div>
     <div class="input-group"><label>Phone</label><input type="tel" id="chkPhone" maxlength="10"></div>
@@ -2851,6 +2880,7 @@ function applyLanguage(){
   const enBtn = document.getElementById('langBtnEn'); const hiBtn = document.getElementById('langBtnHi');
   if(enBtn) enBtn.classList.toggle('active', currentLang==='en');
   if(hiBtn) hiBtn.classList.toggle('active', currentLang==='hi');
+  const ls=document.getElementById('langRowSub'); if(ls) ls.textContent=currentLang==='hi'?'हिंदी':'English';
 }
 function setLanguage(lang){ currentLang = lang; localStorage.setItem('lang', lang); applyLanguage(); }
 
@@ -3102,7 +3132,7 @@ function renderNewArrivalsAndHot(){
     else { hotSec.style.display = 'block'; hotGrid.innerHTML = hotItems.map(c => { const img = (c.photoUrls && c.photoUrls.length > 0) ? c.photoUrls[0] : c.photoUrl; return `<div class="recent-card" onclick="openProductDetails('${c.id}')"><img src="${optImg(img,200)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;">₹${getEffectivePrice(c)} 🔥${c.views||0}</p></div>`; }).join(''); }
   }
 }
-const CN_SCREENS=new Set(['shop','filters','watchlist','customer-settings','profile-details','help-bot','customer-chat','contact','product-details','order-detail','preorder','my-preorders','cart','addresses','checkout','orders']);
+const CN_SCREENS=new Set(['shop','filters','watchlist','customer-settings','profile-details','help-bot','customer-chat','contact','product-details','order-detail','preorder','my-preorders','cart','addresses','checkout','orders','permissions','language','privacy-centre','devices']);
 let navNoPush=false, navIgnore=0;
 function noPush(fn){ navNoPush=true; try{ return fn() } finally{ navNoPush=false } }
 function resetBack(){ const n=backStack.length; backStack.length=0; if(n){ navIgnore=1; history.go(-n) } }
@@ -3151,10 +3181,14 @@ const nav = document.getElementById('bottomNav');
   if(name==='orders'){loadCustomerOrders();updateRewardsDisplay();renderAdsCarousel()}
   if(name==='preorder'){ loadPreSavedAddresses().then(()=>useSelectedAddress('pre')); }
   if(name==='help-bot')startHelpBot();
-  if(name==='customer-settings')renderPermissions();
+  if(name==='customer-settings'){renderPermissions();applyLanguage()}
   if(name==='shop')loadAddressBook();
   if(name==='my-preorders')loadMyPreOrders();
   if(name==='addresses')renderAddressesScreen();
+  if(name==='permissions'){renderPermissions();updateGlobalLocStatus()}
+  if(name==='language')applyLanguage();
+  if(name==='devices')renderDevices();
+  if(name==='cart'&&!addrBook.length)loadAddressBook();
   if(name==='watchlist'){renderWatchlistGrid()}
   if(name==='admin-orders')loadAdminOrders();
   if(name==='admin-riders')openRidersScreen();
@@ -3824,7 +3858,7 @@ onAuthStateChanged(auth,async(user)=>{
   listenCategories();listenConfig();listenCoupons();listenAds();
   if(isAdminUser){showScreen('admin');renderAdminCategories();fixMissingCreatedAt();watchSettlements();watchPendingBadges();adminPushInit();startAdminSession()}
   else{listenCart();listenWatchlist();showScreen('shop');try{await Promise.all([initUserRewards().then(checkFirstOrderBonus),loadMyStockAlerts()])}catch(e){console.log(e)}
-    setTimeout(()=>{maybeAskPermissions(); syncPush()},1200);
+    setTimeout(()=>{maybeAskPermissions(); syncPush(); registerDevice()},1200);
     if(new URLSearchParams(location.search).get('admin')==='1') setTimeout(()=>showScreen('login'),300)}
   setTimeout(()=>checkDeepLink(), 1500);
 });
@@ -3981,7 +4015,63 @@ async function removeAdminSession(k){
   if(!confirm(mine?'Is device se admin logout karein?':'Is admin ko logout kar dein?')) return;
   try{ await setDoc(doc(db,'settings','adminSessions'),{[k]:{...(adminSessData[k]||{}),gone:true,at:serverTimestamp()}},{merge:true}); if(!mine) showToast('✅ Admin logout kar diya') }catch(e){alert('Error: '+friendlyErr(e))}
 }
+
+function devId(){ let d=''; try{d=localStorage.getItem('qumo_dev')||''}catch(e){} if(!d){ d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); try{localStorage.setItem('qumo_dev',d)}catch(e){} } return d }
+function devInfo(){
+  const ua=navigator.userAgent||''; let os='Unknown',model='';
+  if(/iPhone/.test(ua)){os='iOS';model='iPhone'} else if(/iPad/.test(ua)){os='iPadOS';model='iPad'}
+  else if(/Android/.test(ua)){os='Android';const m=ua.match(/Android [\d.]+; ([^;)]+)/);model=m?m[1].replace(/ Build.*/,'').trim():'Android phone'}
+  else if(/Windows/.test(ua)){os='Windows';model='Windows PC'} else if(/Mac OS X|Macintosh/.test(ua)){os='macOS';model='Mac'} else if(/Linux/.test(ua)){os='Linux';model='Linux PC'}
+  let br='Browser'; if(/Edg\//.test(ua))br='Edge'; else if(/OPR\//.test(ua))br='Opera'; else if(/SamsungBrowser/.test(ua))br='Samsung Internet'; else if(/FxiOS|Firefox/.test(ua))br='Firefox'; else if(/CriOS|Chrome/.test(ua))br='Chrome'; else if(/Safari/.test(ua))br='Safari';
+  let app=false; try{app=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){}
+  return {name:String(model||os).slice(0,60),os,browser:br,mode:app?'App':'Browser',screen:(screen.width||0)+'x'+(screen.height||0),lang:String(navigator.language||'').slice(0,12),tz:String((Intl.DateTimeFormat().resolvedOptions().timeZone)||'').slice(0,40)};
+}
+async function registerDevice(){
+  if(!currentUid||isAdminUser) return;
+  const uid=currentUid, id=devId();
+  try{
+    const ref=doc(db,'users',uid,'devices',id), snap=await getDoc(ref); if(uid!==currentUid) return;
+    if(snap.exists()&&snap.data().revoked){ try{await deleteDoc(ref)}catch(e){} await signOut(auth); alert('Is device se aapka account log out kar diya gaya hai.'); return }
+    const now=Date.now(); let last=0; try{last=Number(localStorage.getItem('qumo_devw_'+uid)||0)}catch(e){}
+    if(!snap.exists()||now-last>2*3600*1000){
+      await setDoc(ref,{...devInfo(),firstSeen:snap.exists()?(snap.data().firstSeen||now):now,lastActive:now,revoked:false},{merge:true});
+      try{localStorage.setItem('qumo_devw_'+uid,String(now))}catch(e){}
+    }
+  }catch(e){console.log('device',e)}
+}
+let devCache=[];
+function devAgo(t){ const m=Math.floor((Date.now()-t)/60000); if(m<5)return 'Abhi active'; if(m<60)return m+' min pehle'; const h=Math.floor(m/60); if(h<24)return h+' ghante pehle'; const d=Math.floor(h/24); return d+' din pehle' }
+function devDate(t){ return t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'-' }
+async function renderDevices(){
+  const box=document.getElementById('devicesList'); if(!box||!currentUid) return;
+  box.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i></div>';
+  try{
+    await registerDevice();
+    const snap=await getDocs(collection(db,'users',currentUid,'devices'));
+    devCache=snap.docs.map(d=>({id:d.id,...d.data()})).filter(d=>!d.revoked).sort((a,b)=>(b.lastActive||0)-(a.lastActive||0));
+  }catch(e){ box.innerHTML='<div class="loading-row">Devices load nahi hue</div>'; return }
+  const me=devId();
+  if(!devCache.length){ box.innerHTML='<div class="loading-row">Koi device nahi mila</div>'; return }
+  box.innerHTML=devCache.map((d,n)=>`<button class="mrow dv-row" onclick="openDevice(${n})"><span class="mi">${/Android|iOS|iPadOS/.test(d.os||'')?'📱':'💻'}</span><span class="mt"><b>${escapeHtml(d.name||'Device')}${d.id===me?'<span class="dv-tag">This device</span>':''}</b><small>${escapeHtml(d.browser||'')} · ${d.id===me?'Abhi active':escapeHtml(devAgo(d.lastActive||0))}</small></span><span class="mc">›</span></button>`).join('');
+}
+function openDevice(n){
+  const d=devCache[n]; if(!d) return; const me=d.id===devId();
+  const kv=(k,v)=>`<div class="dv-kv"><span>${k}</span><span>${escapeHtml(String(v||'-'))}</span></div>`;
+  document.getElementById('devSheetBody').innerHTML=
+    kv('Device',d.name)+kv('System',d.os)+kv('Browser',d.browser)+kv('Opened in',d.mode)+kv('Screen',d.screen)+kv('Language',d.lang)+kv('Time zone',d.tz)+kv('First login',devDate(d.firstSeen))+kv('Last active',me?'Abhi':devDate(d.lastActive))
+    +`<button class="btn-primary" style="margin-top:14px;background:#dc2626;color:#fff;box-shadow:none" onclick="logoutDevice(${n})">${me?'Log out from this device':'Log out this device'}</button>`;
+  document.getElementById('devSheet').style.display='flex';
+}
+async function logoutDevice(n){
+  const d=devCache[n]; if(!d) return;
+  if(d.id===devId()){ document.getElementById('devSheet').style.display='none'; return handleLogout() }
+  if(!confirm('Is device ko log out karein?')) return;
+  try{ await setDoc(doc(db,'users',currentUid,'devices',d.id),{revoked:true},{merge:true}); showToast('✅ Device log out ke liye mark ho gaya'); document.getElementById('devSheet').style.display='none'; renderDevices() }
+  catch(e){ alert('Error: '+friendlyErr(e)) }
+}
+
 async function handleLogout(){
+  try{ if(!isAdminUser&&auth.currentUser) await Promise.race([deleteDoc(doc(db,'users',auth.currentUser.uid,'devices',devId())),new Promise(r=>setTimeout(r,2000))]) }catch(e){}
   if(isAdminUser&&adminSid){ clearInterval(adminHeartbeat); try{ await Promise.race([setDoc(doc(db,'settings','adminSessions'),{['s_'+adminSid]:{...(adminSessData['s_'+adminSid]||{}),gone:true,at:serverTimestamp()}},{merge:true}),new Promise(r=>setTimeout(r,2500))]) }catch(e){} }try{await Promise.race([deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)),new Promise(r=>setTimeout(r,2500))])}catch(e){} await signOut(auth)}
   async function deleteCustomerAccount() {
     const picked=document.querySelector('input[name="delReason"]:checked');
@@ -4279,8 +4369,8 @@ function watchPendingBadges(){
 function pendLine(n,what){ return n>0?`<div style="background:var(--danger);color:#fff;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;margin-bottom:10px;text-align:center">⏳ ${n} ${what} ka jawab baaki hai</div>`:''; }
 async function disablePush(){ try{ localStorage.setItem('perm_notify','off') }catch(e){} try{ if(auth.currentUser) await deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)) }catch(e){} }
 function renderPermissions(){
-  const nb=document.getElementById('perm-notify'); if(nb){const on=notifyOn();nb.textContent=on?'✓ Allowed':'✕ Denied';nb.style.background=on?'var(--success)':'var(--card2)';nb.style.color=on?'#fff':'var(--text)'}
-  ['location','gallery'].forEach(k=>{const b=document.getElementById('perm-'+k);if(!b)return;const on=permAllowed(k);b.textContent=on?'✓ Allowed':'✕ Denied';b.style.background=on?'var(--success)':'var(--card2)';b.style.color=on?'#fff':'var(--text)'});
+  const nb=document.getElementById('perm-notify'); if(nb) nb.classList.toggle('on',notifyOn());
+  ['location','gallery'].forEach(k=>{const b=document.getElementById('perm-'+k);if(b)b.classList.toggle('on',!!permAllowed(k))});
 }
 function permAskedKey(){ return 'perm_asked_'+(currentUid||'') }
 function maybeAskPermissions(){
@@ -4289,7 +4379,7 @@ function maybeAskPermissions(){
 }
 function closePermSheet(){ try{localStorage.setItem(permAskedKey(),'1')}catch(e){} const el=document.getElementById('permSheet'); if(el) el.style.display='none'; renderPermissions(); }
 async function permSheetSet(k,on){
-  const mark=()=>{ const y=document.getElementById('ps-'+k+'-y'),n=document.getElementById('ps-'+k+'-n'); if(y){y.style.background=on?'var(--success)':'';y.style.color=on?'#fff':''} if(n){n.style.background=on?'':'var(--danger,#e53935)';n.style.color=on?'':'#fff'} };
+  const mark=()=>{ const y=document.getElementById('ps-'+k+'-y'),n=document.getElementById('ps-'+k+'-n'); if(y)y.classList.toggle('sel',!!on); if(n)n.classList.toggle('sel',!on); };
   if(k==='notify'){
     if(!on){ await disablePush(); mark(); return; }
     if('Notification' in window&&Notification.permission==='denied'){ notifyBlockedHelp(); return; }
@@ -4356,9 +4446,8 @@ function selectedAddress(){
 }
 function addressLine(a){ return [a.building,a.address,a.landmark,a.pincode].filter(Boolean).join(', '); }
 function renderAddrBar(){
-  const el=document.getElementById('addrBarText'); if(!el) return;
-  const a=selectedAddress();
-  el.textContent=a?`Deliver to ${a.name||''} · ${addressLine(a)}`:'Delivery address chunein';
+  const a=selectedAddress(); const tx=a?`Deliver to ${a.name||''} · ${addressLine(a)}`:'Delivery address chunein';
+  document.querySelectorAll('.addr-text').forEach(el=>{el.textContent=tx});
 }
 async function loadAddressBook(){
   if(!currentUid){addrBook=[];renderAddrBar();return}
@@ -4372,12 +4461,31 @@ function renderAddrSheet(){
 }
 async function openAddrSheet(){
   if(!currentUid) return alert('Pehle login karein');
+  addrProfileMode=false; editAddrId=null; document.getElementById('addrSheetPick').style.display='block';
   document.getElementById('sheetAddrForm').style.display='none';
   document.getElementById('addrSheet').style.display='flex';
   renderAddrSheet(); await loadAddressBook(); renderAddrSheet();
 }
-function closeAddrSheet(){ document.getElementById('addrSheet').style.display='none'; }
-function chooseAddress(n){ const a=addrBook[n]; if(!a)return; rememberAddress(a.id); closeAddrSheet(); showToast('📍 Address set ho gaya'); }
+let addrProfileMode=false, editAddrId=null;
+function closeAddrSheet(){ document.getElementById('addrSheet').style.display='none'; editAddrId=null; addrProfileMode=false; }
+function afterAddrChange(){ const act=document.querySelector('.screen.active'); const id=act?act.id:''; if(id==='screen-addresses') renderAddressesScreen(true); else if(id==='screen-checkout') useSelectedAddress('chk'); else if(id==='screen-preorder') useSelectedAddress('pre'); }
+function addrFromProfile(mode){
+  if(!currentUid) return alert('Pehle login karein');
+  if(mode==='loc'&&!ensureLocationOn()) return;
+  addrProfileMode=true; editAddrId=null;
+  document.getElementById('addrSheetPick').style.display='none';
+  document.getElementById('sheetAddrForm').style.display='none';
+  document.getElementById('addrSheet').style.display='flex';
+  if(mode==='loc') useCurrentLocationAddress(); else showSheetAddrForm();
+}
+function editAddress(n){
+  const a=addrBook[n]; if(!a) return;
+  addrProfileMode=true; editAddrId=a.id;
+  document.getElementById('addrSheetPick').style.display='none';
+  document.getElementById('addrSheet').style.display='flex';
+  showSheetAddrForm(a);
+}
+function chooseAddress(n){ const a=addrBook[n]; if(!a)return; rememberAddress(a.id); closeAddrSheet(); afterAddrChange(); showToast('📍 Address set ho gaya'); }
 function showSheetAddrForm(prefill){
   const f=prefill||{};
   ['Name','Phone','Building','Address','Pincode','Landmark'].forEach(k=>document.getElementById('sh'+k).value=f[k.toLowerCase()]||'');
@@ -4388,7 +4496,7 @@ async function useCurrentLocationAddress(){
   if(!ensureLocationOn())return;
   showLoading(); let pos;
   try{pos=await getAppPosition({timeout:15000,enableHighAccuracy:true})}
-  catch(e){hideLoading();return alert('❌ Location nahi mili. Browser me location Allow karein.')}
+  catch(e){hideLoading(); if(addrProfileMode) closeAddrSheet(); return alert('❌ Location nahi mili. Browser me location Allow karein.')}
   userSavedLat=pos.coords.latitude;userSavedLng=pos.coords.longitude;
   const f={hint:'Location mil gayi. Address check karke baaki jaankari bharein.'};
   try{
@@ -4414,7 +4522,11 @@ async function saveSheetAddress(){
   if(!a.name||!a.address) return alert('Naam aur address zaroori hai');
   if(!/^\d{10}$/.test(a.phone)) return alert('10 digit phone daalein');
   if(a.pincode&&!/^\d{6}$/.test(a.pincode)) return alert('6 digit pincode daalein');
-  try{await saveAddressOnce(a);closeAddrSheet();showToast('✅ Address save ho gaya')}catch(e){alert('Error: '+friendlyErr(e))}
+  try{
+    if(editAddrId){ const id=editAddrId; await setDoc(doc(db,'users',currentUid,'addresses',id),a); await loadAddressBook(); rememberAddress(id) }
+    else await saveAddressOnce(a);
+    closeAddrSheet(); afterAddrChange(); showToast('✅ Address save ho gaya')
+  }catch(e){alert('Error: '+friendlyErr(e))}
 }
 async function useSelectedAddress(prefix){
   await loadAddressBook(); const a=selectedAddress();
@@ -4492,7 +4604,7 @@ async function helpAnswer(q){
   if(/wishlist|favourite|favorite|pasand|heart/.test(t)) return 'Product ke 🤍 par tap karein — wo Wishlist me save ho jayega.';
   if(/out of stock|stock|notify|kab aayega/.test(t)&&!helpFindProducts(t).length) return 'Out of stock product par "🔔 Notify Me" dabayein — stock aate hi aapko notification milegi.';
   if(/language|bhasha|hindi|english/.test(t)) return 'Profile me Language option se English ya हिंदी chun sakte hain.';
-  if(/dark|theme|light mode/.test(t)) return 'Profile me dark mode ka toggle hai.';
+  if(/dark|theme|light mode/.test(t)) return 'App ka theme fixed hai, badalne ka option nahi hai.';
   if(/delete.*account|account.*delete|account band/.test(t)) return 'Profile ke neeche "Delete Account" hai (laal button). Delete karne se aapka data hat jata hai, isliye soch samajh kar dabayein.';
   if(/login|logout|sign|google|account/.test(t)) return 'Login Google se hota hai. Profile > Profile Details me apna naam/phone badal sakte hain. Logout Profile ke neeche laal button se.';
   if(/cod|cash on|upi|payment method|kaise pay|pay kaise/.test(t)&&!/status|kata|refund|nahi hua/.test(t)) return 'Cash on Delivery aur UPI dono ka option checkout par aata hai (kuch products sirf online/prepaid hote hain). UPI se pay karne ke baad admin payment verify karta hai.';
@@ -6532,10 +6644,14 @@ function fillPreSavedAddress(v){
   document.getElementById('preLandmark').value=a.landmark||'';
   if(document.getElementById('prePincode')) document.getElementById('prePincode').value = a.pincode || '';
 }
-  async function renderAddressesScreen(){const list=document.getElementById('addressesList');list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';const snap=await getDocs(collection(db,'users',currentUid,'addresses'));if(snap.empty){list.innerHTML='<div class="loading-row">No addresses</div>';return}let h='';snap.forEach(d=>{const a=d.data();h+=`<div class="address-item"><button class="addr-del" onclick="deleteAddress('${d.id}')">🗑️</button><div class="addr-name">${escapeHtml(a.name)}</div><div class="addr-text">${escapeHtml(a.phone)}<br>${escapeHtml((a.building||'')+(a.building?', ':'')+a.address)}</div></div>`});list.innerHTML=h}
-function showAddAddressForm(){document.getElementById('addAddressForm').style.display='block';document.getElementById('addAddressForm').scrollIntoView({behavior:'smooth'})}
-async function saveNewAddress(){const n=document.getElementById('addrName').value.trim(),p=document.getElementById('addrPhone').value.trim(),b=document.getElementById('addrBuilding').value.trim(),a=document.getElementById('addrText').value.trim(),l=document.getElementById('addrLandmark').value.trim();if(!n||!p||!a){alert('Required fields');return}if(!/^\d{10}$/.test(p)){alert('10 digit phone');return}await setDoc(doc(db,'users',currentUid,'addresses',Date.now().toString()),{name:n,phone:p,building:b,address:a,landmark:l});await loadAddressBook();alert('✅ Saved!');['addrName','addrPhone','addrBuilding','addrText','addrLandmark'].forEach(id=>document.getElementById(id).value='');document.getElementById('addAddressForm').style.display='none';renderAddressesScreen()}
-async function deleteAddress(id){if(!confirm('Delete?'))return;await deleteDoc(doc(db,'users',currentUid,'addresses',id));await loadAddressBook();renderAddressesScreen()}
+async function renderAddressesScreen(local){
+  const list=document.getElementById('addressesList'); if(!list) return;
+  if(!local){ if(!addrBook.length) list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i></div>'; await loadAddressBook(); }
+  if(!addrBook.length){ list.innerHTML='<div class="loading-row">Abhi koi saved address nahi hai</div>'; return }
+  const sel=selectedAddress();
+  list.innerHTML=addrBook.map((a,n)=>`<div class="addr-card ${sel&&sel.id===a.id?'sel':''}" onclick="chooseAddress(${n})"><span class="rad"></span><div class="ab"><b>${escapeHtml(a.name||'')}</b> · ${escapeHtml(a.phone||'')}<div>${escapeHtml(addressLine(a))}</div></div><div class="acts"><button onclick="event.stopPropagation();editAddress(${n})" aria-label="Edit">✏️</button><button onclick="event.stopPropagation();deleteAddress('${a.id}')" aria-label="Delete">🗑️</button></div></div>`).join('');
+}
+async function deleteAddress(id){if(!confirm('Delete?'))return;await deleteDoc(doc(db,'users',currentUid,'addresses',id));await loadAddressBook();renderAddressesScreen(true)}
 
 function onOrdSearch(v){ ordSearch=String(v||'').trim().toLowerCase(); ['ordSearchN','ordSearchP'].forEach(id=>{const e=document.getElementById(id);if(e&&e.value!==v)e.value=v}); renderCustomerOrders(); clearTimeout(ordSearchT); ordSearchT=setTimeout(()=>{ if(document.getElementById('screen-my-preorders').classList.contains('active')) loadMyPreOrders() },250); }
 function ordMatch(o){ if(!ordSearch) return true; const parts=[o.orderCode,o.status,o.id,o.description,o.paymentMethod,(o.items||[]).map(i=>i.name).join(' ')]; return parts.join(' ').toLowerCase().includes(ordSearch); }
@@ -7281,7 +7397,7 @@ const allHtmlFunctions = {
     openFilterScreen, closeFilterScreen, applyFilters, clearTempFilters, startVoiceSearch, 
     buyNowDetails, addToCartDetails, toggleCartFromCard, removeCartItem, updateCartQty, openCheckout, submitOrder,
     applyCoupon, removeCoupon, calculateRedemption, useMaxPoints, calculateWalletRedemption, useMaxWallet,
-    selectPaymentMethod, fillSavedAddress, showAddAddressForm, saveNewAddress, deleteAddress, lookupPincodeDebounced,
+    selectPaymentMethod, fillSavedAddress, openDevice, logoutDevice, addrFromProfile, editAddress, deleteAddress, lookupPincodeDebounced,
     openReviewForProduct, quickAddToCart, sharePreOrderLocation, shareOrderLocation, openLiveMap, closeLiveMap, shareReferralCode, showTierInfo, goToAd, deleteReview, viewCustomerOrders, loadMoreAdminOrders,
     loadMoreCategories, toggleWatchlist, toggleWatchlistDetails, shareProduct, shareProductCard, openReviewForm, closeReviewForm,
     submitReview, openQAForm, closeQAForm, submitQA, openSizeGuide, closeSizeGuide, validateSizeColor,
@@ -7392,9 +7508,9 @@ setTimeout(() => {
   <div style="background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));">
     <div style="font-size:17px;font-weight:800;margin-bottom:4px">🔐 App permissions</div>
     <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Ye sirf ek baar poochha jayega. Baad me Account &gt; Permissions se badal sakte hain.</div>
-    <div class="perm-row"><div><b style="font-size:13px">🔔 Notifications</b><div style="font-size:11px;color:var(--text-dim)">Order status, naye product aur sale</div></div><div style="display:flex;gap:6px"><button class="btn-small" style="flex:0" id="ps-notify-y" onclick="permSheetSet('notify',true)">Allow</button><button class="btn-small" style="flex:0" id="ps-notify-n" onclick="permSheetSet('notify',false)">Deny</button></div></div>
-    <div class="perm-row"><div><b style="font-size:13px">📍 Location</b><div style="font-size:11px;color:var(--text-dim)">Delivery ke liye</div></div><div style="display:flex;gap:6px"><button class="btn-small" style="flex:0" id="ps-location-y" onclick="permSheetSet('location',true)">Allow</button><button class="btn-small" style="flex:0" id="ps-location-n" onclick="permSheetSet('location',false)">Deny</button></div></div>
-    <div class="perm-row"><div><b style="font-size:13px">🖼️ Gallery</b><div style="font-size:11px;color:var(--text-dim)">Review/pre-order photo</div></div><div style="display:flex;gap:6px"><button class="btn-small" style="flex:0" id="ps-gallery-y" onclick="permSheetSet('gallery',true)">Allow</button><button class="btn-small" style="flex:0" id="ps-gallery-n" onclick="permSheetSet('gallery',false)">Deny</button></div></div>
+    <div class="perm-row"><div><b style="font-size:13px">🔔 Notifications</b><div style="font-size:11px;color:var(--text-dim)">Order status, naye product aur sale</div></div><div style="display:flex;gap:6px"><button class="pbtn" id="ps-notify-y" onclick="permSheetSet('notify',true)">Allow</button><button class="pbtn" id="ps-notify-n" onclick="permSheetSet('notify',false)">Deny</button></div></div>
+    <div class="perm-row"><div><b style="font-size:13px">📍 Location</b><div style="font-size:11px;color:var(--text-dim)">Delivery ke liye</div></div><div style="display:flex;gap:6px"><button class="pbtn" id="ps-location-y" onclick="permSheetSet('location',true)">Allow</button><button class="pbtn" id="ps-location-n" onclick="permSheetSet('location',false)">Deny</button></div></div>
+    <div class="perm-row"><div><b style="font-size:13px">🖼️ Gallery</b><div style="font-size:11px;color:var(--text-dim)">Review/pre-order photo</div></div><div style="display:flex;gap:6px"><button class="pbtn" id="ps-gallery-y" onclick="permSheetSet('gallery',true)">Allow</button><button class="pbtn" id="ps-gallery-n" onclick="permSheetSet('gallery',false)">Deny</button></div></div>
     <button class="btn-primary" style="margin-top:12px" onclick="closePermSheet()">Done</button>
   </div>
 </div>
