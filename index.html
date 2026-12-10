@@ -1314,6 +1314,22 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
 #blockModal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999998;display:none;align-items:center;justify-content:center;padding:20px}
 #blockModal .bm-box{background:var(--card,#fff);color:var(--text,#212529);border-radius:18px;max-width:400px;width:100%;padding:20px}
 #blockModal select,#blockModal input{width:100%;padding:11px;margin:6px 0 12px;border-radius:10px;border:1px solid var(--border,#e2e8f0);background:var(--card2,#f8fafc);color:var(--text,#212529);font-size:14px}
+#navGlass{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:40px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(236,123,165,.24));border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(236,123,165,.38),inset 0 1px 0 #fff;transition:transform .32s cubic-bezier(.2,.9,.3,1.15),width .32s cubic-bezier(.2,.9,.3,1.15);pointer-events:none;z-index:0;will-change:transform}
+#navGlass.drag{transition:none;transform-origin:center}
+body:not(.light) #navGlass{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(236,123,165,.28));border-color:rgba(255,255,255,.3);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+.bottom-nav{touch-action:none!important}
+.bottom-nav .nav-item{z-index:1}
+.bottom-nav .nav-item.active,.bottom-nav .nav-item.active:hover{background:none!important;padding:0!important;margin:0!important}
+.bottom-nav .nav-item.hv{color:#EC7BA5}
+.heart-btn.pop,#detailLikeBtn.pop{animation:hpop .38s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes hpop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.nav-item.bump .nav-icon{animation:bump .4s ease}
+@keyframes bump{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-6px) scale(1.2)}}
+.product-card,.mrow,.btn-primary,.btn-small{transition:transform .15s ease,box-shadow .2s ease}
+.product-card:active,.mrow:active{transform:scale(.98)}
+.btn-primary:active,.btn-small:active{transform:scale(.97)}
+.price-drop{position:absolute;left:6px;bottom:6px;background:#16a34a;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:10px;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.cart-eta{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text);background:var(--card2);border-radius:10px;padding:6px 10px;margin-bottom:8px}
 </style>
 </head>
 <body class="light">
@@ -2005,6 +2021,7 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
     <button class="mrow" onclick="showScreen('permissions')"><span class="mi">🔐</span><span class="mt"><b>Permissions</b><small>Notification, location, gallery</small></span><span class="mc">›</span></button>
     <button class="mrow" onclick="showScreen('language')"><span class="mi">🌐</span><span class="mt"><b>Language</b><small id="langRowSub">English</small></span><span class="mc">›</span></button>
     <button class="mrow" onclick="showScreen('privacy-centre')"><span class="mi">🔒</span><span class="mt"><b>Privacy Centre</b><small>Policy, terms, delete account</small></span><span class="mc">›</span></button>
+    <button class="mrow" onclick="showScreen('devices')"><span class="mi">📱</span><span class="mt"><b>Manage Devices</b><small id="devRowSub">Jahan aapka account login hai</small></span><span class="mc">›</span></button>
     <button class="mrow" onclick="showScreen('help-bot')"><span class="mi">💬</span><span class="mt"><b>Help &amp; Support</b><small>Turant jawab, ya executive se chat</small></span><span class="mc">›</span></button>
     <button class="mrow" onclick="showScreen('contact')"><span class="mi">🎧</span><span class="mt"><b>Contact Us</b><small>Call, WhatsApp, Email</small></span><span class="mc">›</span></button>
 
@@ -2017,7 +2034,6 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
       <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 15px;" id="accountUpiIdText"></div>
       <a id="downloadQrBtn" href="" download="QUMO_UPI_QR.png" class="btn-small" style="text-decoration: none; display: inline-block; padding: 10px 15px; background: var(--card2); color: var(--text); border-radius: 8px; font-weight: 700;">⬇️ Download QR</a>
     </div>
-    <button class="mrow" style="margin-top:14px" onclick="showScreen('devices')"><span class="mi">📱</span><span class="mt"><b>Manage Devices</b><small>Jahan aapka account login hai</small></span><span class="mc">›</span></button>
  </div>
 </div>
 
@@ -2339,6 +2355,7 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
 <div id="screen-cart" class="screen">
   <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>Cart</h2></div>
   <button type="button" class="addr-bar addr-cart" onclick="openAddrSheet()"><span>📍</span><span class="t addr-text">Delivery address chunein</span><span>▾</span></button>
+  <div class="cart-eta" id="cartEta" style="display:none"></div>
   <div id="freeDeliveryBanner" style="display:none; background:var(--card); padding:7px 10px; border-radius:10px; margin-bottom:8px; border:1px dashed var(--gold);">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px">
       <div style="font-size:12px; font-weight:700; color:var(--text); line-height:1.25" id="freeDeliveryText"></div>
@@ -2472,6 +2489,7 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
 <div id="printArea" style="display:none"></div>
 
 <div id="bottomNav" class="bottom-nav">
+  <span id="navGlass"></span>
   <button class="nav-item active" data-screen="shop" onclick="goToShopHome()">
     <span class="nav-icon" style="font-size: 24px;">🏠</span>
     <span id="navShopLabel">Shop</span>
@@ -2660,7 +2678,7 @@ document.addEventListener('selectstart',e=>{ if(!document.body.classList.contain
 (function(){ let sx=0,sy=0,moved=false,t0=0;
   addEventListener('touchstart',e=>{ const p=e.touches[0]; sx=p.clientX; sy=p.clientY; moved=false; t0=Date.now() },{passive:true,capture:true});
   addEventListener('touchmove',e=>{ const p=e.touches[0]; if(Math.abs(p.clientX-sx)>10||Math.abs(p.clientY-sy)>10) moved=true },{passive:true,capture:true});
-  addEventListener('click',e=>{ if(moved&&Date.now()-t0<1500&&!e.target.closest('input,textarea,select,label')){ e.stopImmediatePropagation(); e.preventDefault(); moved=false } },true);
+  addEventListener('click',e=>{ if(window.__navPick){ window.__navPick=false; return } if(moved&&Date.now()-t0<1500&&!e.target.closest('input,textarea,select,label')){ e.stopImmediatePropagation(); e.preventDefault(); moved=false } },true);
 })();
 (function(){
   let q=new Set(), sched=false;
@@ -2823,6 +2841,7 @@ let whatsappNumber="917838647693",mainCategory='All',searchQuery='',sortOrder='d
 let discountPercent=0,appliedCoupon='',currentDetailProduct=null,bannerUrl='',saleEndTime=null;
   let selectedDetailSize = '';
 let selectedDetailColor = '';
+let deliveryDays=2;
 let deliveryCharge=50,freeDeliveryAbove=1000,platformFee=10,handlingCharge=20;
   let codFee = 0;
 let referralReward=0;
@@ -3181,7 +3200,7 @@ const nav = document.getElementById('bottomNav');
   if(name==='orders'){loadCustomerOrders();updateRewardsDisplay();renderAdsCarousel()}
   if(name==='preorder'){ loadPreSavedAddresses().then(()=>useSelectedAddress('pre')); }
   if(name==='help-bot')startHelpBot();
-  if(name==='customer-settings'){renderPermissions();applyLanguage()}
+  if(name==='customer-settings'){renderPermissions();applyLanguage();updateDevCount()}
   if(name==='shop')loadAddressBook();
   if(name==='my-preorders')loadMyPreOrders();
   if(name==='addresses')renderAddressesScreen();
@@ -3845,6 +3864,7 @@ onAuthStateChanged(auth,async(user)=>{
   window.__booted=true;
   [unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
   unsubSettle.forEach(u=>u());unsubSettle=[];
+  try{ if(unsubDev){unsubDev();unsubDev=null} devWatchUid='' }catch(e){}
   watchlistIds=new Set();cartItems=[];cartProductIds=new Set();couponsCache=[];unlockedOtps=[];myStockAlerts=new Set();
   if(!user){currentUid=null;addrBook=[];renderAddrBar();showScreen(new URLSearchParams(location.search).get('admin')==='1'?'login':'customer-login');return}
   currentUid=user.uid; 
@@ -4038,6 +4058,7 @@ async function registerDevice(){
       try{localStorage.setItem('qumo_devw_'+uid,String(now))}catch(e){}
     }
   }catch(e){console.log('device',e)}
+  watchDevice();
 }
 let devCache=[];
 function devAgo(t){ const m=Math.floor((Date.now()-t)/60000); if(m<5)return 'Abhi active'; if(m<60)return m+' min pehle'; const h=Math.floor(m/60); if(h<24)return h+' ghante pehle'; const d=Math.floor(h/24); return d+' din pehle' }
@@ -4126,6 +4147,7 @@ function listenConfig(){
       whatsappNumber=(d.whatsappNumber||"917838647693").replace(/\D/g,'');
       bannerUrl=d.bannerUrl||'';bannerUrls=Array.isArray(d.bannerUrls)?d.bannerUrls:(d.bannerUrl?[d.bannerUrl]:[]);
       sizeGuideUrl=d.sizeGuideUrl||'';saleEndTime=d.saleEnd||null;
+deliveryDays = Math.min(15,Math.max(0,Number(d.deliveryDays)||2));
 deliveryCharge = (d.deliveryCharge !== undefined && d.deliveryCharge !== null) ? Number(d.deliveryCharge) : 50;
 freeDeliveryAbove = (d.freeDeliveryAbove !== undefined && d.freeDeliveryAbove !== null) ? Number(d.freeDeliveryAbove) : 1000;
 platformFee = (d.platformFee !== undefined && d.platformFee !== null) ? Number(d.platformFee) : 10;
@@ -4648,7 +4670,7 @@ async function openDeleteReasons(){
     box.innerHTML=snap.empty?'Abhi koi reason nahi.':snap.docs.map(d=>{const r=d.data();return `<div class="sheet-row"><b>${escapeHtml(String(r.reason||''))}</b>${r.note?'<br>'+escapeHtml(String(r.note)):''}<br><small>${r.createdAt?.toMillis?new Date(r.createdAt.toMillis()).toLocaleDateString():''}</small></div>`}).join('');
   }catch(e){box.textContent='Load nahi hua. Naye Firestore rules publish karein.'}
 }
-Object.assign(window,{secretTap,adminEmailNext,adminEmailBack,removeAdminSession,addMainCategory,renameMainCategory,setAdminOrdersTab,rejectPrepaidOrder,addDeliveryBoy,removeDeliveryBoy,renderRiderReport,openFlashSale,togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
+Object.assign(window,{downloadInvoice,secretTap,adminEmailNext,adminEmailBack,removeAdminSession,addMainCategory,renameMainCategory,setAdminOrdersTab,rejectPrepaidOrder,addDeliveryBoy,removeDeliveryBoy,renderRiderReport,openFlashSale,togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
 
 let frontBannerInterval = null;
 
@@ -4918,11 +4940,26 @@ function listenCart(){
     else { setDoc(doc(db,'users',currentUid), { cartItemCount: 0 }, {merge:true}).catch(()=>{}); }
   });
 }
+function wlKey(){return 'wlp_'+(currentUid||'')}
+function wlMap(){try{return JSON.parse(localStorage.getItem(wlKey())||'{}')||{}}catch(e){return {}}}
+function wlSet(m){try{localStorage.setItem(wlKey(),JSON.stringify(m))}catch(e){}}
+function wlSavePrice(id){const c=categoriesCache.find(x=>x.id===id);if(!c)return;const m=wlMap();m[id]=getEffectivePrice(c);wlSet(m)}
+function wlDrop(c){const m=wlMap();const old=m[c.id];const now=getEffectivePrice(c);return (typeof old==='number'&&now<old)?old-now:0}
+let wlToldUid='';
+function checkPriceDrops(){
+  if(!currentUid||isAdminUser) return;
+  const m=wlMap();let ch=false,n=0;
+  categoriesCache.filter(c=>watchlistIds.has(c.id)).forEach(c=>{const now=getEffectivePrice(c);const old=m[c.id];
+    if(typeof old!=='number'){m[c.id]=now;ch=true}else if(now>old){m[c.id]=now;ch=true}else if(now<old)n++});
+  if(ch) wlSet(m);
+  if(n&&wlToldUid!==currentUid){wlToldUid=currentUid;showToast('🔻 Watchlist ke '+n+' product ka price kam hua!')}
+  renderWatchlistGrid();
+}
 function listenWatchlist(){
   if(unsubWatchlist) unsubWatchlist();
   unsubWatchlist=onSnapshot(collection(db,'users',currentUid,'watchlist'),snap=>{
     watchlistIds=new Set(snap.docs.map(d=>d.id));
-    ensureProducts([...watchlistIds]);
+    Promise.resolve(ensureProducts([...watchlistIds])).then(checkPriceDrops).catch(()=>{});
     renderShop(); renderWatchlistGrid();
     if(document.getElementById('screen-product-details').classList.contains('active')) updateDetailLikeBtn();
   });
@@ -6131,7 +6168,7 @@ function renderWatchlistGrid(){
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="15" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
       </button>
       ${c.averageRating ? `<div class="rating-badge">${c.averageRating} ★ (${c.reviewCount || 0})</div>` : ''}
-      <button class="heart-btn liked" onclick="event.stopPropagation();toggleWatchlist('${c.id}')">❤️</button>${flashBadge}
+      <button class="heart-btn liked" onclick="event.stopPropagation();toggleWatchlist('${c.id}')">❤️</button>${flashBadge}${wlDrop(c)>0?`<div class="price-drop">🔻 ₹${wlDrop(c)} kam</div>`:''}
       ${out?'<div style="position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;z-index:2">OUT OF STOCK</div>':''}</div><div class="product-info"><div class="pname">${escapeHtml(c.name)}</div><div class="price-line"><span class="disc" style="${isFlash?'color:#E7709B':''}">₹${price}</span><span style="text-decoration:line-through;font-size:11px;color:var(--text-dim)">₹${c.originalPrice}</span>${off>0?`<span style="color:${isFlash?'#E7709B':'var(--success)'};font-size:11px;font-weight:800">${off}% OFF</span>`:''}</div><div class="product-actions"><button class="btn-cart" onclick="event.stopPropagation();toggleCartFromCard('${c.id}')">${inCart?'✓ In Cart':'+ Cart'}</button></div></div></div>`;
   }).join('');
 }
@@ -6146,7 +6183,7 @@ function openProductDetails(id){
   let images=c.photoUrls||(c.photoUrl?[c.photoUrl]:[]);if(images.length===0)images=['logo.png'];
   document.getElementById('detailGallery').innerHTML=images.map((img,n)=>`<img src="${optImg(img,800)}" loading="${n?'lazy':'eager'}" decoding="async">`).join('');
   document.getElementById('detailName').textContent=c.name;document.getElementById('detailDesc').textContent = c.description || 'No description available.';document.getElementById('detailDisc').textContent='₹'+price;document.getElementById('detailDisc').style.color=isFlash?'#E7709B':'var(--text)';document.getElementById('detailOrig').textContent='₹'+c.originalPrice;document.getElementById('detailOff').textContent=off>0?`${off}% OFF`:'';
-  document.getElementById('detailPolicy').innerHTML=`<div class="pol">🔄<span>${escapeHtml(c.returnPolicy||'No Return Policy')}</span></div><div class="pol">🚚<span>Fast Delivery</span></div>`;
+  document.getElementById('detailPolicy').innerHTML=`<div class="pol">🔄<span>${escapeHtml(c.returnPolicy||'No Return Policy')}</span></div><div class="pol">🚚<span>Delivery by ${expectedDate(Date.now())}</span></div>`;
   const flashInfoEl=document.getElementById('detailFlashInfo');if(isFlash){flashInfoEl.style.display='block';const endTime=new Date(c.flashEnd.seconds?c.flashEnd.seconds*1000:c.flashEnd).toLocaleString();flashInfoEl.innerHTML=`⚡ <b>FLASH SALE!</b> Ends ${endTime} — was ₹${c.discountPrice}, now ₹${c.flashPrice}`}else flashInfoEl.style.display='none';
   const bundleEl=document.getElementById('detailBundleInfo');if(c.bundleQty>0&&c.bundlePrice>0){bundleEl.style.display='block';bundleEl.innerHTML=`🎁 <b>Bundle:</b> Buy ${c.bundleQty} for ₹${c.bundlePrice}`}else bundleEl.style.display='none';
   const wsEl=document.getElementById('detailWholesaleInfo');if(c.wholesalePrice>0&&c.wholesaleMinQty>0){wsEl.style.display='block';wsEl.innerHTML=`📦 <b>Wholesale:</b> Buy ${c.wholesaleMinQty}+ units at ₹${c.wholesalePrice}/unit`}else wsEl.style.display='none';
@@ -6281,7 +6318,7 @@ async function toggleWatchlist(id){
         await deleteDoc(ref);
         showToast('💔 Removed from Watchlist');
     } else {
-        await setDoc(ref,{addedAt:serverTimestamp()});
+        await setDoc(ref,{addedAt:serverTimestamp()}); wlSavePrice(id);
         showToast('❤️ Added to Watchlist');
     }
   } catch(e) {
@@ -6367,6 +6404,7 @@ function calculateTotal(){
   const cr=document.getElementById('couponRow');
   if(cd>0){cr.style.display='flex';document.getElementById('couponDiscountAmt').textContent='-₹'+cd}else cr.style.display='none';
 
+  { const ce=document.getElementById('cartEta'); if(ce){ if(cartItems.length){ ce.style.display='flex'; ce.innerHTML='🚚 <span>Delivery by <b>'+expectedDate(Date.now())+'</b></span>' } else ce.style.display='none' } }
   const fdBanner = document.getElementById('freeDeliveryBanner');
   const fdText = document.getElementById('freeDeliveryText');
   const fdProgress = document.getElementById('freeDeliveryProgress');
@@ -6693,6 +6731,7 @@ function renderOrderDetail(){
   if(['Pending','Processing'].includes(order.status)){ actionsHtml += `<button class="btn-small" style="background:rgba(217,119,6,0.1);border:1px solid var(--danger);color:var(--danger);width:100%;margin-bottom:8px;font-weight:800" onclick="openCancelModal('${order.id}')">❌ Cancel Order</button>`; }
   if(order.status==='Delivered' && !order.returnStatus){ const deliveredTime=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()); const daysPassed=(Date.now()-deliveredTime)/(1000*60*60*24); if(daysPassed<=7){ const retItems=order.items.filter(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'}); if(retItems.length>0){ actionsHtml += `<button class="btn-small" style="background:var(--card);border:1px solid var(--text);color:var(--text);width:100%;margin-bottom:8px;font-weight:800" onclick="openReturnModal('${order.id}')">🔄 Return / Exchange</button>`; } } }
   if(order.returnStatus){ actionsHtml += `<div style="font-size:12px;color:var(--text);padding:10px;background:var(--card2);border-radius:8px;margin-bottom:8px;text-align:center;font-weight:700"><b>Return Status: ${order.returnStatus}</b></div>`; }
+  if(order.status!=='Cancelled') actionsHtml += `<button class="btn-small" style="width:100%;margin-bottom:8px;font-weight:800" onclick="downloadInvoice('${order.id}')">🧾 Download Invoice (PDF)</button>`;
   actionsHtml += `<button class="btn-small" style="background:#25D366;color:#fff;border:none;width:100%;margin-bottom:8px;font-weight:800" onclick="contactWhatsApp('Order ID: #${order.orderCode || order.id.slice(-8).toUpperCase()} - Status: ${order.status}')">💬 WhatsApp Support</button>`;
   let payBadgeHtml = '';
   if (order.paymentStatus === 'Paid') {
@@ -6717,6 +6756,59 @@ function renderOrderDetail(){
       <div style="margin-top:15px">${actionsHtml}</div>
     </div>
   `;
+}
+function downloadInvoice(id){
+  const o=allOrdersCache.find(x=>x.id===id); if(!o) return;
+  const esc=t=>String(t==null?'':t).replace(/[^\x20-\x7e]/g,'').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const pages=[];let cur=[],y=800;
+  const T=(t,x,sz,b)=>cur.push('BT /F'+(b?2:1)+' '+(sz||10)+' Tf '+x+' '+y+' Td ('+esc(t)+') Tj ET');
+  const R=(t,xr,sz,b)=>{const w=String(t).length*(sz||10)*0.52;T(t,Math.max(30,xr-w),sz,b)};
+  const nl=d=>{y-=d||14;if(y<60){pages.push(cur);cur=[];y=800}};
+  const rule=()=>cur.push('0.8 G 40 '+y+' m 555 '+y+' l S');
+  const code=o.orderCode||o.id.slice(-8).toUpperCase();
+  const dt=o.date&&o.date.toMillis?new Date(o.date.toMillis()).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+  T('QUMO',40,22,true); R('TAX INVOICE',555,13,true); nl(18);
+  T('Invoice for order #'+code,40,10); R('Date: '+dt,555,10); nl(14);
+  T('Status: '+(o.status||'Pending')+'   Payment: '+String(o.paymentMethod||'cod').toUpperCase()+(o.paymentStatus==='Paid'?' (Paid)':''),40,10); nl(20);
+  T('Bill to',40,10,true); nl(13);
+  T(o.customerName||'',40,10); nl(13);
+  if(o.phone){T('Phone: '+o.phone,40,10); nl(13)}
+  [o.building,o.address,o.landmark].filter(Boolean).join(', ').match(/.{1,85}(\s|$)/g)?.slice(0,4).forEach(l=>{T(l.trim(),40,10);nl(13)});
+  nl(6); rule(); nl(14);
+  T('Item',40,10,true); R('Qty',350,10,true); R('Price',450,10,true); R('Amount',555,10,true); nl(6); rule(); nl(14);
+  let sum=0;
+  (o.items||[]).forEach((i,idx)=>{
+    if(o.cancelledItems&&o.cancelledItems.includes(idx)) return;
+    const q=Number(i.qty)||1,pr=Number(i.price)||0,am=q*pr; sum+=am;
+    T(String(i.name||'Item').slice(0,52),40,10); R(String(q),350,10); R('Rs.'+pr,450,10); R('Rs.'+am,555,10); nl(13);
+    const v=[i.size?'Size: '+i.size:'',i.color?'Color: '+i.color:''].filter(Boolean).join('  ');
+    if(v){cur.push('0.4 g'); T(v,40,8); cur.push('0 g'); nl(12)}
+  });
+  nl(2); rule(); nl(16);
+  const row=(a,b,bold)=>{T(a,330,10,bold);R(b,555,10,bold);nl(14)};
+  const sub=Number(o.subtotal)||sum; row('Subtotal','Rs.'+sub);
+  if(o.couponDiscount>0) row('Coupon discount','-Rs.'+o.couponDiscount);
+  if(o.deliveryCharge>0) row('Delivery','Rs.'+o.deliveryCharge);
+  if(o.platformFee>0) row('Platform fee','Rs.'+o.platformFee);
+  if(o.handlingCharge>0) row('Handling','Rs.'+o.handlingCharge);
+  if(o.codFee>0) row('COD fee','Rs.'+o.codFee);
+  if(o.walletUsed>0) row('Wallet used','-Rs.'+o.walletUsed);
+  const adj=Math.round((sub-(o.couponDiscount||0)+(o.deliveryCharge||0)+(o.platformFee||0)+(o.handlingCharge||0)+(o.codFee||0)-(o.walletUsed||0))-Number(o.total||0));
+  if(adj>0) row('Points discount','-Rs.'+adj);
+  nl(2); rule(); nl(16); row('Total','Rs.'+(o.total||0),true);
+  nl(20); cur.push('0.4 g'); T('Thank you for shopping with QUMO. This is a computer generated invoice.',40,8); cur.push('0 g');
+  pages.push(cur);
+  const objs=[];const add=t=>{objs.push(t);return objs.length};
+  add('<< /Type /Catalog /Pages 2 0 R >>'); add('PAGES'); add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'); add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+  const kids=[];
+  pages.forEach(pg=>{ const st=pg.join('\n'); const c=add('<< /Length '+st.length+' >>\nstream\n'+st+'\nendstream'); const pn=add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+c+' 0 R >>'); kids.push(pn+' 0 R') });
+  objs[1]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>';
+  let out='%PDF-1.4\n';const off=[];
+  objs.forEach((b,n)=>{off.push(out.length);out+=(n+1)+' 0 obj\n'+b+'\nendobj\n'});
+  const xr=out.length; out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(f=>String(f).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  const blob=new Blob([out],{type:'application/pdf'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='QUMO-Invoice-'+code+'.pdf'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000); showToast('🧾 Invoice download ho raha hai');
 }
 function openReviewForProduct(productId){ const p=categoriesCache.find(c=>c.id===productId); if(!p)return alert('Product not available'); currentDetailProduct=p; openReviewForm(); }
 
@@ -7216,7 +7308,7 @@ function toggleDesc(){
   more.className=open?'open':'over'; more.textContent=open?'Read less':'...Read more';
 }
 
-function expectedDate(ms){ return new Date(ms+24*60*60*1000).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}) }
+function expectedDate(ms){ return new Date(ms+deliveryDays*24*60*60*1000).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}) }
 
 let placed=null;
 function showOrderSuccess(o){
@@ -7435,6 +7527,51 @@ document.addEventListener('click', function(e) {
         }
     }
 });
+(function(){
+  const nav=document.getElementById('bottomNav'), glass=document.getElementById('navGlass'); if(!nav||!glass) return;
+  const items=()=>[...nav.querySelectorAll('.nav-item')];
+  function place(el,drag){ el=el||nav.querySelector('.nav-item.active'); if(!el||!nav.offsetWidth){glass.style.width='0px';return} const w=el.offsetWidth+8; glass.style.width=w+'px'; glass.style.transform='translateX('+(el.offsetLeft-4)+'px)'+(drag?' scale(1.1)':'') }
+  window.placeNavGlass=()=>place();
+  new MutationObserver(()=>requestAnimationFrame(()=>place())).observe(nav,{attributes:true,subtree:true,attributeFilter:['class','style']});
+  addEventListener('resize',()=>place()); addEventListener('load',()=>place()); setTimeout(()=>place(),300);
+  let sx=0,drag=false,hv=null;
+  const near=x=>{ const r=nav.getBoundingClientRect(); let best=null,bd=1e9; items().forEach(it=>{ const b=it.getBoundingClientRect(); const d=Math.abs(x-(b.left+b.width/2)); if(d<bd){bd=d;best=it} }); return best };
+  nav.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; drag=false; hv=null },{passive:true});
+  nav.addEventListener('touchmove',e=>{
+    const x=e.touches[0].clientX;
+    if(!drag&&Math.abs(x-sx)>8){ drag=true; glass.classList.add('drag') }
+    if(!drag) return;
+    const r=nav.getBoundingClientRect(), w=glass.offsetWidth;
+    const left=Math.min(Math.max(x-r.left-w/2,-4),r.width-w+4);
+    glass.style.transform='translateX('+left+'px) scale(1.1)';
+    const it=near(x); if(it!==hv){ items().forEach(n=>n.classList.toggle('hv',n===it)); hv=it; try{navigator.vibrate&&navigator.vibrate(8)}catch(_){} }
+  },{passive:true});
+  const end=()=>{ if(!drag) return; drag=false; glass.classList.remove('drag'); items().forEach(n=>n.classList.remove('hv')); const t=hv; hv=null;
+    if(t){ place(t); if(!t.classList.contains('active')){ window.__navPick=true; t.click(); setTimeout(()=>{window.__navPick=false},400) } else place() } };
+  nav.addEventListener('touchend',end); nav.addEventListener('touchcancel',()=>{ drag=false; glass.classList.remove('drag'); items().forEach(n=>n.classList.remove('hv')); place() });
+})();
+document.addEventListener('click',e=>{
+  const t=e.target; if(!t.closest) return;
+  const hb=t.closest('.heart-btn,#detailLikeBtn'); if(hb){ hb.classList.remove('pop'); void hb.offsetWidth; hb.classList.add('pop'); setTimeout(()=>hb.classList.remove('pop'),450) }
+  if(t.closest('button,.nav-item,.mrow,.product-card')){ try{navigator.vibrate&&navigator.vibrate(6)}catch(_){} }
+  const oc=(t.closest('button')||{}).getAttribute&&t.closest('button').getAttribute('onclick')||'';
+  if(/addToCart/.test(oc)){ const ci=document.querySelector('.nav-item[data-screen="cart"]'); if(ci){ ci.classList.remove('bump'); void ci.offsetWidth; ci.classList.add('bump'); setTimeout(()=>ci.classList.remove('bump'),500) } try{navigator.vibrate&&navigator.vibrate(14)}catch(_){} }
+},true);
+let unsubDev=null,devWatchUid='';
+function watchDevice(){
+  if(!currentUid||isAdminUser||devWatchUid===currentUid) return;
+  devWatchUid=currentUid; const uid=currentUid; if(unsubDev) unsubDev();
+  unsubDev=onSnapshot(doc(db,'users',uid,'devices',devId()),s=>{
+    if(uid!==currentUid||!s.exists()||!s.data().revoked) return;
+    deleteDoc(s.ref).catch(()=>{}); try{ if(unsubDev){unsubDev();unsubDev=null} }catch(e){} devWatchUid='';
+    signOut(auth).then(()=>alert('Is device se aapka account log out kar diya gaya hai.'));
+  },()=>{});
+}
+async function updateDevCount(){
+  const el=document.getElementById('devRowSub'); if(!el||!currentUid||isAdminUser) return;
+  try{ const snap=await getDocs(collection(db,'users',currentUid,'devices')); const n=snap.docs.filter(d=>!d.data().revoked).length;
+    el.textContent=n?(n===1?'1 device active':n+' devices active'):'Jahan aapka account login hai' }catch(e){}
+}
 initTheme();
 applyLanguage();
 
