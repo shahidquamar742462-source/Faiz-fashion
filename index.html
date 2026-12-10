@@ -50,9 +50,9 @@ body.cart-on #cartBar{display:block}
 #cartBar .cb-amt s{font-size:12px;color:var(--text-dim,#6c757d);display:none}
 #cartBar .cb-amt b{font-size:20px;font-weight:900;color:var(--text,#212529)}
 #cartBar button{border:0;background:var(--grad-fk,#EF82AA);color:#fff;font-weight:800;font-size:15px;padding:12px 30px;border-radius:12px}
-#helpTopBtn{position:absolute;top:14px;right:14px;z-index:5;display:flex;align-items:center;gap:6px;border:1.5px solid var(--text,#212529);border-radius:14px;padding:9px 16px;font-weight:800;font-size:15px;color:var(--text,#212529);background:var(--card,#fff);cursor:pointer}
-#helpTopCard{display:none;position:absolute;top:62px;right:14px;z-index:5;background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
-.login-brand{text-align:center;padding:42px 0 14px}
+#helpTopBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:50;display:flex;align-items:center;gap:4px;border:1.2px solid var(--text,#212529);border-radius:10px;padding:5px 10px;font-weight:800;font-size:12px;color:var(--text,#212529);background:var(--card,#fff);cursor:pointer}
+#helpTopCard{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 46px);right:12px;z-index:50;background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.login-brand{text-align:center;padding:34px 0 12px}
 .login-brand img{width:112px;height:112px;object-fit:contain;border-radius:50%}
 .login-brand .lb-name{font-size:24px;font-weight:900;letter-spacing:3px;background:var(--grad-fk);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:2px}
 .login-brand .lb-tag{font-size:11px;letter-spacing:2px;color:var(--text-dim);margin-top:2px}
@@ -229,7 +229,9 @@ body.cart-on #cartBar{display:block}
 .detail-price .orig{font-size:16px;color:var(--text-dim);text-decoration:line-through;font-weight:500}
 .detail-price .off{font-size:16px;color:var(--success);font-weight:800}
 .detail-desc{font-size:15px;color:var(--text-dim);line-height:1.6;margin-bottom:24px}
-.detail-policy{font-size:13px;color:var(--text);background:var(--card2);padding:12px;border-radius:8px;margin-bottom:15px;font-weight:600}
+.detail-policy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:15px}
+.detail-policy .pol{display:flex;align-items:center;gap:7px;background:var(--card2);border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:700;line-height:1.25;color:var(--text)}
+.detail-policy .pol .ico{width:18px;height:18px;flex:none}
 .bundle-info{font-size:13px;color:var(--gold-dark);background:rgba(212,175,55,0.15);padding:12px;border-radius:12px;margin-bottom:15px;border:1px dashed var(--gold);font-weight:700}
 .size-color-row{display:flex;gap:10px;margin-bottom:20px}
 .size-color-row select{flex:1;padding:14px;border-radius:8px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:15px;font-weight:600;outline:none}
@@ -1256,6 +1258,10 @@ html body .ref-card .tier-badge{font-size:10px;padding:2px 8px}
 .pw-wrap{position:relative;display:block;width:100%}.pw-wrap input{width:100%;padding-right:46px!important;box-sizing:border-box}
 .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:none;background:none;font-size:18px;cursor:pointer;opacity:.7;padding:0;line-height:1}
 
+.is-admin-off{}
+body:not(.is-admin){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body:not(.is-admin) input,body:not(.is-admin) textarea{-webkit-user-select:text;user-select:text}
+.bottom-nav,.nav-item,.horizontal-scroll-row,.cat-icon-item,.filter-tabs{-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 .ico{width:1.12em;height:1.12em;vertical-align:-.2em;display:inline-block;flex:none}
 .ico.fill{fill:currentColor}
 .ico-ok{color:#16a34a}.ico-err{color:#e11d48}.ico-warn{color:#f59e0b}.ico-amber{color:#f5a623}.ico-red{color:#ef4444}.ico-green{color:#22c55e}.ico-flame{color:#f97316}.ico-dim{color:#cbd5e1}.ico-flip{transform:scaleY(-1)}
@@ -1785,7 +1791,7 @@ body:not(.light) .btn-small:not([style*=background]):not([style*=color]),body:no
 
   <div class="top-bar" style="padding: 10px 15px 0 15px; margin: -15px -15px 10px -15px;">
     <div class="top-row" style="margin-bottom: 8px;">
-      <h2 style="color: var(--primary); font-size: 22px; font-weight: 900; letter-spacing: 1px; margin: 0;">QUMO</h2>
+      <div><h2 style="color: var(--primary); font-size: 22px; font-weight: 900; letter-spacing: 1px; margin: 0;">QUMO</h2><div id="shopGreet" style="font-size:12px;font-weight:700;color:var(--text-dim);margin-top:1px;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div>
       <div style="display:flex;gap:8px">
         
       </div>
@@ -2616,6 +2622,13 @@ function _iconizeNode(n){
   const list=[]; while(w.nextNode()) list.push(w.currentNode);
   list.forEach(_iconizeText);
 }
+document.addEventListener('contextmenu',e=>{ if(!document.body.classList.contains('is-admin')&&!e.target.closest('input,textarea')) e.preventDefault() });
+document.addEventListener('selectstart',e=>{ if(!document.body.classList.contains('is-admin')&&!e.target.closest('input,textarea')) e.preventDefault() });
+(function(){ let sx=0,sy=0,moved=false,t0=0;
+  addEventListener('touchstart',e=>{ const p=e.touches[0]; sx=p.clientX; sy=p.clientY; moved=false; t0=Date.now() },{passive:true,capture:true});
+  addEventListener('touchmove',e=>{ const p=e.touches[0]; if(Math.abs(p.clientX-sx)>10||Math.abs(p.clientY-sy)>10) moved=true },{passive:true,capture:true});
+  addEventListener('click',e=>{ if(moved&&Date.now()-t0<1500&&!e.target.closest('input,textarea,select,label')){ e.stopImmediatePropagation(); e.preventDefault(); moved=false } },true);
+})();
 (function(){
   let q=new Set(), sched=false;
   const run=()=>{ sched=false; const items=[...q]; q.clear(); items.forEach(n=>{ try{ if(n.isConnected!==false) _iconizeNode(n) }catch(e){} }) };
@@ -3791,21 +3804,14 @@ function renderCustomerDashboardData() {
 
 
 onAuthStateChanged(auth,async(user)=>{
-  if(user&&signupBusy) return;
   window.__booted=true;
   [unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
   unsubSettle.forEach(u=>u());unsubSettle=[];
   watchlistIds=new Set();cartItems=[];cartProductIds=new Set();couponsCache=[];unlockedOtps=[];myStockAlerts=new Set();
   if(!user){currentUid=null;addrBook=[];renderAddrBar();showScreen(new URLSearchParams(location.search).get('admin')==='1'?'login':'customer-login');return}
-  if(needsVerify(user)){
-    try{ await sendEmailVerification(user) }catch(e){}
-    await signOut(auth);
-    alert('📧 Pehle apna Gmail verify karein.\n\nHamne aapke Gmail par verification link dobara bheja hai. Link kholkar verify karein (Spam folder bhi dekhein), phir Login karein.');
-    return;
-  }
   currentUid=user.uid; 
   isAdminUser = (user.email === ADMIN_EMAIL) || allowedAdmins.includes(user.email);
-  myBlock=null;
+  myBlock=null; document.body.classList.toggle('is-admin',!!isAdminUser); try{ setGreeting() }catch(e){}
   if(!isAdminUser){
     myBlock=await fetchBlock(user.email);
     if(myBlock&&myBlock.type==='ban'){ const m=blockMsg(myBlock); await signOut(auth); alert(m); return }
@@ -3826,6 +3832,12 @@ let adminLoginEmail='';
 let secretTaps=[];
 function placeCartBar(){ try{ const nv=document.getElementById('bottomNav'); if(!nv) return; const r=nv.getBoundingClientRect(); if(r.height>0) document.documentElement.style.setProperty('--navtop',Math.max(0,Math.round(window.innerHeight-r.top))+'px') }catch(e){} }
 window.addEventListener('resize',placeCartBar);
+function setGreeting(){
+  const u=auth.currentUser, el=document.getElementById('shopGreet'); if(!el) return;
+  if(!u||u.isAnonymous){ el.textContent=''; return }
+  const n=(u.displayName||'').trim().split(/\s+/)[0]||(u.email?u.email.split('@')[0]:'');
+  el.textContent=n?'Hi, '+n:'';
+}
 function toggleHelpTop(){ const c=document.getElementById('helpTopCard'); if(c) c.style.display=c.style.display==='block'?'none':'block' }
 window.toggleHelpTop=toggleHelpTop;
 function secretTap(){
@@ -3875,6 +3887,7 @@ async function handleCustomerLogin(){
     lockClear('customer'); err.textContent = '';
   } catch(e) {
     lockFail('customer', err, e, '❌ Email ya password galat');
+    try{ document.getElementById('custLoginPassword').value='' }catch(x){}
   }
   hideLoading();
 }
@@ -3899,7 +3912,6 @@ async function handleCustomerSignup(){
   if(refCode && !/^[A-Z0-9]{6}$/.test(refCode)) { err.textContent = 'Referral code 6 akshar ka hota hai (ya khali chhodein)'; return; }
   
   showLoading();
-  signupBusy = true;
   try {
     const userCred = await createUserWithEmailAndPassword(auth, email.toLowerCase(), pass);
     await updateProfile(userCred.user, { displayName: name });
@@ -3907,17 +3919,12 @@ async function handleCustomerSignup(){
         firstName: name
     }, { merge: true }).catch(e=>console.log(e));
     await submitReferral(userCred.user, refCode, name);
-    try{ await sendEmailVerification(userCred.user) }catch(e){ console.log(e) }
-    await signOut(auth);
-    signupBusy = false;
-    showScreen('customer-login');
-    alert('✅ Account ban gaya!\n\n📧 Aapke Gmail par verification link bheja gaya hai. Link kholkar email verify karein (Spam / Promotions folder bhi dekhein), phir yahan Login karein.');
+    try{ setGreeting() }catch(e){}
+    alert('✅ Account Created!');
     err.textContent = '';
   } catch(e) {
-    signupBusy = false;
     err.textContent = '❌ ' + (e.code === 'auth/email-already-in-use' ? 'Email already registered. Please Login.' : friendlyErr(e));
   }
-  signupBusy = false;
   hideLoading();
 }
 
@@ -6019,7 +6026,7 @@ function openProductDetails(id){
   let images=c.photoUrls||(c.photoUrl?[c.photoUrl]:[]);if(images.length===0)images=['logo.png'];
   document.getElementById('detailGallery').innerHTML=images.map((img,n)=>`<img src="${optImg(img,800)}" loading="${n?'lazy':'eager'}" decoding="async">`).join('');
   document.getElementById('detailName').textContent=c.name;document.getElementById('detailDesc').textContent = c.description || 'No description available.';document.getElementById('detailDisc').textContent='₹'+price;document.getElementById('detailDisc').style.color=isFlash?'#E7709B':'var(--text)';document.getElementById('detailOrig').textContent='₹'+c.originalPrice;document.getElementById('detailOff').textContent=off>0?`${off}% OFF`:'';
-  document.getElementById('detailPolicy').innerHTML=`Policy: <b>${escapeHtml(c.returnPolicy||'No Return Policy')}</b>`;
+  document.getElementById('detailPolicy').innerHTML=`<div class="pol">🔄<span>${escapeHtml(c.returnPolicy||'No Return Policy')}</span></div><div class="pol">🚚<span>Fast Delivery</span></div>`;
   const flashInfoEl=document.getElementById('detailFlashInfo');if(isFlash){flashInfoEl.style.display='block';const endTime=new Date(c.flashEnd.seconds?c.flashEnd.seconds*1000:c.flashEnd).toLocaleString();flashInfoEl.innerHTML=`⚡ <b>FLASH SALE!</b> Ends ${endTime} — was ₹${c.discountPrice}, now ₹${c.flashPrice}`}else flashInfoEl.style.display='none';
   const bundleEl=document.getElementById('detailBundleInfo');if(c.bundleQty>0&&c.bundlePrice>0){bundleEl.style.display='block';bundleEl.innerHTML=`🎁 <b>Bundle:</b> Buy ${c.bundleQty} for ₹${c.bundlePrice}`}else bundleEl.style.display='none';
   const wsEl=document.getElementById('detailWholesaleInfo');if(c.wholesalePrice>0&&c.wholesaleMinQty>0){wsEl.style.display='block';wsEl.innerHTML=`📦 <b>Wholesale:</b> Buy ${c.wholesaleMinQty}+ units at ₹${c.wholesalePrice}/unit`}else wsEl.style.display='none';
