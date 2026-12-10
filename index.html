@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="theme-color" content="#EF82AA">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
+<link rel="preload" href="logo.png" as="image">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="logo-192.png">
@@ -4191,23 +4195,27 @@ function ensureLocationOn(){
   setPerm('location',true); return true;
 }
 const PUSH_URL=CLOUDINARY_SIGN_URL+'/push';
-const VAPID_KEY="PASTE_VAPID_PUBLIC_KEY_HERE";
+const VAPID_KEY="BODY90YXYHo0t81vkp1EiJw9-SHy9rPMrvE29X-gSqfVb1h9OTEPNpPeB6LjJnCCzrj6zpauqdF8du4REDxhfi0";
 function notifyOn(){ try{return ('Notification' in window)&&Notification.permission==='granted'&&localStorage.getItem('perm_notify')==='on'}catch(e){return false} }
 async function pushNotify(payload){ try{ if(!auth.currentUser) return; const t=await auth.currentUser.getIdToken(); await fetchT(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(payload)}) }catch(e){console.log('push',e)} }
+let pushWhy='';
 async function enablePush(role){
+  pushWhy='';
   try{
-    if(!auth.currentUser||!('Notification' in window)||!('serviceWorker' in navigator)||VAPID_KEY.indexOf('PASTE')===0) return false;
-    if(Notification.permission==='denied') return false;
+    if(!auth.currentUser){pushWhy='Pehle login karo';return false}
+    if(!('Notification' in window)||!('serviceWorker' in navigator)){pushWhy='Is browser me notification support nahi hai';return false}
+    if(Notification.permission==='denied'){pushWhy='denied';return false}
     const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();
-    if(p!=='granted') return false;
+    if(p!=='granted'){pushWhy=p==='denied'?'denied':'Allow nahi diya';return false}
+    if(VAPID_KEY.indexOf('PASTE')===0){pushWhy='Setup baaki hai: VAPID key daalni hai';return false}
     const reg=await navigator.serviceWorker.register('./firebase-messaging-sw.js',{scope:'./fcm-c/'});
     const {getMessaging,getToken}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
     const token=await getToken(getMessaging(app),{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
-    if(!token) return false;
+    if(!token){pushWhy='Token nahi mila';return false}
     await setDoc(doc(db,'push_tokens',auth.currentUser.uid),{token,role,updatedAt:serverTimestamp()});
     try{localStorage.setItem('perm_notify','on')}catch(e){}
     return true;
-  }catch(e){console.log('enablePush',e);return false}
+  }catch(e){console.log('enablePush',e);pushWhy='Error: '+String((e&&e.code)||(e&&e.message)||e).slice(0,70);return false}
 }
 function friendlyErr(e){
   try{ console.log('app error',e) }catch(_){}
@@ -4285,7 +4293,7 @@ async function permSheetSet(k,on){
   if(k==='notify'){
     if(!on){ await disablePush(); mark(); return; }
     if('Notification' in window&&Notification.permission==='denied'){ notifyBlockedHelp(); return; }
-    const ok=await enablePush('customer'); if(!ok){ if('Notification' in window&&Notification.permission==='denied') notifyBlockedHelp(); else showToast('Notification chalu nahi hui'); return; } mark(); return;
+    const ok=await enablePush('customer'); if(!ok){ if('Notification' in window&&Notification.permission==='denied') notifyBlockedHelp(); else showToast(pushWhy&&pushWhy!=='denied'?pushWhy:'Notification chalu nahi hui'); return; } mark(); return;
   }
   setPerm(k,on);
   if(k==='location'&&on){ try{navigator.geolocation.getCurrentPosition(()=>{},()=>{},{timeout:8000})}catch(e){} }
