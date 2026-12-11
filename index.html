@@ -1349,6 +1349,14 @@ body:not(.light) #navGlass{background:linear-gradient(180deg,rgba(255,255,255,.2
 #navGlass.drag{background:rgba(255,255,255,.38);-webkit-backdrop-filter:blur(8px) saturate(1.7);backdrop-filter:blur(8px) saturate(1.7);box-shadow:0 14px 28px rgba(236,123,165,.45),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.5)}
 body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
 .bottom-nav .nav-item.hv .nav-icon{transform:translateY(-3px) scale(1.15);transition:transform .15s}
+.search-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.search-cats::-webkit-scrollbar{display:none}
+.sc-chip{flex:none;width:68px;background:none;border:none;border-bottom:2.5px solid transparent;padding:0 0 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;color:var(--text-dim)}
+.sc-img{width:54px;height:54px;border-radius:14px;background:var(--card2);border:1px solid var(--border);overflow:hidden;display:block}
+.sc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-lbl{font-size:11.5px;font-weight:700;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-chip.on{border-bottom-color:#EC7BA5;color:#EC7BA5}
+.sc-chip.on .sc-img{border-color:#EC7BA5}
 </style>
 </head>
 <body class="light">
@@ -1685,7 +1693,8 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
   <div class="header"><button class="back-btn" onclick="showScreen('settings')">←</button><h2 id="formTitle">Add Product</h2></div>
   <div class="form-container">
     <div class="input-group"><label>Product Name</label><input type="text" id="catName"></div>
-    <div class="input-group"><label>Main Category</label><select id="catMainCat"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Accessories">Accessories</option><option value="Grocery">Grocery</option><option value="Food">Food</option><option value="Beauty">Beauty</option><option value="Stationery">Stationery</option></select>
+    <div class="input-group"><label>Main Category</label><select id="catMainCat" onchange="fillSubCatList()"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Accessories">Accessories</option><option value="Grocery">Grocery</option><option value="Food">Food</option><option value="Beauty">Beauty</option><option value="Stationery">Stationery</option></select>
+    <div class="input-group"><label>Sub Category (optional)</label><input type="text" id="catSubCat" list="subCatList" maxlength="30" placeholder="Jaise: Shirts, Jeans, Marie (khali chhod sakte ho)"><datalist id="subCatList"></datalist></div>
       <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn-small" style="flex:1" onclick="addMainCategory()">➕ Nayi Main Category</button><button type="button" class="btn-small" style="flex:1" onclick="renameMainCategory()">✏️ Rename</button></div></div>
     <div class="input-group"><label>Return Policy</label><select id="catReturnPolicy"><option value="No Return Policy">No Return Policy</option><option value="Only Exchange Policy">Only Exchange</option><option value="Return & Exchange Available">Return & Exchange</option><option value="Only Exchange No Return">Only Exchange No Return</option></select></div>
     <div class="input-group"><label>Photos</label><div class="photo-upload" onclick="document.getElementById('catPhoto').click()"><input type="file" id="catPhoto" accept="image/*" multiple hidden onchange="previewPhoto(event)"><div style="color:var(--text-dim);font-size:14px">📷 Tap to add photos</div></div><div id="photoPreviews"></div></div>
@@ -1917,6 +1926,7 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
     <div class="filter-chip" onclick="clearAllFilters()" id="clearFilterBtn" style="display:none;color:var(--danger);border-color:var(--danger)">❌ Clear</div>
   </div>
    
+  <div id="searchCatRow" class="search-cats" style="display:none"></div>
   <div id="searchFilterBar" style="display:none; margin-bottom:15px;">
       <button onclick="openFilterScreen()" style="width:100%; padding:12px; background:var(--grad-fk); color:#fff; font-weight:800; font-size:14px; border-radius:8px; border:none; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:var(--shadow-md);">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
@@ -2904,6 +2914,7 @@ let displayLimit = 12;
 let isFetchingMore = false;
 let lastVisibleProduct = null;
 let alloadedProducts = [];
+let searchCat='',searchCatList=[];
 let searchFilterBrand = '';
 let searchFilterSize = '';
 let searchFilterColor = '';
@@ -3273,7 +3284,7 @@ function clearSearchText() {displayLimit=12;
   const clearBtn = document.getElementById('clearSearchBtn');
   if(clearBtn) clearBtn.style.display = 'none';
   
-  searchQuery = ''; searchFilterBrand = ''; searchFilterSize = ''; searchFilterColor = ''; searchFilterPrice = ''; searchFilterDeal = false;
+  searchQuery = ''; searchCat=''; searchFilterBrand = ''; searchFilterSize = ''; searchFilterColor = ''; searchFilterPrice = ''; searchFilterDeal = false;
   
   closeSearchPage(); 
   renderShop();
@@ -4698,7 +4709,7 @@ async function openDeleteReasons(){
     box.innerHTML=snap.empty?'Abhi koi reason nahi.':snap.docs.map(d=>{const r=d.data();return `<div class="sheet-row"><b>${escapeHtml(String(r.reason||''))}</b>${r.note?'<br>'+escapeHtml(String(r.note)):''}<br><small>${r.createdAt?.toMillis?new Date(r.createdAt.toMillis()).toLocaleDateString():''}</small></div>`}).join('');
   }catch(e){box.textContent='Load nahi hua. Naye Firestore rules publish karein.'}
 }
-Object.assign(window,{toggleOdAddr,openOrderHelp,downloadInvoice,secretTap,adminEmailNext,adminEmailBack,removeAdminSession,addMainCategory,renameMainCategory,setAdminOrdersTab,rejectPrepaidOrder,addDeliveryBoy,removeDeliveryBoy,renderRiderReport,openFlashSale,togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
+Object.assign(window,{fillSubCatList,setSearchCat,toggleOdAddr,openOrderHelp,downloadInvoice,secretTap,adminEmailNext,adminEmailBack,removeAdminSession,addMainCategory,renameMainCategory,setAdminOrdersTab,rejectPrepaidOrder,addDeliveryBoy,removeDeliveryBoy,renderRiderReport,openFlashSale,togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
 
 let frontBannerInterval = null;
 
@@ -5164,11 +5175,11 @@ function openCategoryForm(id){
   if(editingId){
     const c=categoriesCache.find(x=>x.id===editingId);
     if(c){
-      document.getElementById('catName').value=c.name;setMainCatSelect(c.mainCategory||'Men');document.getElementById('catPayOption').value=c.payOption||'default';document.getElementById('catReturnPolicy').value=c.returnPolicy||'No Return Policy';document.getElementById('catTimes').value=c.times||0;document.getElementById('catSizes').value=c.sizes?c.sizes.join(', '):'';document.getElementById('catColors').value=c.colors?c.colors.join(', '):'';document.getElementById('catDescription').value=c.description||'';document.getElementById('catOriginalPrice').value=c.originalPrice;document.getElementById('catDiscountPrice').value=c.discountPrice;document.getElementById('catBundleQty').value=c.bundleQty||'';document.getElementById('catBundlePrice').value=c.bundlePrice||'';document.getElementById('catSizePrices').value = c.sizePrices ? Object.entries(c.sizePrices).map(([k,v]) => `${k}:${v}`).join(', ') : '';document.getElementById('catSizeOrigPrices').value = c.sizeOrigPrices ? Object.entries(c.sizeOrigPrices).map(([k,v]) => `${k}:${v}`).join(', ') : '';document.getElementById('catFlashPrice').value=c.flashPrice||'';document.getElementById('catFlashEnd').value=c.flashEnd?(new Date(c.flashEnd.seconds?c.flashEnd.seconds*1000:c.flashEnd).toISOString().slice(0,16)):'';document.getElementById('catWholesalePrice').value=c.wholesalePrice||'';document.getElementById('catWholesaleMinQty').value=c.wholesaleMinQty||'';existingPhotoUrls=(c.photoUrls&&c.photoUrls.length>0)?[...c.photoUrls]:(c.photoUrl?[c.photoUrl]:[]);boughtWithSelection=Array.isArray(c.boughtWith)?[...c.boughtWith]:[];catSizeGuideUrl=c.sizeGuideUrl||'';
+      document.getElementById('catName').value=c.name;setMainCatSelect(c.mainCategory||'Men');document.getElementById('catSubCat').value=c.subCategory||'';fillSubCatList();document.getElementById('catPayOption').value=c.payOption||'default';document.getElementById('catReturnPolicy').value=c.returnPolicy||'No Return Policy';document.getElementById('catTimes').value=c.times||0;document.getElementById('catSizes').value=c.sizes?c.sizes.join(', '):'';document.getElementById('catColors').value=c.colors?c.colors.join(', '):'';document.getElementById('catDescription').value=c.description||'';document.getElementById('catOriginalPrice').value=c.originalPrice;document.getElementById('catDiscountPrice').value=c.discountPrice;document.getElementById('catBundleQty').value=c.bundleQty||'';document.getElementById('catBundlePrice').value=c.bundlePrice||'';document.getElementById('catSizePrices').value = c.sizePrices ? Object.entries(c.sizePrices).map(([k,v]) => `${k}:${v}`).join(', ') : '';document.getElementById('catSizeOrigPrices').value = c.sizeOrigPrices ? Object.entries(c.sizeOrigPrices).map(([k,v]) => `${k}:${v}`).join(', ') : '';document.getElementById('catFlashPrice').value=c.flashPrice||'';document.getElementById('catFlashEnd').value=c.flashEnd?(new Date(c.flashEnd.seconds?c.flashEnd.seconds*1000:c.flashEnd).toISOString().slice(0,16)):'';document.getElementById('catWholesalePrice').value=c.wholesalePrice||'';document.getElementById('catWholesaleMinQty').value=c.wholesaleMinQty||'';existingPhotoUrls=(c.photoUrls&&c.photoUrls.length>0)?[...c.photoUrls]:(c.photoUrl?[c.photoUrl]:[]);boughtWithSelection=Array.isArray(c.boughtWith)?[...c.boughtWith]:[];catSizeGuideUrl=c.sizeGuideUrl||'';
       if(catSizeGuideUrl){document.getElementById('catSizeGuidePreview').src=catSizeGuideUrl;document.getElementById('catSizeGuidePreview').style.display='block';document.getElementById('catSizeGuidePlaceholder').style.display='none'}
       renderPhotoPreviews();
     }
-  }else{['catName','catTimes','catSizes','catColors','catDescription','catOriginalPrice','catDiscountPrice','catBundleQty','catBundlePrice','catFlashPrice','catFlashEnd','catWholesalePrice','catWholesaleMinQty'].forEach(i=>document.getElementById(i).value='')}
+  }else{fillSubCatList();['catName','catSubCat','catTimes','catSizes','catColors','catDescription','catOriginalPrice','catDiscountPrice','catBundleQty','catBundlePrice','catFlashPrice','catFlashEnd','catWholesalePrice','catWholesaleMinQty'].forEach(i=>document.getElementById(i).value='')}
   populateBoughtWithList(boughtWithSelection);showScreen('category-form');
 }
 function previewPhoto(e){Array.from(e.target.files).forEach(f=>currentPhotoFiles.push({file:f,url:URL.createObjectURL(f)}));renderPhotoPreviews();document.getElementById('catPhoto').value=''}
@@ -5213,7 +5224,8 @@ async function saveCategory(){
     if(catSizeGuideFile){
       finalSizeGuide = await uploadToCloudinary(catSizeGuideFile, 'image');
     }
-    const payload={payOption:document.getElementById('catPayOption').value,name,mainCategory:main,returnPolicy:rp,times,sizes,colors,sizePrices:sizePrices,sizeOrigPrices:sizeOrigPrices,description:desc,originalPrice:op,discountPrice:dp,bundleQty:bq,bundlePrice:bp,flashPrice:fp,flashEnd:fe?new Date(fe):null,wholesalePrice:wp,wholesaleMinQty:wm,sizeGuideUrl:finalSizeGuide,photoUrl:finalPhotos[0],photoUrls:finalPhotos,boughtWith:[...boughtWithSelection],updatedAt:serverTimestamp()};
+    const subCat=(document.getElementById('catSubCat').value||'').trim().replace(/\s+/g,' ').slice(0,30);
+    const payload={payOption:document.getElementById('catPayOption').value,name,mainCategory:main,subCategory:subCat,returnPolicy:rp,times,sizes,colors,sizePrices:sizePrices,sizeOrigPrices:sizeOrigPrices,description:desc,originalPrice:op,discountPrice:dp,bundleQty:bq,bundlePrice:bp,flashPrice:fp,flashEnd:fe?new Date(fe):null,wholesalePrice:wp,wholesaleMinQty:wm,sizeGuideUrl:finalSizeGuide,photoUrl:finalPhotos[0],photoUrls:finalPhotos,boughtWith:[...boughtWithSelection],updatedAt:serverTimestamp()};
     if(!editingId)payload.createdAt=serverTimestamp();
     if(isRestock) payload.lastRestockedAt = serverTimestamp();
     await setDoc(doc(db,'categories',id),payload,{merge:true});
@@ -5971,6 +5983,7 @@ function loadAdminChats(){const list=document.getElementById('adminChatsList');i
 async function openAdminChat(uid,name){currentAdminChatUid=uid;currentAdminChatUserName=name;document.getElementById('adminChatUserName').textContent=name;showScreen('admin-chat-view');await updateDoc(doc(db,'support_chats',uid),{unreadAdmin:0});const messagesEl=document.getElementById('adminChatMessages');messagesEl.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubAdminChat)unsubAdminChat();unsubAdminChat=onSnapshot(query(collection(db,'support_chats',uid,'messages'),orderBy('date','asc')),snap=>{if(snap.empty){messagesEl.innerHTML='<div style="text-align:center;color:var(--text-dim);padding:20px;font-size:13px">No messages</div>';return}messagesEl.innerHTML=snap.docs.map(d=>{const m=d.data();const time=m.date?new Date(m.date.seconds*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';const sender=m.sender==='admin'?'customer':'admin';return`<div class="chat-msg ${sender==='customer'?'customer':'admin'}">${escapeHtml(m.text)}<div class="chat-msg-time">${time}</div></div>`}).join('');messagesEl.scrollTop=messagesEl.scrollHeight})}
 async function sendAdminChatMsg(){const inp=document.getElementById('adminChatInput');const text=inp.value.trim();if(!text||!currentAdminChatUid)return;inp.value='';try{await addDoc(collection(db,'support_chats',currentAdminChatUid,'messages'),{sender:'admin',text,date:serverTimestamp()});await updateDoc(doc(db,'support_chats',currentAdminChatUid),{lastMessage:text,lastMessageAt:serverTimestamp(),unreadCustomer:increment(1)})}catch(e){alert('Error: '+friendlyErr(e))}}
 
+function fillSubCatList(){ const dl=document.getElementById('subCatList'); if(!dl) return; const main=(document.getElementById('catMainCat')||{}).value; const set=new Set(); categoriesCache.forEach(c=>{ if(c.subCategory&&(!main||c.mainCategory===main)) set.add(c.subCategory) }); dl.innerHTML=[...set].sort().map(v=>'<option value="'+escapeHtml(v)+'">').join('') }
 function setMainCategory(cat){displayLimit=12;mainCategory=cat;document.querySelectorAll('.cat-icon-item').forEach(item=>{item.classList.toggle('active',item.getAttribute('onclick').includes(`'${cat}'`))});renderShop()}
 
  function openSearchPage() {
@@ -6040,7 +6053,8 @@ function handleFullSearch(q) {
       }).join('');
   }, 300);
 }
-function selectFullSearch(name) {displayLimit=12;
+function setSearchCat(i){ searchCat=i<0?'':(searchCatList[i]||''); displayLimit=12; renderShop(); window.scrollTo({top:0}) }
+function selectFullSearch(name) {searchCat='';displayLimit=12;
   closeSearchPage();
   searchQuery = name.toLowerCase();
   saveRecentSearch(name);
@@ -6056,7 +6070,7 @@ function goToShopHome() { try{resetBack()}catch(e){}
   
   const s = document.getElementById('shopSearch');
   if(s) s.value = '';
-  searchQuery = '';
+  searchQuery = ''; searchCat='';
   searchFilterBrand = ''; searchFilterSize = ''; searchFilterColor = ''; searchFilterPrice = ''; searchFilterDeal = false;
   
   mainCategory = 'All';
@@ -6136,6 +6150,7 @@ function renderShop(){
       }
   }
 
+  if(!isSearching){ const cr=document.getElementById('searchCatRow'); if(cr) cr.style.display='none' }
   const filterBar = document.getElementById('searchFilterBar');
   if(filterBar) filterBar.style.display = isSearching ? 'block' : 'none';
   
@@ -6144,8 +6159,17 @@ function renderShop(){
   else if(mainCategory==='Flash')items=items.filter(c=>isFlashActive(c));
   else if(mainCategory!=='All')items=items.filter(c=>c.mainCategory===mainCategory);
   
+  const catRow=document.getElementById('searchCatRow');
   if(searchQuery) {
       items = items.filter(c => (c.name || '').toLowerCase().includes(searchQuery) || (c.description || '').toLowerCase().includes(searchQuery));
+      const subs=new Set(items.map(c=>c.subCategory).filter(Boolean)); const useSub=subs.size>1||(subs.size===1&&items.some(c=>!c.subCategory)); const catOf=c=>useSub?(c.subCategory||'Other'):(c.mainCategory||'Other');
+      const cm=new Map(); items.forEach(c=>{ const k=catOf(c); if(!cm.has(k)) cm.set(k,{n:0,img:''}); const e=cm.get(k); e.n++; if(!e.img){ const im=(c.photoUrls&&c.photoUrls[0])||c.photoUrl; if(im) e.img=im } });
+      if(searchCat&&!cm.has(searchCat)) searchCat='';
+      searchCatList=[...cm.keys()];
+      if(catRow){ if(cm.size>1){ const first=items.map(c=>(c.photoUrls&&c.photoUrls[0])||c.photoUrl).find(Boolean)||'';
+        const chip=(i,label,img,on)=>`<button class="sc-chip${on?' on':''}" onclick="setSearchCat(${i})"><span class="sc-img">${img?`<img src="${optImg(img,120)}" alt="" loading="lazy">`:''}</span><span class="sc-lbl">${escapeHtml(label)}</span></button>`;
+        catRow.innerHTML=chip(-1,'All',first,!searchCat)+searchCatList.map((k,i)=>chip(i,k,cm.get(k).img,searchCat===k)).join(''); catRow.style.display='flex' } else { catRow.style.display='none'; catRow.innerHTML='' } }
+      if(searchCat) items = items.filter(c => catOf(c)===searchCat);
       if(searchFilterBrand) items = items.filter(c => (c.name || '').toLowerCase().startsWith(searchFilterBrand.toLowerCase()));
       if(searchFilterSize) items = items.filter(c => (c.sizes || []).includes(searchFilterSize));
       if(searchFilterColor) items = items.filter(c => (c.colors || []).includes(searchFilterColor));
