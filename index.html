@@ -1330,6 +1330,25 @@ body:not(.light) #navGlass{background:linear-gradient(180deg,rgba(255,255,255,.2
 .btn-primary:active,.btn-small:active{transform:scale(.97)}
 .price-drop{position:absolute;left:6px;bottom:6px;background:#16a34a;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:10px;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .cart-eta{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text);background:var(--card2);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+.help-pill{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;flex:none}
+.od-card{background:var(--card2);border-radius:12px;padding:10px 12px;margin:10px 0}
+.od-h{font-size:13px;font-weight:800;margin-bottom:6px;color:var(--text)}
+.od-pr{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;color:var(--text)}
+.od-pr.g span:last-child{color:var(--success);font-weight:700}
+.od-pr.t{border-top:1px dashed var(--border);margin-top:4px;padding-top:8px;font-weight:800;font-size:14px}
+.od-save{background:rgba(22,163,74,.12);color:var(--success);font-size:12px;font-weight:800;padding:7px 10px;border-radius:8px;margin-top:8px;text-align:center}
+.od-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;color:var(--text);font-size:13px;font-weight:800;padding:0;cursor:pointer}
+.od-name{font-weight:800;font-size:13px;margin-top:8px}.od-sub{font-size:12px;color:var(--text-dim);margin-top:3px;line-height:1.4}
+.related-grid.pfy{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 15px 110px;overflow:visible}
+.related-grid.pfy .related-card{min-width:0}
+.follow-box{margin-top:14px;text-align:center}
+.follow-box h4{font-size:13px;font-weight:800;margin-bottom:8px;color:var(--text)}
+.follow-box a{display:inline-flex;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;margin:0 7px;color:#fff;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.follow-box a.ig{background:linear-gradient(45deg,#f9a03c,#e1306c,#833ab4)}
+.follow-box a.yt{background:#ff0000}
+#navGlass.drag{background:rgba(255,255,255,.38);-webkit-backdrop-filter:blur(8px) saturate(1.7);backdrop-filter:blur(8px) saturate(1.7);box-shadow:0 14px 28px rgba(236,123,165,.45),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.5)}
+body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
+.bottom-nav .nav-item.hv .nav-icon{transform:translateY(-3px) scale(1.15);transition:transform .15s}
 </style>
 </head>
 <body class="light">
@@ -1726,6 +1745,8 @@ body:not(.light) #navGlass{background:linear-gradient(180deg,rgba(255,255,255,.2
     <div class="settings-section" style="border:1px solid var(--border); margin-top:20px;">
       <h3 style="color:var(--text)">🏪 Seller Details</h3>
       <div class="input-group"><label>Seller Name</label><input type="text" id="settingsSellerName" placeholder="Qumo Fashion"></div>
+      <div class="input-group"><label>Instagram (username ya link)</label><input type="text" id="settingsInstagram" placeholder="qumo.shop ya https://instagram.com/qumo.shop" maxlength="120"></div>
+      <div class="input-group"><label>YouTube (@handle ya link)</label><input type="text" id="settingsYoutube" placeholder="@qumo ya https://youtube.com/@qumo" maxlength="160"></div>
       <div class="input-group"><label>Seller Address</label><textarea id="settingsSellerAddress" rows="2" placeholder="Full address"></textarea></div>
     </div>
     <button class="btn-primary" onclick="openCategoryForm()" style="margin-bottom:20px;background:var(--success);color:#fff">+ Add New Product</button>
@@ -2034,6 +2055,7 @@ body:not(.light) #navGlass{background:linear-gradient(180deg,rgba(255,255,255,.2
       <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 15px;" id="accountUpiIdText"></div>
       <a id="downloadQrBtn" href="" download="QUMO_UPI_QR.png" class="btn-small" style="text-decoration: none; display: inline-block; padding: 10px 15px; background: var(--card2); color: var(--text); border-radius: 8px; font-weight: 700;">⬇️ Download QR</a>
     </div>
+    <div class="follow-box" id="followBox" style="display:none"><h4>Follow us on</h4><span id="followLinks"></span></div>
  </div>
 </div>
 
@@ -2082,6 +2104,12 @@ body:not(.light) #navGlass{background:linear-gradient(180deg,rgba(255,255,255,.2
     <input type="text" id="shLandmark" placeholder="Landmark (optional)" maxlength="100">
     <button class="btn-primary" style="background:var(--grad-fk);color:#fff" onclick="saveSheetAddress()">Save and deliver here</button>
   </div>
+</div></div>
+
+<div class="sheet-bg" id="orderHelpSheet" onclick="if(event.target===this)this.style.display='none'"><div class="sheet">
+  <h3><span>Help</span><button class="x" onclick="document.getElementById('orderHelpSheet').style.display='none'">✕</button></h3>
+  <button class="mrow" id="ohInvoice"><span class="mi">🧾</span><span class="mt"><b>Download Invoice</b><small>PDF file</small></span><span class="mc">›</span></button>
+  <button class="mrow" onclick="document.getElementById('orderHelpSheet').style.display='none';openCustomerChat()"><span class="mi">💬</span><span class="mt"><b>Chat with us</b><small>Support team se baat karein</small></span><span class="mc">›</span></button>
 </div></div>
 
 <div class="sheet-bg" id="devSheet" onclick="if(event.target===this)this.style.display='none'"><div class="sheet">
@@ -2201,13 +2229,13 @@ body:not(.light) #navGlass{background:linear-gradient(180deg,rgba(255,255,255,.2
     <button style="background:var(--grad-fk);color:#fff" onclick="buyNowDetails()">Buy Now</button>
   </div>
 </div>
-    <div class="related-title">You May Also Like</div>
-    <div class="related-grid" id="relatedProducts"></div>
+    <div class="related-title" style="padding:0 15px">Products for you</div>
+    <div class="related-grid pfy" id="relatedProducts"></div>
   </div>
 
 
 <div id="screen-order-detail" class="screen">
-  <div class="header"><button class="back-btn" onclick="goBack('orders')">←</button><h2>Order Details</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('orders')">←</button><h2>Order Details</h2><button class="help-pill" onclick="openOrderHelp()">❔ Help</button></div>
   <div id="orderDetailContent"><div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
 </div>
 
@@ -2355,7 +2383,6 @@ body:not(.light) #navGlass{background:linear-gradient(180deg,rgba(255,255,255,.2
 <div id="screen-cart" class="screen">
   <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>Cart</h2></div>
   <button type="button" class="addr-bar addr-cart" onclick="openAddrSheet()"><span>📍</span><span class="t addr-text">Delivery address chunein</span><span>▾</span></button>
-  <div class="cart-eta" id="cartEta" style="display:none"></div>
   <div id="freeDeliveryBanner" style="display:none; background:var(--card); padding:7px 10px; border-radius:10px; margin-bottom:8px; border:1px dashed var(--gold);">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px">
       <div style="font-size:12px; font-weight:700; color:var(--text); line-height:1.25" id="freeDeliveryText"></div>
@@ -2841,7 +2868,7 @@ let whatsappNumber="917838647693",mainCategory='All',searchQuery='',sortOrder='d
 let discountPercent=0,appliedCoupon='',currentDetailProduct=null,bannerUrl='',saleEndTime=null;
   let selectedDetailSize = '';
 let selectedDetailColor = '';
-let deliveryDays=2;
+let deliveryDays=3;
 let deliveryCharge=50,freeDeliveryAbove=1000,platformFee=10,handlingCharge=20;
   let codFee = 0;
 let referralReward=0;
@@ -4147,7 +4174,8 @@ function listenConfig(){
       whatsappNumber=(d.whatsappNumber||"917838647693").replace(/\D/g,'');
       bannerUrl=d.bannerUrl||'';bannerUrls=Array.isArray(d.bannerUrls)?d.bannerUrls:(d.bannerUrl?[d.bannerUrl]:[]);
       sizeGuideUrl=d.sizeGuideUrl||'';saleEndTime=d.saleEnd||null;
-deliveryDays = Math.min(15,Math.max(0,Number(d.deliveryDays)||2));
+socialIg=d.instagram||'';socialYt=d.youtube||'';renderFollow();
+deliveryDays = Math.min(15,Math.max(0,Number(d.deliveryDays)||3));
 deliveryCharge = (d.deliveryCharge !== undefined && d.deliveryCharge !== null) ? Number(d.deliveryCharge) : 50;
 freeDeliveryAbove = (d.freeDeliveryAbove !== undefined && d.freeDeliveryAbove !== null) ? Number(d.freeDeliveryAbove) : 1000;
 platformFee = (d.platformFee !== undefined && d.platformFee !== null) ? Number(d.platformFee) : 10;
@@ -4670,7 +4698,7 @@ async function openDeleteReasons(){
     box.innerHTML=snap.empty?'Abhi koi reason nahi.':snap.docs.map(d=>{const r=d.data();return `<div class="sheet-row"><b>${escapeHtml(String(r.reason||''))}</b>${r.note?'<br>'+escapeHtml(String(r.note)):''}<br><small>${r.createdAt?.toMillis?new Date(r.createdAt.toMillis()).toLocaleDateString():''}</small></div>`}).join('');
   }catch(e){box.textContent='Load nahi hua. Naye Firestore rules publish karein.'}
 }
-Object.assign(window,{downloadInvoice,secretTap,adminEmailNext,adminEmailBack,removeAdminSession,addMainCategory,renameMainCategory,setAdminOrdersTab,rejectPrepaidOrder,addDeliveryBoy,removeDeliveryBoy,renderRiderReport,openFlashSale,togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
+Object.assign(window,{toggleOdAddr,openOrderHelp,downloadInvoice,secretTap,adminEmailNext,adminEmailBack,removeAdminSession,addMainCategory,renameMainCategory,setAdminOrdersTab,rejectPrepaidOrder,addDeliveryBoy,removeDeliveryBoy,renderRiderReport,openFlashSale,togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
 
 let frontBannerInterval = null;
 
@@ -5328,6 +5356,7 @@ document.getElementById('settingsFreeAbove').value = d.freeDeliveryAbove !== und
 document.getElementById('settingsPlatformFee').value = d.platformFee !== undefined ? d.platformFee : 10;
 document.getElementById('settingsHandlingCharge').value = d.handlingCharge !== undefined ? d.handlingCharge : 20;document.getElementById('settingsCodFee').value=d.codFee!==undefined?d.codFee:0;document.getElementById('settingsAllowedAreas').value=d.allowedAreas||'';document.getElementById('settingsPaymentMode').value=d.paymentMode||'cod';document.getElementById('settingsUpiId').value=d.upiId||'';document.getElementById('settingsRazorpayKey').value=d.razorpayKey||'';
     document.getElementById('settingsSellerName').value = d.sellerName || '';
+    document.getElementById('settingsInstagram').value = d.instagram || '';document.getElementById('settingsYoutube').value = d.youtube || '';
     document.getElementById('settingsReferralReward').value = d.referralReward || 0;
     document.getElementById('settingsSellerAddress').value = d.sellerAddress || '';
     if(d.saleEnd?.seconds){const dt=new Date(d.saleEnd.seconds*1000);const local=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,16);document.getElementById('settingsSaleEnd').value=local}else document.getElementById('settingsSaleEnd').value='';
@@ -5339,17 +5368,34 @@ function previewBanner(e){pendingBannerFiles=[...e.target.files];document.getEle
 function removePendingBanner(i){pendingBannerFiles.splice(i,1);document.getElementById('bannerPreviews').innerHTML=pendingBannerFiles.map((f,idx)=>`<div class="preview-box"><img src="${URL.createObjectURL(f)}"><button type="button" class="remove-btn" onclick="removePendingBanner(${idx})">✕</button></div>`).join('')}
 function removeExistingBanner(i){existingBannersCache.splice(i,1);document.getElementById('bannerPreviews').innerHTML=existingBannersCache.map((u,idx)=>`<div class="preview-box"><img loading="lazy" decoding="async" src="${u}"><button type="button" class="remove-btn" onclick="removeExistingBanner(${idx})">✕</button></div>`).join('')}
 
+function normSocial(v,k){
+  v=String(v||'').trim(); if(!v) return '';
+  if(/^https?:\/\//i.test(v)){ try{ const u=new URL(v); const h=u.hostname.replace(/^www\.|^m\./,''); if(u.protocol!=='https:') return null; if(k==='ig'&&h==='instagram.com') return u.href; if(k==='yt'&&(h==='youtube.com'||h==='youtu.be')) return u.href; }catch(e){} return null }
+  if(k==='ig'){ v=v.replace(/^@/,''); return /^[A-Za-z0-9._]{1,30}$/.test(v)?'https://www.instagram.com/'+v:null }
+  if(/^@[A-Za-z0-9._-]{2,40}$/.test(v)) return 'https://www.youtube.com/'+v; return null
+}
+let socialIg='',socialYt='';
+function renderFollow(){
+  const b=document.getElementById('followBox'),l=document.getElementById('followLinks'); if(!b||!l) return;
+  const ig=normSocial(socialIg,'ig'),yt=normSocial(socialYt,'yt'); let h='';
+  if(ig) h+=`<a class="ig" href="${escapeHtml(ig)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-noicon><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>`;
+  if(yt) h+=`<a class="yt" href="${escapeHtml(yt)}" target="_blank" rel="noopener noreferrer" aria-label="YouTube" data-noicon><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg></a>`;
+  l.innerHTML=h; b.style.display=h?'block':'none';
+}
 async function saveSettings(){
   const num=document.getElementById('settingsWhatsapp').value.replace(/\D/g,'');const delC=parseFloat(document.getElementById('settingsDelCharge').value)||0;const freeAbv=parseFloat(document.getElementById('settingsFreeAbove').value)||0;const platF=parseFloat(document.getElementById('settingsPlatformFee').value)||0;const codFeeVal = parseFloat(document.getElementById('settingsCodFee').value) || 0;const handC=parseFloat(document.getElementById('settingsHandlingCharge').value)||0;const saleEndVal=document.getElementById('settingsSaleEnd').value;const allowedAreasVal=document.getElementById('settingsAllowedAreas').value.trim();const payMode=document.getElementById('settingsPaymentMode').value;const uId=document.getElementById('settingsUpiId').value.trim();const rpKey=document.getElementById('settingsRazorpayKey').value.trim();
   const sellerName = document.getElementById('settingsSellerName').value.trim();
 const sellerAddress = document.getElementById('settingsSellerAddress').value.trim();
+  const igV=normSocial(document.getElementById('settingsInstagram').value,'ig'), ytV=normSocial(document.getElementById('settingsYoutube').value,'yt');
+  if(igV===null) return alert('Instagram id ya link sahi nahi hai');
+  if(ytV===null) return alert('YouTube @handle ya link sahi nahi hai');
   showLoading();
   try{
     let finalBanners=[...existingBannersCache];
     for(const f of pendingBannerFiles){
       finalBanners.push(await uploadToCloudinary(f, 'image'));
     }
-    const payload={whatsappNumber:num,sellerName: sellerName, sellerAddress: sellerAddress,bannerUrls:finalBanners,bannerUrl:finalBanners[0]||'',deliveryCharge:delC,freeDeliveryAbove:freeAbv,platformFee:platF, codFee:codFeeVal,handlingCharge:handC,allowedAreas:allowedAreasVal,paymentMode:payMode,upiId:uId,razorpayKey:rpKey,referralReward:Math.max(0,Math.min(5000,Math.floor(Number(document.getElementById('settingsReferralReward').value)||0)))};
+    const payload={whatsappNumber:num,sellerName: sellerName, sellerAddress: sellerAddress,instagram:igV,youtube:ytV,bannerUrls:finalBanners,bannerUrl:finalBanners[0]||'',deliveryCharge:delC,freeDeliveryAbove:freeAbv,platformFee:platF, codFee:codFeeVal,handlingCharge:handC,allowedAreas:allowedAreasVal,paymentMode:payMode,upiId:uId,razorpayKey:rpKey,referralReward:Math.max(0,Math.min(5000,Math.floor(Number(document.getElementById('settingsReferralReward').value)||0)))};
     if(saleEndVal)payload.saleEnd=new Date(saleEndVal);else payload.saleEnd=null;
     await setDoc(doc(db,'settings','config'),payload,{merge:true});pendingBannerFiles=[];document.getElementById('bannerPhoto').value='';alert('✅ Settings Saved!');
   }catch(e){alert('Error: '+friendlyErr(e))}
@@ -6183,7 +6229,7 @@ function openProductDetails(id){
   let images=c.photoUrls||(c.photoUrl?[c.photoUrl]:[]);if(images.length===0)images=['logo.png'];
   document.getElementById('detailGallery').innerHTML=images.map((img,n)=>`<img src="${optImg(img,800)}" loading="${n?'lazy':'eager'}" decoding="async">`).join('');
   document.getElementById('detailName').textContent=c.name;document.getElementById('detailDesc').textContent = c.description || 'No description available.';document.getElementById('detailDisc').textContent='₹'+price;document.getElementById('detailDisc').style.color=isFlash?'#E7709B':'var(--text)';document.getElementById('detailOrig').textContent='₹'+c.originalPrice;document.getElementById('detailOff').textContent=off>0?`${off}% OFF`:'';
-  document.getElementById('detailPolicy').innerHTML=`<div class="pol">🔄<span>${escapeHtml(c.returnPolicy||'No Return Policy')}</span></div><div class="pol">🚚<span>Delivery by ${expectedDate(Date.now())}</span></div>`;
+  document.getElementById('detailPolicy').innerHTML=`<div class="pol">🔄<span>${escapeHtml(c.returnPolicy||'No Return Policy')}</span></div><div class="pol">🚚<span>Fast Delivery</span></div>`;
   const flashInfoEl=document.getElementById('detailFlashInfo');if(isFlash){flashInfoEl.style.display='block';const endTime=new Date(c.flashEnd.seconds?c.flashEnd.seconds*1000:c.flashEnd).toLocaleString();flashInfoEl.innerHTML=`⚡ <b>FLASH SALE!</b> Ends ${endTime} — was ₹${c.discountPrice}, now ₹${c.flashPrice}`}else flashInfoEl.style.display='none';
   const bundleEl=document.getElementById('detailBundleInfo');if(c.bundleQty>0&&c.bundlePrice>0){bundleEl.style.display='block';bundleEl.innerHTML=`🎁 <b>Bundle:</b> Buy ${c.bundleQty} for ₹${c.bundlePrice}`}else bundleEl.style.display='none';
   const wsEl=document.getElementById('detailWholesaleInfo');if(c.wholesalePrice>0&&c.wholesaleMinQty>0){wsEl.style.display='block';wsEl.innerHTML=`📦 <b>Wholesale:</b> Buy ${c.wholesaleMinQty}+ units at ₹${c.wholesalePrice}/unit`}else wsEl.style.display='none';
@@ -6404,7 +6450,6 @@ function calculateTotal(){
   const cr=document.getElementById('couponRow');
   if(cd>0){cr.style.display='flex';document.getElementById('couponDiscountAmt').textContent='-₹'+cd}else cr.style.display='none';
 
-  { const ce=document.getElementById('cartEta'); if(ce){ if(cartItems.length){ ce.style.display='flex'; ce.innerHTML='🚚 <span>Delivery by <b>'+expectedDate(Date.now())+'</b></span>' } else ce.style.display='none' } }
   const fdBanner = document.getElementById('freeDeliveryBanner');
   const fdText = document.getElementById('freeDeliveryText');
   const fdProgress = document.getElementById('freeDeliveryProgress');
@@ -6696,6 +6741,9 @@ function ordMatch(o){ if(!ordSearch) return true; const parts=[o.orderCode,o.sta
 function setOrderFilter(f){orderFilter=f;['all','active','delivered','cancelled'].forEach(k=>{const el=document.getElementById('filter'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.classList.toggle('active',k===f)});renderCustomerOrders()}
 function openOrderDetail(orderId){currentOrderDetailId=orderId;showScreen('order-detail');renderOrderDetail()}
 
+const odTried=new Set();
+function toggleOdAddr(){ const a=document.getElementById('odAddr'),r=document.getElementById('odArrow'); if(!a) return; const o=a.style.display==='none'; a.style.display=o?'block':'none'; if(r) r.textContent=o?'⌃':'⌄' }
+function openOrderHelp(){ const b=document.getElementById('ohInvoice'); const o=allOrdersCache.find(x=>x.id===currentOrderDetailId); if(b){ if(o&&o.status!=='Cancelled'){ b.style.display='flex'; b.onclick=()=>{ document.getElementById('orderHelpSheet').style.display='none'; downloadInvoice(o.id) } } else b.style.display='none' } document.getElementById('orderHelpSheet').style.display='flex' }
 function renderOrderDetail(){
   const order=allOrdersCache.find(o=>o.id===currentOrderDetailId);
   const cont=document.getElementById('orderDetailContent');
@@ -6708,6 +6756,14 @@ function renderOrderDetail(){
     const rateBtn=(order.status==='Delivered'&&!isCancelled)?`<button class="btn-small" style="flex:0;padding:4px 8px;font-size:10px;background:var(--grad-fk);color:#fff;font-weight:800;cursor:pointer" onclick="event.stopPropagation();openReviewForProduct('${i.productId}')">⭐ Rate</button>`:'';
     return `<div onclick="openOrderProduct('${jsSafe(i.productId||'')}')" style="cursor:pointer;display:flex;gap:10px;align-items:center;margin-bottom:10px;background:var(--card2);padding:8px;border-radius:8px;${isCancelled?'opacity:0.5;text-decoration:line-through;':''}"><img loading="lazy" decoding="async" src="${optImg(i.img,120)}" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px">${escapeHtml(i.name)}</div><div style="font-size:11px;color:var(--text-dim)">${v}</div><div style="font-size:12px;color:var(--text);font-weight:800">₹${i.price} × ${i.qty||1}</div><div style="font-size:11px;color:var(--primary);font-weight:800">Dobara kharidein ›</div></div>${rateBtn}</div>`;
   }).join('');
+  const odIds=[...new Set(order.items.map(i=>i.productId).filter(Boolean))].filter(id=>!categoriesCache.some(c=>c.id===id)&&!odTried.has(id));
+  if(odIds.length){ odIds.forEach(id=>odTried.add(id)); ensureProducts(odIds).then(()=>{ if(currentOrderDetailId===order.id&&document.getElementById('screen-order-detail').classList.contains('active')) renderOrderDetail() }).catch(()=>{}) }
+  let mrpT=0,sellT=0; order.items.forEach((i,idx)=>{ if(order.cancelledItems&&order.cancelledItems.includes(idx)) return; const q=Number(i.qty)||1,pr=Number(i.price)||0,p=categoriesCache.find(c=>c.id===i.productId); const m=p&&Number(p.originalPrice)>pr?Number(p.originalPrice):pr; mrpT+=m*q; sellT+=pr*q });
+  const prow=(a,b,cls)=>`<div class="od-pr ${cls||''}"><span>${a}</span><span>${b}</span></div>`;
+  const adjP=Math.round((sellT-(order.couponDiscount||0)+(order.deliveryCharge||0)+(order.platformFee||0)+(order.handlingCharge||0)+(order.codFee||0)-(order.walletUsed||0))-Number(order.total||0));
+  const saved=Math.max(0,mrpT-sellT)+(order.couponDiscount||0)+Math.max(0,adjP);
+  const priceHtml=`<div class="od-card"><div class="od-h">Price details</div>`+prow('Maximum Retail Price','₹'+mrpT)+(mrpT>sellT?prow('Product discount','-₹'+(mrpT-sellT),'g'):'')+prow('Selling price','₹'+sellT)+(order.couponDiscount>0?prow('Coupon discount','-₹'+order.couponDiscount,'g'):'')+(adjP>0?prow('Points discount','-₹'+adjP,'g'):'')+(order.walletUsed>0?prow('Wallet used','-₹'+order.walletUsed,'g'):'')+(order.deliveryCharge>0?prow('Delivery charge','₹'+order.deliveryCharge):prow('Delivery charge','<b style="color:var(--success)">FREE</b>'))+(order.platformFee>0?prow('Platform fee','₹'+order.platformFee):'')+(order.handlingCharge>0?prow('Handling fee','₹'+order.handlingCharge):'')+(order.codFee>0?prow('COD fee','₹'+order.codFee):'')+prow('Total amount','₹'+order.total,'t')+(saved>0?`<div class="od-save">🎉 Aapne is order me ₹${saved} bachaye</div>`:'')+`</div>`;
+  const addrHtml=`<div class="od-card"><button class="od-toggle" onclick="toggleOdAddr()"><span>🚚 Delivery details</span><span id="odArrow">⌄</span></button><div id="odAddr" style="display:none"><div class="od-name">${escapeHtml(order.customerName||'')}</div><div class="od-sub">📞 ${escapeHtml(order.phone||'')}</div><div class="od-sub">${escapeHtml([order.building,order.address,order.landmark].filter(Boolean).join(', '))}</div></div></div>`;
   const steps=['Pending','Processing','Shipped','Out for Delivery','Delivered'];
   let ci=steps.indexOf(order.status);if(order.status==='Cancelled')ci=-1;
   let timelineHtml='';
@@ -6729,10 +6785,8 @@ function renderOrderDetail(){
   const returnActive=order.returnStatus&&!['Completed','Rejected'].includes(order.returnStatus);
   if(!['Delivered','Cancelled'].includes(order.status)||returnActive){ actionsHtml += locationButton('orders', order); }
   if(['Pending','Processing'].includes(order.status)){ actionsHtml += `<button class="btn-small" style="background:rgba(217,119,6,0.1);border:1px solid var(--danger);color:var(--danger);width:100%;margin-bottom:8px;font-weight:800" onclick="openCancelModal('${order.id}')">❌ Cancel Order</button>`; }
-  if(order.status==='Delivered' && !order.returnStatus){ const deliveredTime=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()); const daysPassed=(Date.now()-deliveredTime)/(1000*60*60*24); if(daysPassed<=7){ const retItems=order.items.filter(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'}); if(retItems.length>0){ actionsHtml += `<button class="btn-small" style="background:var(--card);border:1px solid var(--text);color:var(--text);width:100%;margin-bottom:8px;font-weight:800" onclick="openReturnModal('${order.id}')">🔄 Return / Exchange</button>`; } } }
+  if(order.status==='Delivered' && !order.returnStatus){ const deliveredTime=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()); const daysPassed=(Date.now()-deliveredTime)/(1000*60*60*24); if(daysPassed>7){ actionsHtml += `<div style="font-size:11px;color:var(--text-dim);text-align:center;margin-bottom:8px">Return / exchange window band ho gaya (7 din)</div>`; } if(daysPassed<=7){ const retItems=order.items.filter(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'}); if(retItems.length>0){ actionsHtml += `<button class="btn-small" style="background:var(--card);border:1px solid var(--text);color:var(--text);width:100%;margin-bottom:4px;font-weight:800" onclick="openReturnModal('${order.id}')">🔄 Return / Exchange</button><div style="font-size:11px;color:var(--text-dim);text-align:center;margin-bottom:8px">${Math.max(0,Math.ceil(7-daysPassed))} din bache hain</div>`; } } }
   if(order.returnStatus){ actionsHtml += `<div style="font-size:12px;color:var(--text);padding:10px;background:var(--card2);border-radius:8px;margin-bottom:8px;text-align:center;font-weight:700"><b>Return Status: ${order.returnStatus}</b></div>`; }
-  if(order.status!=='Cancelled') actionsHtml += `<button class="btn-small" style="width:100%;margin-bottom:8px;font-weight:800" onclick="downloadInvoice('${order.id}')">🧾 Download Invoice (PDF)</button>`;
-  actionsHtml += `<button class="btn-small" style="background:#25D366;color:#fff;border:none;width:100%;margin-bottom:8px;font-weight:800" onclick="contactWhatsApp('Order ID: #${order.orderCode || order.id.slice(-8).toUpperCase()} - Status: ${order.status}')">💬 WhatsApp Support</button>`;
   let payBadgeHtml = '';
   if (order.paymentStatus === 'Paid') {
       payBadgeHtml = `<span style="background:var(--success); color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:800; margin-left:5px;">✅ PAID (${(order.paymentMethod || 'UPI').toUpperCase()})</span>`;
@@ -6752,6 +6806,7 @@ function renderOrderDetail(){
       <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">${date}</div>
       ${timelineHtml}${otpHtml}${deliveryBoyHtml}
       <div style="margin:10px 0">${itemsHtml}</div>
+      ${addrHtml}${priceHtml}
       <div style="margin-top:10px"><span class="order-status status-${order.status||'Pending'}">${order.status||'Pending'}</span></div>
       <div style="margin-top:15px">${actionsHtml}</div>
     </div>
@@ -6908,7 +6963,7 @@ async function submitReview(){
   }
   hideLoading();
 }
-function loadRelatedProducts(cat,cid){const cur=categoriesCache.find(x=>x.id===cid);if(!cur)return;const scored=categoriesCache.filter(c=>c.id!==cid).map(c=>{let s=0;if(c.mainCategory===cat)s+=3;return{c,score:s}}).filter(x=>x.score>0).slice(0,6).map(x=>x.c);const grid=document.getElementById('relatedProducts');if(scored.length===0){grid.innerHTML='<div style="color:var(--text-dim);font-size:12px">No related</div>';return}grid.innerHTML=scored.map(c=>{const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:c.photoUrl;return`<div class="related-card" onclick="openProductDetails('${c.id}')"><img src="${optImg(img,200)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;">₹${getEffectivePrice(c)}</p></div>`}).join('')}
+function loadRelatedProducts(cat,cid){const cur=categoriesCache.find(x=>x.id===cid);if(!cur)return;const scored=categoriesCache.filter(c=>c.id!==cid).map(c=>{let s=0;if(c.mainCategory===cat)s+=3;return{c,score:s}}).filter(x=>x.score>0).slice(0,10).map(x=>x.c);const grid=document.getElementById('relatedProducts');if(scored.length===0){grid.innerHTML='<div style="color:var(--text-dim);font-size:12px">No related</div>';return}grid.innerHTML=scored.map(c=>{const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:c.photoUrl;const pr=getEffectivePrice(c),off=getDiscountPercent(c.originalPrice,pr);return`<div class="related-card" onclick="openProductDetails('${c.id}')"><img src="${optImg(img,300)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;padding-top:0">₹${pr}${c.originalPrice>pr?` <s style="color:var(--text-dim);font-weight:500;font-size:11px">₹${c.originalPrice}</s> <span style="color:var(--success);font-size:11px">${off}% off</span>`:''}</p></div>`}).join('')}
 
 function previewPrePhoto(e){const f=e.target.files[0];if(!f)return;currentPrePhotoFile=f;document.getElementById('prePhotoPreview').src=URL.createObjectURL(f);document.getElementById('prePhotoPreview').style.display='block';document.getElementById('prePhotoPlaceholder').style.display='none'}
 let recTimer=null,recSecs=0;
@@ -7532,7 +7587,7 @@ document.addEventListener('click', function(e) {
   const items=()=>[...nav.querySelectorAll('.nav-item')];
   function place(el,drag){ el=el||nav.querySelector('.nav-item.active'); if(!el||!nav.offsetWidth){glass.style.width='0px';return} const w=el.offsetWidth+8; glass.style.width=w+'px'; glass.style.transform='translateX('+(el.offsetLeft-4)+'px)'+(drag?' scale(1.1)':'') }
   window.placeNavGlass=()=>place();
-  new MutationObserver(()=>requestAnimationFrame(()=>place())).observe(nav,{attributes:true,subtree:true,attributeFilter:['class','style']});
+  new MutationObserver(recs=>{ if(drag||recs.every(r=>r.target===glass)) return; requestAnimationFrame(()=>{ if(!drag) place() }) }).observe(nav,{attributes:true,subtree:true,attributeFilter:['class','style']});
   addEventListener('resize',()=>place()); addEventListener('load',()=>place()); setTimeout(()=>place(),300);
   let sx=0,drag=false,hv=null;
   const near=x=>{ const r=nav.getBoundingClientRect(); let best=null,bd=1e9; items().forEach(it=>{ const b=it.getBoundingClientRect(); const d=Math.abs(x-(b.left+b.width/2)); if(d<bd){bd=d;best=it} }); return best };
@@ -7543,7 +7598,7 @@ document.addEventListener('click', function(e) {
     if(!drag) return;
     const r=nav.getBoundingClientRect(), w=glass.offsetWidth;
     const left=Math.min(Math.max(x-r.left-w/2,-4),r.width-w+4);
-    glass.style.transform='translateX('+left+'px) scale(1.1)';
+    glass.style.transform='translate('+left+'px,-12px) scale(1.18,1.3)';
     const it=near(x); if(it!==hv){ items().forEach(n=>n.classList.toggle('hv',n===it)); hv=it; try{navigator.vibrate&&navigator.vibrate(8)}catch(_){} }
   },{passive:true});
   const end=()=>{ if(!drag) return; drag=false; glass.classList.remove('drag'); items().forEach(n=>n.classList.remove('hv')); const t=hv; hv=null;
