@@ -1357,6 +1357,22 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
 .sc-lbl{font-size:11.5px;font-weight:700;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc-chip.on{border-bottom-color:#EC7BA5;color:#EC7BA5}
 .sc-chip.on .sc-img{border-color:#EC7BA5}
+.sf-row{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sf-row::-webkit-scrollbar{display:none}
+.sf-chip{flex:none;position:relative;display:inline-flex;align-items:center;gap:4px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:9px 13px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sf-chip i{font-style:normal;font-size:11px;opacity:.7}
+.sf-chip.on{border-color:#EC7BA5;color:#EC7BA5;background:rgba(236,123,165,.1)}
+.sf-ico{padding:9px 11px}
+.sf-n{position:absolute;top:-6px;right:-5px;background:#EC7BA5;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.sf-opts{display:flex;flex-direction:column;max-height:52vh;overflow:auto}
+.sf-opt{display:flex;justify-content:space-between;align-items:center;background:none;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:14px 4px;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer}
+.sf-r{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:inline-block;position:relative}
+.sf-opt.on .sf-r{border-color:#EC7BA5}
+.sf-opt.on .sf-r::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#EC7BA5}
+.sf-actions{display:flex;gap:10px;margin-top:14px}
+.sf-actions button{flex:1;padding:13px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer}
+.sf-clear{background:none;border:1px solid var(--border);color:var(--text)}
+.sf-apply{background:#EC7BA5;border:none;color:#fff}
 </style>
 </head>
 <body class="light">
@@ -1927,12 +1943,7 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
   </div>
    
   <div id="searchCatRow" class="search-cats" style="display:none"></div>
-  <div id="searchFilterBar" style="display:none; margin-bottom:15px;">
-      <button onclick="openFilterScreen()" style="width:100%; padding:12px; background:var(--grad-fk); color:#fff; font-weight:800; font-size:14px; border-radius:8px; border:none; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:var(--shadow-md);">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
-        Filter Products
-      </button>
-  </div>
+  <div id="searchFilterBar" style="display:none;margin-bottom:10px"><div class="sf-row" id="sfRow"></div></div>
 
   <div class="banner-container" id="shopBanner" style="display:none"></div>
   
@@ -2120,6 +2131,12 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
   <h3><span>Help</span><button class="x" onclick="document.getElementById('orderHelpSheet').style.display='none'">✕</button></h3>
   <button class="mrow" id="ohInvoice"><span class="mi">🧾</span><span class="mt"><b>Download Invoice</b><small>PDF file</small></span><span class="mc">›</span></button>
   <button class="mrow" onclick="document.getElementById('orderHelpSheet').style.display='none';openCustomerChat()"><span class="mi">💬</span><span class="mt"><b>Chat with us</b><small>Support team se baat karein</small></span><span class="mc">›</span></button>
+</div></div>
+
+<div class="sheet-bg" id="sfSheet" onclick="if(event.target===this)closeSf()"><div class="sheet">
+  <h3><span id="sfTitle">Filter</span><button class="x" onclick="closeSf()" aria-label="Close">✕</button></h3>
+  <div id="sfOpts" class="sf-opts"></div>
+  <div class="sf-actions"><button class="sf-clear" onclick="sfClear()">Clear</button><button class="sf-apply" onclick="sfApply()">Apply</button></div>
 </div></div>
 
 <div class="sheet-bg" id="devSheet" onclick="if(event.target===this)this.style.display='none'"><div class="sheet">
@@ -4709,7 +4726,7 @@ async function openDeleteReasons(){
     box.innerHTML=snap.empty?'Abhi koi reason nahi.':snap.docs.map(d=>{const r=d.data();return `<div class="sheet-row"><b>${escapeHtml(String(r.reason||''))}</b>${r.note?'<br>'+escapeHtml(String(r.note)):''}<br><small>${r.createdAt?.toMillis?new Date(r.createdAt.toMillis()).toLocaleDateString():''}</small></div>`}).join('');
   }catch(e){box.textContent='Load nahi hua. Naye Firestore rules publish karein.'}
 }
-Object.assign(window,{fillSubCatList,setSearchCat,toggleOdAddr,openOrderHelp,downloadInvoice,secretTap,adminEmailNext,adminEmailBack,removeAdminSession,addMainCategory,renameMainCategory,setAdminOrdersTab,rejectPrepaidOrder,addDeliveryBoy,removeDeliveryBoy,renderRiderReport,openFlashSale,togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
+Object.assign(window,{openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,fillSubCatList,setSearchCat,toggleOdAddr,openOrderHelp,downloadInvoice,secretTap,adminEmailNext,adminEmailBack,removeAdminSession,addMainCategory,renameMainCategory,setAdminOrdersTab,rejectPrepaidOrder,addDeliveryBoy,removeDeliveryBoy,renderRiderReport,openFlashSale,togglePermission,permSheetSet,closePermSheet,adminBroadcast,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet,openDeleteReasons});
 
 let frontBannerInterval = null;
 
@@ -6053,6 +6070,54 @@ function handleFullSearch(q) {
       }).join('');
   }, 300);
 }
+let sfKind='',sfVal='',sfOpts=[];
+const SF_PRICE=[['0-500','₹0 - ₹500'],['500-1000','₹500 - ₹1000'],['1000-2000','₹1000 - ₹2000'],['2000-999999','₹2000+']];
+const SF_SORT=[['default','Newest first'],['low-high','Price: Low to High'],['high-low','Price: High to Low']];
+function sfProducts(){ return categoriesCache.filter(c=>(c.name||'').toLowerCase().includes(searchQuery)||(c.description||'').toLowerCase().includes(searchQuery)) }
+function sfValues(kind){
+  const set=new Set(); sfProducts().forEach(c=>{
+    if(kind==='brand'){ const b=(c.name||'').split(' ')[0]; if(b.length>2) set.add(b) }
+    else if(kind==='size'){ (c.sizes||[]).forEach(x=>set.add(x)) }
+    else if(kind==='color'){ (c.colors||[]).forEach(x=>set.add(x)) } });
+  return [...set];
+}
+function renderSfRow(){
+  const el=document.getElementById('sfRow'); if(!el) return;
+  const chip=(k,label,on,arrow)=>`<button class="sf-chip${on?' on':''}" onclick="openSf('${k}')">${escapeHtml(label)}${arrow===false?'':' <i>▾</i>'}</button>`;
+  const cnt=(searchFilterBrand?1:0)+(searchFilterSize?1:0)+(searchFilterColor?1:0)+(searchFilterPrice?1:0)+(searchFilterDeal?1:0);
+  let h=`<button class="sf-chip sf-ico${cnt?' on':''}" onclick="openFilterScreen()" aria-label="All filters" data-noicon><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>${cnt?`<b class="sf-n">${cnt}</b>`:''}</button>`;
+  h+=chip('sort',sortOrder!=='default'?(SF_SORT.find(x=>x[0]===sortOrder)||[])[1]||'Sort':'Sort',sortOrder!=='default');
+  if(sfValues('brand').length) h+=chip('brand',searchFilterBrand||'Brand',!!searchFilterBrand);
+  if(sfValues('size').length) h+=chip('size',searchFilterSize?'Size: '+searchFilterSize:'Size',!!searchFilterSize);
+  if(sfValues('color').length) h+=chip('color',searchFilterColor||'Color',!!searchFilterColor);
+  h+=chip('price',searchFilterPrice?(SF_PRICE.find(x=>x[0]===searchFilterPrice)||[])[1]||'Price':'Price',!!searchFilterPrice);
+  h+=`<button class="sf-chip${searchFilterDeal?' on':''}" onclick="sfToggleDeal()">20%+ OFF</button>`;
+  el.innerHTML=h;
+}
+function openSf(kind){
+  sfKind=kind;
+  const cur={sort:sortOrder,brand:searchFilterBrand,size:searchFilterSize,color:searchFilterColor,price:searchFilterPrice}[kind]||'';
+  sfVal=cur;
+  sfOpts=kind==='sort'?SF_SORT:kind==='price'?SF_PRICE:sfValues(kind).map(v=>[v,v]);
+  document.getElementById('sfTitle').textContent={sort:'Sort by',brand:'Brand',size:'Size',color:'Color',price:'Price'}[kind]||'Filter';
+  drawSf();
+  document.getElementById('sfSheet').style.display='flex';
+}
+function drawSf(){
+  document.getElementById('sfOpts').innerHTML=sfOpts.map((o,i)=>`<button class="sf-opt${sfVal===o[0]?' on':''}" onclick="sfPick(${i})"><span>${escapeHtml(o[1])}</span><i class="sf-r"></i></button>`).join('')||'<div style="color:var(--text-dim);font-size:13px">Koi option nahi</div>';
+}
+function sfPick(i){ const v=sfOpts[i][0]; sfVal=(sfVal===v&&sfKind!=='sort')?'':v; drawSf() }
+function closeSf(){ document.getElementById('sfSheet').style.display='none' }
+function sfClear(){ sfVal=sfKind==='sort'?'default':''; drawSf() }
+function sfApply(){
+  if(sfKind==='sort') sortOrder=sfVal||'default';
+  else if(sfKind==='brand') searchFilterBrand=sfVal;
+  else if(sfKind==='size') searchFilterSize=sfVal;
+  else if(sfKind==='color') searchFilterColor=sfVal;
+  else if(sfKind==='price') searchFilterPrice=sfVal;
+  closeSf(); displayLimit=12; renderShop();
+}
+function sfToggleDeal(){ searchFilterDeal=!searchFilterDeal; displayLimit=12; renderShop() }
 function setSearchCat(i){ searchCat=i<0?'':(searchCatList[i]||''); displayLimit=12; renderShop(); window.scrollTo({top:0}) }
 function selectFullSearch(name) {searchCat='';displayLimit=12;
   closeSearchPage();
@@ -6150,7 +6215,7 @@ function renderShop(){
       }
   }
 
-  if(!isSearching){ const cr=document.getElementById('searchCatRow'); if(cr) cr.style.display='none' }
+  if(!isSearching){ const cr=document.getElementById('searchCatRow'); if(cr) cr.style.display='none' } else renderSfRow();
   const filterBar = document.getElementById('searchFilterBar');
   if(filterBar) filterBar.style.display = isSearching ? 'block' : 'none';
   
