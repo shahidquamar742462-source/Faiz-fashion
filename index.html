@@ -1373,10 +1373,34 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
 .sf-actions button{flex:1;padding:13px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer}
 .sf-clear{background:none;border:1px solid var(--border);color:var(--text)}
 .sf-apply{background:#EC7BA5;border:none;color:#fff}
+.pl2{gap:7px;margin-bottom:5px}
+.pl2 .offp{background:var(--success);color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.pl2 .mrp{text-decoration:line-through;font-size:12px;color:var(--text-dim)}
+.pdesc{font-size:11.5px;color:var(--text-dim);line-height:1.35;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.psizes{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.psizes span{font-size:10.5px;font-weight:700;color:var(--text);background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:1px 6px}
+.top-bar.is-searching .top-row,.top-bar.is-searching .addr-bar{display:none!important}
+#searchBackBtn{display:none;position:absolute;left:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:none;background:none;font-size:20px;color:var(--text);z-index:3;align-items:center;justify-content:center;cursor:pointer}
+.top-bar.is-searching #searchBackBtn{display:flex}
+.top-bar.is-searching #shopSearch{padding-left:42px!important}
+.wl-tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+.wl-tabs::-webkit-scrollbar{display:none}
+.wl-tab{flex:none;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.wl-tab.on{background:rgba(236,123,165,.14);border-color:#EC7BA5;color:#EC7BA5}
+.wl-tab.wl-new{border-style:dashed}
+.wl-actions{gap:8px;margin-bottom:10px}
+.wl-actions button{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.wl-actions button.del{color:var(--danger)}
+.wl-move{position:absolute;bottom:8px;right:8px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:15px;z-index:5;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.wl-in{width:100%;padding:13px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;box-sizing:border-box}
+.follow-box{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:10px 14px;margin:0 0 15px;box-shadow:var(--shadow-sm)}
+.follow-box h4{margin:0;font-size:14px}
+.follow-box a{width:38px;height:38px;margin:0 0 0 8px}
+#screen-customer-settings{padding-bottom:140px}
 </style>
 </head>
 <body class="light">
-<div id="__stubs" hidden><div id="adminThemeIcon"></div><div id="shopStatusBtn"></div><div id="adminPushBtn"></div><div id="odAddr"></div><div id="odArrow"></div><div id="liveStatus"></div><div id="liveGmap"></div></div>
+<div id="__stubs" hidden><div id="adminThemeIcon"></div><div id="shopStatusBtn"></div><div id="adminPushBtn"></div><div id="wlNameIn"></div><div id="odAddr"></div><div id="odArrow"></div><div id="liveStatus"></div><div id="liveGmap"></div></div>
 <div id="statusStrip" aria-hidden="true"></div>
 <div id="offlineScreen" role="alert">
   <div class="big-ico">🛜</div>
@@ -1554,6 +1578,7 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
 
     
     <div style="position: relative; width: 100%; margin-bottom: 5px;">
+        <button type="button" id="searchBackBtn" onclick="goToShopHome()" aria-label="Back">←</button>
         <input type="search" class="search-bar" id="shopSearch" placeholder="Search for Products..." onclick="openSearchPage()" readonly style="cursor: pointer; padding: 12px 45px 12px 15px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
         <button class="voice-search-btn" onclick="startVoiceSearch()" id="voiceSearchBtn" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; box-shadow: none; font-size: 18px; width: 30px; height: 30px; padding: 0; color: #888;">🎤</button>
     </div>
@@ -1672,6 +1697,8 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
 
 <div id="screen-watchlist" class="screen">
   <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>❤️ My Watchlist</h2></div>
+  <div id="wlTabs" class="wl-tabs"></div>
+  <div id="wlActions" class="wl-actions" style="display:none"></div>
   <div id="watchlistGrid" class="product-grid"></div>
 </div>
 
@@ -1704,6 +1731,7 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
       </div>
       <div id="refRewardNote" style="display:none;font-size:10px;color:var(--text-dim);margin-top:5px"></div>
     </div>
+    <div class="follow-box" id="followBox" style="display:none"><h4>Follow us on</h4><span id="followLinks"></span></div>
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
       <button onclick="showScreen('orders')" style="background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
@@ -1739,7 +1767,6 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
       <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 15px;" id="accountUpiIdText"></div>
       <a id="downloadQrBtn" href="" download="QUMO_UPI_QR.png" class="btn-small" style="text-decoration: none; display: inline-block; padding: 10px 15px; background: var(--card2); color: var(--text); border-radius: 8px; font-weight: 700;">⬇️ Download QR</a>
     </div>
-    <div class="follow-box" id="followBox" style="display:none"><h4>Follow us on</h4><span id="followLinks"></span></div>
  </div>
 </div>
 
@@ -1800,6 +1827,11 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
   <h3><span id="sfTitle">Filter</span><button class="x" onclick="closeSf()" aria-label="Close">✕</button></h3>
   <div id="sfOpts" class="sf-opts"></div>
   <div class="sf-actions"><button class="sf-clear" onclick="sfClear()">Clear</button><button class="sf-apply" onclick="sfApply()">Apply</button></div>
+</div></div>
+
+<div class="sheet-bg" id="wlSheet" onclick="if(event.target===this)closeWlSheet()"><div class="sheet">
+  <h3><span id="wlSheetTitle">Watchlist</span><button class="x" onclick="closeWlSheet()" aria-label="Close">✕</button></h3>
+  <div id="wlSheetBody"></div>
 </div></div>
 
 <div class="sheet-bg" id="devSheet" onclick="if(event.target===this)this.style.display='none'"><div class="sheet">
@@ -3242,6 +3274,7 @@ onAuthStateChanged(auth,async(user)=>{
   [unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
   unsubSettle.forEach(u=>u());unsubSettle=[];
   try{ if(unsubDev){unsubDev();unsubDev=null} devWatchUid='' }catch(e){}
+  try{ if(unsubWlLists){unsubWlLists();unsubWlLists=null} wlLists=[];wlOf={};wlActive='all' }catch(e){}
   watchlistIds=new Set();cartItems=[];cartProductIds=new Set();couponsCache=[];unlockedOtps=[];myStockAlerts=new Set();
   if(!user){currentUid=null;addrBook=[];renderAddrBar();showScreen(LOGIN_SCREEN);return}
   currentUid=user.uid; 
@@ -3951,7 +3984,7 @@ function openDeleteSheet(){
 }
 function closeDeleteSheet(){document.getElementById('deleteSheet').style.display='none'}
 
-Object.assign(window,{openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,toggleOdAddr,openOrderHelp,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
+Object.assign(window,{wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,toggleOdAddr,openOrderHelp,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
 
 let frontBannerInterval = null;
 
@@ -4197,10 +4230,50 @@ function checkPriceDrops(){
   if(n&&wlToldUid!==currentUid){wlToldUid=currentUid;showToast('🔻 Watchlist ke '+n+' product ka price kam hua!')}
   renderWatchlistGrid();
 }
+let wlLists=[],wlOf={},wlActive='all',unsubWlLists=null,wlSheetMode='',wlSheetPid='',wlSheetLid='';
+function wlTabsRender(){
+  const el=document.getElementById('wlTabs'); if(!el) return;
+  if(wlActive!=='all'&&!wlLists.some(l=>l.id===wlActive)) wlActive='all';
+  el.innerHTML=`<button class="wl-tab${wlActive==='all'?' on':''}" onclick="wlTab('all')">All</button>`+wlLists.map(l=>`<button class="wl-tab${wlActive===l.id?' on':''}" onclick="wlTab('${l.id}')">${escapeHtml(l.name)}</button>`).join('')+`<button class="wl-tab wl-new" onclick="wlNew()">＋ New list</button>`;
+  const ac=document.getElementById('wlActions');
+  if(ac){ if(wlActive==='all'){ ac.style.display='none'; ac.innerHTML='' } else { ac.style.display='flex'; ac.innerHTML=`<button onclick="wlRename('${wlActive}')">✏️ Rename</button><button class="del" onclick="wlDelete('${wlActive}')">🗑 Delete list</button>` } }
+}
+function wlTab(id){ wlActive=id; renderWatchlistGrid() }
+function wlNew(pid){ if(wlLists.length>=10) return showToast('Maximum 10 lists banayein'); wlSheetMode='create'; wlSheetPid=pid||''; wlSheetDraw() }
+function wlRename(id){ wlSheetMode='rename'; wlSheetLid=id; wlSheetDraw() }
+function openWlMove(pid){ wlSheetMode='move'; wlSheetPid=pid; wlSheetDraw() }
+function closeWlSheet(){ document.getElementById('wlSheet').style.display='none' }
+function wlSheetDraw(){
+  const t=document.getElementById('wlSheetTitle'),b=document.getElementById('wlSheetBody'); document.getElementById('wlSheet').style.display='flex';
+  if(wlSheetMode==='move'){ t.textContent='List me daalein'; const cur=wlOf[wlSheetPid]||'';
+    b.innerHTML=`<div class="sf-opts"><button class="sf-opt${!cur?' on':''}" onclick="wlPick('')"><span>Sirf All me rakhein</span><i class="sf-r"></i></button>`+wlLists.map(l=>`<button class="sf-opt${cur===l.id?' on':''}" onclick="wlPick('${l.id}')"><span>${escapeHtml(l.name)}</span><i class="sf-r"></i></button>`).join('')+`</div><button class="sf-apply" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:none;font-weight:800" onclick="wlNew('${wlSheetPid}')">＋ Nayi list banayein</button>` }
+  else { const rn=wlSheetMode==='rename'; t.textContent=rn?'List ka naam badlein':'Nayi list'; const cur=rn?((wlLists.find(l=>l.id===wlSheetLid)||{}).name||''):'';
+    b.innerHTML=`<input id="wlNameIn" class="wl-in" maxlength="24" placeholder="Jaise: Birthday, Winter, Gift" value="${escapeHtml(cur)}"><div class="sf-actions"><button class="sf-clear" onclick="closeWlSheet()">Cancel</button><button class="sf-apply" onclick="wlSubmit()">${rn?'Save':'Create'}</button></div>`; setTimeout(()=>{const i=document.getElementById('wlNameIn'); if(i) i.focus()},80) }
+}
+async function wlPick(lid){
+  if(!currentUid||!wlSheetPid) return;
+  try{ await setDoc(doc(db,'users',currentUid,'watchlist',wlSheetPid),{list:lid},{merge:true}); closeWlSheet(); showToast(lid?'✅ List me daal diya':'✅ List se hata diya') }catch(e){ showToast('❌ '+friendlyErr(e)) }
+}
+async function wlSubmit(){
+  const name=(document.getElementById('wlNameIn').value||'').replace(/\s+/g,' ').trim().slice(0,24); if(!name) return showToast('List ka naam likhein');
+  if(wlLists.some(l=>l.name.toLowerCase()===name.toLowerCase()&&l.id!==wlSheetLid)) return showToast('Ye naam pehle se hai');
+  try{
+    if(wlSheetMode==='rename'){ await setDoc(doc(db,'users',currentUid,'wlists',wlSheetLid),{name},{merge:true}); closeWlSheet(); return }
+    const ref=await addDoc(collection(db,'users',currentUid,'wlists'),{name,createdAt:serverTimestamp()});
+    if(wlSheetPid){ await setDoc(doc(db,'users',currentUid,'watchlist',wlSheetPid),{list:ref.id},{merge:true}) }
+    wlActive=ref.id; closeWlSheet(); showToast('✅ List ban gayi')
+  }catch(e){ showToast('❌ '+friendlyErr(e)) }
+}
+async function wlDelete(id){
+  if(!confirm('Ye list hata dein? Products watchlist me rahenge.')) return;
+  try{ for(const pid of Object.keys(wlOf).filter(k=>wlOf[k]===id)) await setDoc(doc(db,'users',currentUid,'watchlist',pid),{list:''},{merge:true}); await deleteDoc(doc(db,'users',currentUid,'wlists',id)); wlActive='all'; showToast('🗑 List hata di') }catch(e){ showToast('❌ '+friendlyErr(e)) }
+}
 function listenWatchlist(){
   if(unsubWatchlist) unsubWatchlist();
+  if(unsubWlLists) unsubWlLists();
+  unsubWlLists=onSnapshot(collection(db,'users',currentUid,'wlists'),sn=>{ wlLists=sn.docs.map(d=>({id:d.id,name:String((d.data()||{}).name||'List'),t:((d.data()||{}).createdAt||{}).seconds||0})).sort((a,b)=>a.t-b.t); renderWatchlistGrid() },()=>{});
   unsubWatchlist=onSnapshot(collection(db,'users',currentUid,'watchlist'),snap=>{
-    watchlistIds=new Set(snap.docs.map(d=>d.id));
+    watchlistIds=new Set(snap.docs.map(d=>d.id)); wlOf={}; snap.docs.forEach(d=>{ const l=(d.data()||{}).list; if(l) wlOf[d.id]=l });
     Promise.resolve(ensureProducts([...watchlistIds])).then(checkPriceDrops).catch(()=>{});
     renderShop(); renderWatchlistGrid();
     if(document.getElementById('screen-product-details').classList.contains('active')) updateDetailLikeBtn();
@@ -4364,7 +4437,7 @@ function renderFollow(){
   const ig=normSocial(socialIg,'ig'),yt=normSocial(socialYt,'yt'); let h='';
   if(ig) h+=`<a class="ig" href="${escapeHtml(ig)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-noicon><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>`;
   if(yt) h+=`<a class="yt" href="${escapeHtml(yt)}" target="_blank" rel="noopener noreferrer" aria-label="YouTube" data-noicon><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg></a>`;
-  l.innerHTML=h; b.style.display=h?'block':'none';
+  l.innerHTML=h; b.style.display=h?'flex':'none';
 }
 
 
@@ -4796,7 +4869,7 @@ function getProductCardHTML(c) {
   </button>
   <button class="heart-btn ${liked?'liked':''}" onclick="event.stopPropagation();toggleWatchlist('${c.id}')">${liked?'❤️':'🤍'}</button>${flashBadge}
   ${c.averageRating?`<div class="rating-badge">${Number(c.averageRating).toFixed(1)} ★ (${Number(c.reviewCount)||0})</div>`:''}
-  ${out?'<div style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;z-index:2;pointer-events:none;letter-spacing:2px">OUT OF STOCK</div>':''}</div><div class="product-info"><div class="pname">${escapeHtml(c.name)}</div><div class="price-line"><span class="disc" style="${isFlash?'color:#E7709B':''}">₹${price}</span>${isFlash?`<span style="text-decoration:line-through;font-size:11px;color:var(--text-dim)">₹${c.discountPrice}</span>`:''}<span style="text-decoration:line-through;font-size:11px;color:var(--text-dim)">₹${c.originalPrice}</span>${off>0?`<span style="color:${isFlash?'#E7709B':'var(--success)'};font-size:11px;font-weight:800">${off}% OFF</span>`:''}</div>${(c.bundleQty>0&&c.bundlePrice>0)?`<div class="bundle-badge">🎁 ${c.bundleQty}@₹${c.bundlePrice}</div>`:''}${(c.wholesalePrice>0)?`<div style="font-size:10px;color:var(--success);font-weight:700;margin-top:3px">📦 Wholesale ${c.wholesaleMinQty}+ @ ₹${c.wholesalePrice}</div>`:''}<div class="product-actions">${actionBtn}</div></div></div>`;
+  ${out?'<div style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;z-index:2;pointer-events:none;letter-spacing:2px">OUT OF STOCK</div>':''}</div><div class="product-info"><div class="price-line pl2">${off>0?`<span class="offp" style="${isFlash?'background:#E7709B':''}">${off}% OFF</span>`:''}${c.originalPrice>price?`<span class="mrp">₹${c.originalPrice}</span>`:''}<span class="disc" style="${isFlash?'color:#E7709B':''}">₹${price}</span></div><div class="pname">${escapeHtml(c.name)}</div>${c.description?`<div class="pdesc">${escapeHtml(String(c.description).replace(/\s+/g,' ').slice(0,120))}</div>`:''}${(c.sizes&&c.sizes.length)?`<div class="psizes">${c.sizes.slice(0,4).map(z=>`<span>${escapeHtml(String(z))}</span>`).join('')}${c.sizes.length>4?`<span>+${c.sizes.length-4}</span>`:''}</div>`:''}</div>${(c.bundleQty>0&&c.bundlePrice>0)?`<div class="bundle-badge">🎁 ${c.bundleQty}@₹${c.bundlePrice}</div>`:''}${(c.wholesalePrice>0)?`<div style="font-size:10px;color:var(--success);font-weight:700;margin-top:3px">📦 Wholesale ${c.wholesaleMinQty}+ @ ₹${c.wholesalePrice}</div>`:''}<div class="product-actions">${actionBtn}</div></div></div>`;
 }
 
 function renderShop(){
@@ -4813,6 +4886,7 @@ function renderShop(){
       renderRecentlyViewed(); renderDealsAndSuggested(); renderNewArrivalsAndHot();
   }
   
+  { const tb=document.querySelector('#screen-shop .top-bar'); if(tb) tb.classList.toggle('is-searching',isSearching); const si=document.getElementById('shopSearch'); if(si&&isSearching) si.value=searchQuery }
   const topBarTabs = document.getElementById('mainTabs');
   const filterTabs = document.querySelector('.filter-tabs');
   const bannerContainer = document.getElementById('shopBanner');
@@ -4915,7 +4989,10 @@ function setupInfiniteScroll() {
 function shareProductCard(id){ const c=categoriesCache.find(x=>x.id===id); if(c) shareItem(c); }
 function renderWatchlistGrid(){
   const grid=document.getElementById('watchlistGrid');if(!grid)return;
-  const items=categoriesCache.filter(c=>watchlistIds.has(c.id));
+  wlTabsRender();
+  const allW=categoriesCache.filter(c=>watchlistIds.has(c.id));
+  const items=wlActive==='all'?allW:allW.filter(c=>wlOf[c.id]===wlActive);
+  if(items.length===0&&allW.length>0){ grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--text-dim);font-size:13px;font-weight:700">Is list me abhi koi product nahi hai.<br><span style="font-weight:500;font-size:12px">All me kisi product par 📁 dabake yahan daalein.</span></div>'; return }
   if(items.length===0){ grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-dim)"><div style="font-size:48px;margin-bottom:10px">💔</div><div style="font-size:15px;font-weight:700">Your watchlist is empty</div><div style="font-size:12px;margin-top:5px">Like products to save them here</div></div>'; return; }
   grid.innerHTML=items.map(c=>{
     const out=(c.times||0)<=0;const price=getEffectivePrice(c);const isFlash=isFlashActive(c);const off=getDiscountPercent(c.originalPrice,price);const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:(c.photoUrl||'');const inCart=cartProductIds.has(c.id);const flashBadge=isFlash?`<div class="flash-badge">⚡ FLASH</div>`:'';
@@ -4924,7 +5001,7 @@ function renderWatchlistGrid(){
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="15" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
       </button>
       ${c.averageRating ? `<div class="rating-badge">${c.averageRating} ★ (${c.reviewCount || 0})</div>` : ''}
-      <button class="heart-btn liked" onclick="event.stopPropagation();toggleWatchlist('${c.id}')">❤️</button>${flashBadge}${wlDrop(c)>0?`<div class="price-drop">🔻 ₹${wlDrop(c)} kam</div>`:''}
+      <button class="wl-move" onclick="event.stopPropagation();openWlMove('${c.id}')" aria-label="List">📁</button><button class="heart-btn liked" onclick="event.stopPropagation();toggleWatchlist('${c.id}')">❤️</button>${flashBadge}${wlDrop(c)>0?`<div class="price-drop">🔻 ₹${wlDrop(c)} kam</div>`:''}
       ${out?'<div style="position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;z-index:2">OUT OF STOCK</div>':''}</div><div class="product-info"><div class="pname">${escapeHtml(c.name)}</div><div class="price-line"><span class="disc" style="${isFlash?'color:#E7709B':''}">₹${price}</span><span style="text-decoration:line-through;font-size:11px;color:var(--text-dim)">₹${c.originalPrice}</span>${off>0?`<span style="color:${isFlash?'#E7709B':'var(--success)'};font-size:11px;font-weight:800">${off}% OFF</span>`:''}</div><div class="product-actions"><button class="btn-cart" onclick="event.stopPropagation();toggleCartFromCard('${c.id}')">${inCart?'✓ In Cart':'+ Cart'}</button></div></div></div>`;
   }).join('');
 }
