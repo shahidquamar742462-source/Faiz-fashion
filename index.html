@@ -3278,8 +3278,11 @@ onAuthStateChanged(auth,async(user)=>{
   try{ if(unsubDev){unsubDev();unsubDev=null} devWatchUid='' }catch(e){}
   try{ if(unsubWlLists){unsubWlLists();unsubWlLists=null} wlLists=[];wlOf={};wlActive='all' }catch(e){}
   watchlistIds=new Set();cartItems=[];cartProductIds=new Set();couponsCache=[];unlockedOtps=[];myStockAlerts=new Set();
-  if(!user){currentUid=null;addrBook=[];renderAddrBar();showScreen(LOGIN_SCREEN);return}
+  window.__couponsLoaded=false;
+  if(!user){try{localStorage.removeItem('lastAuthUid')}catch(e){} window.__spinDue=false; currentUid=null;addrBook=[];renderAddrBar();showScreen(LOGIN_SCREEN);return}
   currentUid=user.uid; 
+  // Spin sirf: naya login / naya signup par ek baar, ya jab admin naya coupon jode
+  try{ if(!user.isAnonymous && localStorage.getItem('lastAuthUid')!==user.uid){ localStorage.setItem('lastAuthUid',user.uid); window.__spinDue=true } }catch(e){}
   isAdminUser = (user.email === ADMIN_EMAIL) || allowedAdmins.includes(user.email);
   if(isAdminUser){ await signOut(auth); alert('Admin ke liye alag app hai. Ye link kholein:\n'+ADMIN_APP_URL); return }
   myBlock=null; document.body.classList.toggle('is-admin',!!isAdminUser); try{ setGreeting() }catch(e){}
@@ -4287,6 +4290,7 @@ function listenCoupons(){
   if(unsubCoupons) unsubCoupons();
   unsubCoupons=onSnapshot(collection(db,'coupons'),async snap=>{
     couponsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+    window.__couponsLoaded=true; try{checkSpinWheel()}catch(e){}
     if(isAdminUser && !couponsCache.find(c => c.code === 'WELCOME10')){
       try{ await setDoc(doc(db,'coupons','WELCOME10'), {code:'WELCOME10', discountPercent:10, isWelcome:true, createdAt:serverTimestamp()}); }catch(e){}
     }
@@ -6030,7 +6034,21 @@ async function confirmUpiPaid() {
 
 function contactEmail(){window.open('mailto:qumosite@gmail.com','_blank')}
 
-function checkSpinWheel(){const last=localStorage.getItem('lastSpinDate');const today=new Date().toDateString();if(last!==today&&!isAdminUser){setTimeout(()=>{document.getElementById('spinWheelModal').style.display='flex'},2000)}}
+let spinTimer=null;
+function checkSpinWheel(){
+  if(!currentUid||isAdminUser||!window.__couponsLoaded) return;
+  const u=auth.currentUser; if(!u||u.isAnonymous) return;
+  const key='spinSeen_'+currentUid;
+  const ids=couponsCache.filter(c=>c.code&&!c.isWelcome).map(c=>c.id);
+  let seen=null; try{seen=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+  const fresh=!!window.__spinDue;
+  if(!Array.isArray(seen)&&!fresh){ try{localStorage.setItem(key,JSON.stringify(ids))}catch(e){} return }
+  const hasNew=Array.isArray(seen)&&ids.some(i=>!seen.includes(i));
+  window.__spinDue=false;
+  if(!(fresh||hasNew)||!ids.length) return;
+  try{localStorage.setItem(key,JSON.stringify(ids))}catch(e){}
+  clearTimeout(spinTimer); spinTimer=setTimeout(()=>{document.getElementById('spinWheelModal').style.display='flex'},1500);
+}
 function closeSpinWheel(){document.getElementById('spinWheelModal').style.display='none'}
 function spinWheel(){const btn=document.getElementById('spinBtn');btn.disabled=true;const wheel=document.getElementById('wheelCanvas');const deg=Math.floor(Math.random()*360)+720;wheel.style.transform=`rotate(${deg}deg)`;setTimeout(()=>{if(couponsCache.length>0){const c=couponsCache[Math.floor(Math.random()*couponsCache.length)];document.getElementById('spinResult').style.display='block';document.getElementById('spinResult').innerHTML=`🎉 Won: <span style="color:var(--text)">${c.code}</span> (${c.discountPercent}% OFF)`;localStorage.setItem('lastSpinDate',new Date().toDateString())}else{document.getElementById('spinResult').style.display='block';document.getElementById('spinResult').innerHTML='No coupons active'};btn.textContent='CLOSE';btn.onclick=closeSpinWheel;btn.disabled=false},3000)}
 
@@ -6456,3 +6474,4 @@ setTimeout(() => {
 </div>
 </body>
 </html>
+
