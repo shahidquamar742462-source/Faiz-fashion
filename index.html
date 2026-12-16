@@ -5972,7 +5972,8 @@ async function openLiveMap(col, orderId){
   let mapOk=true; try{ await loadLeaflet(); }catch(e){ mapOk=false; }
   if(session!==liveSession) return;
   const home=(order&&order.latitude&&order.longitude)?[order.latitude,order.longitude]:null;
-  let riderMarker=null, last=null, failed=false;
+  if(order&&!['Shipped','Out for Delivery'].includes(order.status)){ const el0=document.getElementById('liveStatus'); if(el0) el0.textContent='Ye order abhi delivery par nahi hai, isliye live location nahi dikhegi.'; return }
+  let riderMarker=null, last=null, failed=false, ended=false; const liveT0=Date.now();
   const icon=e=>window.L.divIcon({html:`<div style="font-size:30px;line-height:32px">${e}</div>`,className:'',iconSize:[32,32],iconAnchor:[16,28]});
   if(mapOk){
     liveMap=window.L.map('liveMapBox').setView(home||[22.97,78.65],home?15:5);
@@ -5981,14 +5982,16 @@ async function openLiveMap(col, orderId){
   }
   const status=()=>{
     const el=document.getElementById('liveStatus'); if(!el||failed)return;
+    if(ended){el.textContent=last?'Live tracking band ho gayi (bahut der ho gayi ya delivery poori). Dobara dekhne ke liye screen band karke kholein.':'Delivery poori ho gayi ya location band hai.';return}
     if(!last){el.textContent='Delivery boy ki location abhi nahi mili. Thodi der mein dikhegi.';return}
     const sec=Math.max(0,Math.round((Date.now()-last.time)/1000));
     const ago=sec<60?sec+' sec':Math.round(sec/60)+' min';
-    el.textContent=(sec>150?'⚠️ Purani location · ':'🟢 Live · ')+ago+' pehle update'+(mapOk?'':' · Map load nahi hua, neeche button dabayein');
+    el.textContent=(sec>900?'⚠️ Purani location · ':'🟢 Live · ')+ago+' pehle update (location tab badalti hai jab rider 100 m hile)'+(mapOk?'':' · Map load nahi hua, neeche button dabayein');
   };
-  liveUnsub=onSnapshot(doc(db,'live_locations',orderId),snap=>{
+  const stopSub=()=>{ if(liveUnsub){liveUnsub();liveUnsub=null} };
+  const startSub=()=>{ if(liveUnsub||ended) return; liveUnsub=onSnapshot(doc(db,'live_locations',orderId),snap=>{
     const g=document.getElementById('liveGmap'); if(!g)return;
-    if(!snap.exists()){last=null;g.style.display='none';if(riderMarker){riderMarker.remove();riderMarker=null}status();return}
+    if(!snap.exists()){const was=!!last;last=null;g.style.display='none';if(riderMarker){riderMarker.remove();riderMarker=null}if(was){ended=true;stopSub()}status();return}
     const d=snap.data(); const p=[Number(d.lat),Number(d.lng)];
     last={time:d.at&&d.at.toMillis?d.at.toMillis():Date.now()};
     g.href=`https://www.google.com/maps?q=${p[0]},${p[1]}`; g.style.display='block';
@@ -5997,8 +6000,12 @@ async function openLiveMap(col, orderId){
       else{riderMarker.setLatLng(p); if(!liveMap.getBounds().contains(p))liveMap.panTo(p)}
     }
     status();
-  },()=>{failed=true;const el=document.getElementById('liveStatus');if(el)el.textContent='Location nahi dikha paaye. Thodi der mein dobara try karein.'});
-  liveTimer=setInterval(status,5000);
+  },()=>{failed=true;const el=document.getElementById('liveStatus');if(el)el.textContent='Location nahi dikha paaye. Thodi der mein dobara try karein.'}) };
+  startSub();
+  // Reads bachane ke liye: app background mein ho to sunna band, 30 min baad band
+  const visH=()=>{ if(session!==liveSession){document.removeEventListener('visibilitychange',visH);return} if(document.hidden) stopSub(); else startSub() };
+  document.addEventListener('visibilitychange',visH);
+  liveTimer=setInterval(()=>{ if(!ended&&Date.now()-liveT0>30*60000){ended=true;stopSub()} status() },5000);
 }
 function upiQr(am,code){ return 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(`upi://pay?pa=${upiId}&pn=QUMO&am=${am}&cu=INR&tn=${code}`); }
 
