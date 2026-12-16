@@ -259,7 +259,7 @@ window.startLocation = function() {
     document.getElementById('locError').innerText = myPos ? '' : 'Location le rahe hain...';
     watchId = navigator.geolocation.watchPosition(onPos, onPosError, GEO);
     // Rider ek jagah ruka ho tab bhi update jata rahe
-    locTimer = setInterval(() => navigator.geolocation.getCurrentPosition(onPos, onPosError, GEO), 30000);
+    locTimer = setInterval(() => navigator.geolocation.getCurrentPosition(onPos, onPosError, GEO), 45000);
     keepAwake();
 }
 async function keepAwake() {
@@ -281,14 +281,14 @@ function pushLocation() {
     let failed = false;
     targets.forEach(o => {
         const last = sentMap.get(o.id), now = Date.now();
-        // Data aur Firebase quota bachane ke liye: 15 sec se pehle nahi, aur bina hile 60 sec mein ek baar
-        if (last && (now - last.sent < 15000 || (now - last.sent < 60000 && metres(last, myPos) < 25))) return;
+        // Firebase quota bachane ke liye: pehli baar turant. Uske baad 45 sec se pehle nahi, aur tabhi jab pichli bheji jagah se 100 m ya zyada hila ho
+        if (last && (now - last.sent < 45000 || metres(last, myPos) < 100)) return;
         const rec = { lat: myPos.lat, lng: myPos.lng, sent: now };
         sentMap.set(o.id, rec);
         setDoc(doc(db, 'live_locations', o.id), {
             col: o.type === 'pre' ? 'pre_orders' : 'orders', userId: o.userId, riderUid: auth.currentUser.uid,
             lat: myPos.lat, lng: myPos.lng, accuracy: myPos.accuracy, at: serverTimestamp()
-        }).catch(e => { console.warn(e); rec.sent = 0; showLocStatus('⚠️ Location bhej nahi paaye: ' + e.code, true); });
+        }).catch(e => { console.warn(e); sentMap.delete(o.id); showLocStatus('⚠️ Location bhej nahi paaye: ' + e.code, true); });
     });
     showLocStatus(targets.length
         ? `🟢 Live location chalu · ${targets.length} customer dekh sakte hain. Ye screen khuli rakhein.`
