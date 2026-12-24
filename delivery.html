@@ -82,7 +82,7 @@ html{background:#EF82AA}
     <div class="brand-name">QUMO Delivery</div>
     <div class="spinner" id="splashSpin"></div>
     <div id="splashMsg"></div>
-    <button id="splashRetry" onclick="location.reload()">Dobara koshish karein</button>
+    <button id="splashRetry" onclick="location.reload()">Try again</button>
 </div>
 <script>
 // Internet na ho ya app load na ho to splash par atka na rahe
@@ -92,7 +92,7 @@ window.splashProblem = function(msg) {
     document.getElementById('splashMsg').innerText = msg;
     document.getElementById('splashRetry').style.display = 'block';
 };
-window.splashTimer = setTimeout(function() { splashProblem('Internet slow hai ya band hai.'); }, 15000);
+window.splashTimer = setTimeout(function() { splashProblem('The internet is slow or off.'); }, 15000);
 </script>
 
 <div id="loginScreen" style="display:none;">
@@ -102,7 +102,7 @@ window.splashTimer = setTimeout(function() { splashProblem('Internet slow hai ya
     </div>
     <div class="login-box">
         <h2>Welcome, Rider! 🛵</h2>
-        <p>Admin ka diya hua email aur password daalein</p>
+        <p>Enter the email and password given by the admin</p>
         <input type="email" id="emailInput" placeholder="Email" style="letter-spacing:0;margin-bottom:10px">
         <input type="password" id="passInput" placeholder="Password" style="letter-spacing:0">
         <button onclick="loginRider()">Login</button>
@@ -131,9 +131,9 @@ window.splashTimer = setTimeout(function() { splashProblem('Internet slow hai ya
     <div id="locStatus" style="display:none;padding:10px 14px;font-size:12px;font-weight:700;text-align:center;background:#e8f5e9;color:#1b5e20"></div>
 
     <div id="locGate" class="login-box">
-        <h2>📍 Location zaroori hai</h2>
-        <p>Delivery dekhne ke liye live location ON karna compulsory hai. Customer aapko map par dekhega.</p>
-        <button onclick="startLocation()">Location ON karein</button>
+        <h2>📍 Location is required</h2>
+        <p>Turn on live location to see your deliveries. The customer will see you on the map.</p>
+        <button onclick="startLocation()">Turn on location</button>
         <div id="locError" style="color:var(--primary);font-size:13px;margin-top:10px;font-weight:700"></div>
     </div>
 
@@ -165,15 +165,15 @@ function lockRead(){ try{ return JSON.parse(localStorage.getItem(LOCK_KEY))||{n:
 function lockWrite(v){ try{ localStorage.setItem(LOCK_KEY,JSON.stringify(v)) }catch(e){} }
 function lockCheck(){
     if(lockRead().until<=Date.now()) return false;
-    const tick=()=>{ const ms=lockRead().until-Date.now(); if(ms<=0){ clearInterval(lockTimer); lockWrite({n:0,until:0}); return loginErr('Ab dobara try kar sakte hain.') } const t=Math.ceil(ms/1000); loginErr(`⛔ Too many attempts. ${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')} baad try karein.`) };
+    const tick=()=>{ const ms=lockRead().until-Date.now(); if(ms<=0){ clearInterval(lockTimer); lockWrite({n:0,until:0}); return loginErr('You can try again now.') } const t=Math.ceil(ms/1000); loginErr(`⛔ Too many attempts. ${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')} left. Please try again after that.`) };
     clearInterval(lockTimer); lockTimer=setInterval(tick,1000); tick(); return true;
 }
 function lockFail(e){
-    if(e.code==='auth/too-many-requests') return loginErr('⛔ Too many attempts. Thodi der baad try karein.');
-    if(!['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email','auth/invalid-login-credentials'].includes(e.code)) return loginErr('❌ Login nahi ho paya. Internet check karein.');
+    if(e.code==='auth/too-many-requests') return loginErr('⛔ Too many attempts. Please try again later.');
+    if(!['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email','auth/invalid-login-credentials'].includes(e.code)) return loginErr('❌ Could not log in. Check your internet connection.');
     const v=lockRead(); v.n++;
     if(v.n>=LOCK_MAX){ lockWrite({n:0,until:Date.now()+LOCK_MS}); return lockCheck() }
-    lockWrite(v); loginErr(`❌ Email ya password galat (${LOCK_MAX-v.n} attempts baaki)`);
+    lockWrite(v); loginErr(`❌ Wrong email or password (${LOCK_MAX-v.n} attempts left)`);
 }
 onAuthStateChanged(auth, async (user) => {
     currentRiderPhone = null;
@@ -181,11 +181,11 @@ onAuthStateChanged(auth, async (user) => {
         try {
             const r = await getDoc(doc(db, 'riders', user.uid));
             if (r.exists()) { currentRiderPhone = String(r.data().phone); return showDashboard(); }
-            loginErr('Ye account rider list me nahi hai.');
+            loginErr('This account is not in the rider list.');
         } catch (e) {
             // Login hua rider: network problem par login screen mat dikhao
             if (e.code !== 'permission-denied') {
-                if (document.getElementById('splashScreen').style.display !== 'none') return splashProblem('Connect nahi ho paaya. Internet check karein.');
+                if (document.getElementById('splashScreen').style.display !== 'none') return splashProblem('Could not connect. Check your internet connection.');
             }
             loginErr('Error: ' + e.message);
         }
@@ -200,8 +200,8 @@ function loginRider() {
     const email = document.getElementById('emailInput').value.trim();
     const pass = document.getElementById('passInput').value;
     if (lockCheck()) return;
-    if (!email || !pass) return loginErr('Email aur password daalein');
-    loginErr('Login ho raha hai...');
+    if (!email || !pass) return loginErr('Enter your email and password');
+    loginErr('Logging in...');
     signInWithEmailAndPassword(auth, email, pass).then(() => lockWrite({n:0,until:0})).catch(lockFail);
 }
 
@@ -245,8 +245,8 @@ function onPos(p) {
     pushLocation();
 }
 function onPosError(e) {
-    if (e.code === 1) { stopWatch(); removeAllLive(); showGate('❌ Permission band hai. Phone aur browser settings mein is site ki Location "Allow" karein, phir page refresh karein.'); }
-    else if (!myPos) showGate('GPS nahi mil raha. Phone ka Location/GPS ON karke dobara dabayein.');
+    if (e.code === 1) { stopWatch(); removeAllLive(); showGate('❌ Location permission is off. Allow location for this site in your phone and browser settings, then refresh the page.'); }
+    else if (!myPos) showGate('GPS not found. Turn on Location / GPS on your phone and tap again.');
 }
 const GEO = { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 };
 function stopWatch() {
@@ -254,9 +254,9 @@ function stopWatch() {
     watchId = null; clearInterval(locTimer);
 }
 window.startLocation = function() {
-    if (!navigator.geolocation) return showGate('Is phone/browser mein location support nahi hai.');
+    if (!navigator.geolocation) return showGate('This phone or browser does not support location.');
     stopWatch();
-    document.getElementById('locError').innerText = myPos ? '' : 'Location le rahe hain...';
+    document.getElementById('locError').innerText = myPos ? '' : 'Getting your location...';
     watchId = navigator.geolocation.watchPosition(onPos, onPosError, GEO);
     // Rider ek jagah ruka ho tab bhi update jata rahe
     locTimer = setInterval(() => navigator.geolocation.getCurrentPosition(onPos, onPosError, GEO), 45000);
@@ -288,11 +288,11 @@ function pushLocation() {
         setDoc(doc(db, 'live_locations', o.id), {
             col: o.type === 'pre' ? 'pre_orders' : 'orders', userId: o.userId, riderUid: auth.currentUser.uid,
             lat: myPos.lat, lng: myPos.lng, accuracy: myPos.accuracy, at: serverTimestamp()
-        }).catch(e => { console.warn(e); sentMap.delete(o.id); showLocStatus('⚠️ Location bhej nahi paaye: ' + e.code, true); });
+        }).catch(e => { console.warn(e); sentMap.delete(o.id); showLocStatus('⚠️ Could not send location: ' + e.code, true); });
     });
     showLocStatus(targets.length
-        ? `🟢 Live location chalu · ${targets.length} customer dekh sakte hain. Ye screen khuli rakhein.`
-        : '🟢 Location ON · Order "Shipped" ya "Out for Delivery" hone par customer ko dikhegi.');
+        ? `🟢 Live location is on · ${targets.length} customer(s) can see it. Keep this screen open.`
+        : '🟢 Location is on · Customers can see it once an order is "Shipped" or "Out for Delivery".');
 }
 function showLocStatus(text, bad) {
     const el = document.getElementById('locStatus');
@@ -333,17 +333,17 @@ async function enableRiderPush(){
     }catch(e){ console.log('riderPush',e); return false; }
 }
 window.requestNotificationPermission = async function() {
-    if(!("Notification" in window)) return alert("Is device par notification support nahi hai.");
-    if(Notification.permission === 'denied') return alert("Notification block hai. Phone Settings > App > Notifications me allow karein.");
+    if(!("Notification" in window)) return alert("This device does not support notifications.");
+    if(Notification.permission === 'denied') return alert("Notifications are blocked. Allow them in Phone Settings > App > Notifications.");
     const ok = await enableRiderPush();
-    if(ok){ document.getElementById('notifBanner').style.display = 'none'; alert("Notifications chalu ho gayi!"); }
-    else alert("Notification chalu nahi ho payi. Dobara try karein.");
+    if(ok){ document.getElementById('notifBanner').style.display = 'none'; alert("Notifications are on!"); }
+    else alert("Could not turn on notifications. Please try again.");
 }
 
 function showNewOrderNotification(order, isExchange = false) {
     if ("Notification" in window && Notification.permission === "granted") {
         new Notification(isExchange ? "🔄 New Exchange Assigned!" : "🚨 New Order Assigned!", {
-            body: `Order #${order.orderCode || ''} for ${order.customerName || 'Customer'}`,
+            body: `Order #${order.orderCode || ''} for ${order.customerName || order.name || 'Customer'}`,
             icon: "logo.png", 
             vibrate: [200, 100, 200]
         });
@@ -433,7 +433,7 @@ function renderCombinedOrders() {
         const allOrders = [...normalOrdersArr, ...preOrdersArr].sort((a,b) => (b.date?.toMillis()||0) - (a.date?.toMillis()||0));
         
         if (allOrders.length === 0) {
-            container.innerHTML = '<div class="empty"><div style="font-size:40px;margin-bottom:10px">🎉</div>Abhi koi pending delivery nahi hai.</div>';
+            container.innerHTML = '<div class="empty"><div style="font-size:40px;margin-bottom:10px">🎉</div>No pending deliveries right now.</div>';
             return;
         }
 
@@ -443,36 +443,37 @@ function renderCombinedOrders() {
             
             let detailsHtml = '';
             if (o.type === 'normal') {
-                detailsHtml = o.items.map(i => `<div class="item-row"><span>${i.name} ${i.size ? '('+i.size+')' : ''}</span><strong>x${i.qty || 1}</strong></div>`).join('');
+                detailsHtml = o.items.map((i, k) => (o.cancelledItems || []).includes(k)
+                    ? `<div class="item-row" style="opacity:.5;text-decoration:line-through"><span>${i.name}</span><strong>CANCEL</strong></div>`
+                    : `<div class="item-row"><span>${i.name}${(i.size || i.color) ? ' ('+[i.size, i.color].filter(Boolean).join(', ')+')' : ''}</span><strong>x${i.qty || 1}</strong></div>`).join('');
             } else {
                 detailsHtml = `<div style="font-weight:bold; font-size:13px; margin-bottom:5px;">Pre-Order:</div><div style="color:var(--text-dim); font-size:12px;">${o.description || 'No description'}</div>`;
             }
 
             const tag = o.type === 'pre' ? `<span style="background:#f39c12; color:#fff; font-size:10px; padding:3px 6px; border-radius:4px; margin-left:10px;">PRE-ORDER</span>` : '';
             const price = o.type === 'pre' ? (o.totalPrice || 0) : o.total;
-            const otp = o.deliveryOtp || 'N/A';
             const payBadge = o.paymentStatus === 'Paid'
                 ? '<div style="color:#10b981;font-weight:900;margin-bottom:8px">✅ ALREADY PAID</div>'
                 : o.paymentStatus === 'Pending Verification'
-                ? '<div style="color:#3498db;font-weight:900;margin-bottom:8px">⏳ UPI verify baaki, admin se poochein</div>'
-                : `<div style="color:#f39c12;font-weight:900;margin-bottom:8px">💵 CASH LEIN: ₹${price}</div>`;
+                ? '<div style="color:#3498db;font-weight:900;margin-bottom:8px">⏳ UPI not verified yet, ask the admin</div>'
+                : `<div style="color:#f39c12;font-weight:900;margin-bottom:8px">💵 COLLECT CASH: ₹${price}</div>`;
 
             return `
             <div class="order-card">
                 <div class="order-head"><div class="order-id">#${o.orderCode || o.id.slice(-8).toUpperCase()} ${tag}</div><div class="order-price">₹${price}</div></div>
-                <div class="cust-name">${o.customerName || 'Customer'}</div>
-                <div class="cust-address">${o.building ? o.building + ', ' : ''}${o.address}</div>
+                <div class="cust-name">${o.customerName || o.name || 'Customer'}</div>
+                <div class="cust-address">${o.building ? o.building + ', ' : ''}${o.address}${o.landmark ? `<br><b>Landmark:</b> ${o.landmark}` : ''}${o.type === 'pre' && o.pincode ? `<br><b>Pincode:</b> ${o.pincode}` : ''}</div>
                 ${payBadge}
                 <div class="items-list">${detailsHtml}</div>
                 <div class="btn-group">${callBtn}${mapBtn}</div>
-                <button class="btn btn-deliver" onclick="verifyAndDeliver('${o.id}', '${otp}', '${o.type}')">✅ Mark as Delivered</button>
+                <button class="btn btn-deliver" onclick="verifyAndDeliver('${o.id}', '${o.type}', this)">✅ Mark as Delivered</button>
             </div>`;
         }).join('');
     } 
     else {
         // EXCHANGES TAB
         if (exchangesArr.length === 0) {
-            container.innerHTML = '<div class="empty"><div style="font-size:40px;margin-bottom:10px">🔄</div>Abhi koi exchange request nahi hai.</div>';
+            container.innerHTML = '<div class="empty"><div style="font-size:40px;margin-bottom:10px">🔄</div>No exchange requests right now.</div>';
             return;
         }
 
@@ -502,8 +503,8 @@ function renderCombinedOrders() {
             return `
             <div class="order-card exchange-card">
                 <div class="order-head"><div class="order-id">#${o.orderCode || o.id.slice(-8).toUpperCase()} <span style="background:#f39c12;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">EXCHANGE</span></div></div>
-                <div class="cust-name">${o.customerName}</div>
-                <div class="cust-address">${o.building ? o.building + ', ' : ''}${o.address}</div>
+                <div class="cust-name">${o.customerName || 'Customer'}</div>
+                <div class="cust-address">${o.building ? o.building + ', ' : ''}${o.address}${o.landmark ? `<br><b>Landmark:</b> ${o.landmark}` : ''}</div>
                 <div class="items-list">${exDetails}</div>
                 <div class="btn-group">${callBtn}${mapBtn}</div>
                 <button class="btn btn-exchange" onclick="completeExchange('${o.id}')">🔄 Mark Exchange Completed</button>
@@ -512,26 +513,29 @@ function renderCombinedOrders() {
     }
 }
 
-window.verifyAndDeliver = async function(orderId, correctOtp, type) {
-    if (!myPos) return showGate('Pehle location ON karein.');
-    const enteredOtp = prompt("Customer se OTP lein aur yahan enter karein:");
+// OTP server (Worker) par check hota hai. Is page par sahi OTP kabhi nahi aata.
+window.verifyAndDeliver = async function(orderId, type, btn) {
+    if (!myPos) return showGate('Turn on location first.');
+    const enteredOtp = prompt("Ask the customer for the OTP and enter it here:");
     if (enteredOtp === null) return;
-    if (enteredOtp !== String(correctOtp)) return alert("❌ Galat OTP!");
-    
-    if(confirm("OTP Sahi hai. Order deliver ho gaya?")) {
-        try {
-            const collectionName = type === 'pre' ? 'pre_orders' : 'orders';
-            await updateDoc(doc(db, collectionName, orderId), { status: 'Delivered', deliveredAt: serverTimestamp() });
-            pushNotify({type:'order_status', id: orderId, col: collectionName});
-            removeLive(orderId);
-            alert("✅ Order Delivered!");
-        } catch (e) { alert("Error: " + e.message); }
-    }
+    const otp = enteredOtp.trim();
+    if (!/^\d{4}$/.test(otp)) return alert("The OTP has 4 digits");
+    if (!confirm("Have you handed the items to the customer?")) return;
+    if (btn) btn.disabled = true;
+    try {
+        const t = await auth.currentUser.getIdToken();
+        const r = await fetch(PUSH_URL.replace(/\/push$/, '/deliver'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+            body: JSON.stringify({ id: orderId, col: type === 'pre' ? 'pre_orders' : 'orders', otp }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) { removeLive(orderId); alert("✅ Order Delivered!"); }
+        else alert(j.error || "Could not mark it delivered. Please try again.");
+    } catch (e) { alert("❌ Internet problem. Please try again."); }
+    if (btn) btn.disabled = false;
 }
 
 window.completeExchange = async function(orderId) {
-    if (!myPos) return showGate('Pehle location ON karein.');
-    if(!confirm("Kya aapne exchange ka saman safely pick kar liya hai?")) return;
+    if (!myPos) return showGate('Turn on location first.');
+    if(!confirm("Have you safely picked up the exchange item?")) return;
     
     try {
         const orderRef = doc(db, 'orders', orderId);
@@ -568,7 +572,7 @@ if ('serviceWorker' in navigator) {
         installingWorker.onstatechange = () => {
           if (installingWorker.state === 'installed') {
             if (navigator.serviceWorker.controller) {
-              if (confirm('🚀 Naya Update Available Hai!\n\nNaya version use karne ke liye OK dabayein.')) {
+              if (confirm('🚀 A new update is available!\n\nPress OK to use the new version.')) {
                 window.location.reload();
               }
             }
