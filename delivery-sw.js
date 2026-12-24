@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faiz-delivery-v11';
+const CACHE_NAME = 'faiz-delivery-v13';
 
 self.addEventListener('install', (event) => {
   // Naya service worker turant active ho jaye
