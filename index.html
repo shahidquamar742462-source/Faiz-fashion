@@ -1865,7 +1865,7 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
   <h3><span>Account delete kyun kar rahe hain?</span><button class="x" onclick="closeDeleteSheet()">✕</button></h3>
   <div id="deleteReasons"></div>
   <textarea id="deleteOther" rows="3" maxlength="300" placeholder="Apna reason likhein" style="display:none"></textarea>
-  <p style="font-size:12px;color:var(--text-dim);margin:8px 0">Profile, cart, wishlist aur address delete ho jayenge. Order records business hisaab ke liye rahenge. Reason bina naam ke save hota hai, isliye usme phone ya address na likhein.</p>
+  <p style="font-size:12px;color:var(--text-dim);margin:8px 0">Profile, cart, wishlist, address, reviews, sawal, support chat aur bina confirm wale pre-order delete ho jayenge. Order aur confirm pre-order ka record hisaab ke liye rahega. Reason bina naam ke save hota hai, isliye usme phone ya address na likhein.</p>
   <button class="btn-primary" style="background:#dc2626;color:#fff;box-shadow:none" onclick="deleteCustomerAccount()">🗑️ Delete My Account</button>
 </div></div>
 
@@ -3457,7 +3457,7 @@ async function logoutDevice(n){
 
 async function handleLogout(){
   try{ if(!isAdminUser&&auth.currentUser) await Promise.race([deleteDoc(doc(db,'users',auth.currentUser.uid,'devices',devId())),new Promise(r=>setTimeout(r,2000))]) }catch(e){}
-  if(isAdminUser&&adminSid){ clearInterval(adminHeartbeat); try{ await Promise.race([setDoc(doc(db,'settings','adminSessions'),{['s_'+adminSid]:{...(adminSessData['s_'+adminSid]||{}),gone:true,at:serverTimestamp()}},{merge:true}),new Promise(r=>setTimeout(r,2500))]) }catch(e){} }try{await Promise.race([deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)),new Promise(r=>setTimeout(r,2500))])}catch(e){} await signOut(auth)}
+  if(isAdminUser&&adminSid){ clearInterval(adminHeartbeat); try{ await Promise.race([setDoc(doc(db,'settings','adminSessions'),{['s_'+adminSid]:{...(adminSessData['s_'+adminSid]||{}),gone:true,at:serverTimestamp()}},{merge:true}),new Promise(r=>setTimeout(r,2500))]) }catch(e){} }try{await Promise.race([dropWebToken(),new Promise(r=>setTimeout(r,2500))])}catch(e){} await signOut(auth)}
   async function deleteCustomerAccount() {
     const picked=document.querySelector('input[name="delReason"]:checked');
     if(!picked) return alert('Pehle ek reason chunein');
@@ -3472,23 +3472,12 @@ async function handleLogout(){
         if (!user) throw new Error("Not logged in");
         if (Date.now() - new Date(user.metadata?.lastSignInTime||0).getTime() > 4*60*1000) { hideLoading(); return alert('Security ke liye pehle logout karke dobara login karein, phir turant delete karein.'); }
 
-        await deleteDoc(doc(db,'referrals',user.uid)).catch(()=>{});
         try{ await addDoc(collection(db,'delete_feedback'),{reason,note,createdAt:serverTimestamp()}); }catch(e){ console.warn('reason save',e); }
-
-        const cartSnap = await getDocs(collection(db, 'users', currentUid, 'cart'));
-        for (const d of cartSnap.docs) await deleteDoc(d.ref);
-
-        const watchSnap = await getDocs(collection(db, 'users', currentUid, 'watchlist'));
-        for (const d of watchSnap.docs) await deleteDoc(d.ref);
-
-        const addrSnap = await getDocs(collection(db, 'users', currentUid, 'addresses'));
-        for (const d of addrSnap.docs) await deleteDoc(d.ref);
-
-        await deleteDoc(doc(db, 'users', currentUid));
-
-        await user.delete();
+        const dr=await workerPost('/delete-account',{});
+        if(!dr||!dr.ok) throw safeErr((dr&&dr.error)||'Account delete nahi hua. Internet check karke dobara try karein.');
+        await signOut(auth).catch(()=>{});
         
-        alert('Aapka account aur saara data permanently delete kar diya gaya hai.');
+        alert('Aapka account delete ho gaya. Sirf order ka record hisaab ke liye rehta hai.');
         showScreen(LOGIN_SCREEN);
     } catch (e) {
         if (e.code === 'auth/requires-recent-login') {
@@ -3671,6 +3660,9 @@ const VAPID_KEY="BODY90YXYHo0t81vkp1EiJw9-SHy9rPMrvE29X-gSqfVb1h9OTEPNpPeB6LjJnC
 function notifyOn(){ try{return ('Notification' in window)&&Notification.permission==='granted'&&localStorage.getItem('perm_notify')==='on'}catch(e){return false} }
 
 let pushWhy='';
+// Purana customer token uid par tha, jo rider/admin wala mita deta tha. Ab website ka token uid_w par hai.
+async function dropOldToken(uid){ try{ const r=doc(db,'push_tokens',uid),d=(await getDoc(r)).data(); if(d&&d.role==='customer'&&!String(d.token||'').startsWith('ExponentPushToken[')) await deleteDoc(r) }catch(e){} }
+async function dropWebToken(){ const u=auth.currentUser; if(!u||u.isAnonymous) return; await Promise.all([deleteDoc(doc(db,'push_tokens',u.uid+'_w')).catch(()=>{}),dropOldToken(u.uid)]) }
 async function enablePush(role){
   pushWhy='';
   try{
@@ -3684,7 +3676,8 @@ async function enablePush(role){
     const {getMessaging,getToken}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
     const token=await getToken(getMessaging(app),{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
     if(!token){pushWhy='Token nahi mila';return false}
-    await setDoc(doc(db,'push_tokens',auth.currentUser.uid),{token,role,updatedAt:serverTimestamp()});
+    await setDoc(doc(db,'push_tokens',auth.currentUser.uid+'_w'),{token,role:'customer',updatedAt:serverTimestamp()});
+    dropOldToken(auth.currentUser.uid);
     try{localStorage.setItem('perm_notify','on')}catch(e){}
     return true;
   }catch(e){console.log('enablePush',e);pushWhy='Error: '+String((e&&e.code)||(e&&e.message)||e).slice(0,70);return false}
@@ -3729,7 +3722,7 @@ document.addEventListener('visibilitychange',()=>{
 
 
 
-async function disablePush(){ try{ localStorage.setItem('perm_notify','off') }catch(e){} try{ if(auth.currentUser) await deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)) }catch(e){} }
+async function disablePush(){ try{ localStorage.setItem('perm_notify','off') }catch(e){} try{ await dropWebToken() }catch(e){} }
 function renderPermissions(){
   const nb=document.getElementById('perm-notify'); if(nb) nb.classList.toggle('on',notifyOn());
   ['location','gallery'].forEach(k=>{const b=document.getElementById('perm-'+k);if(b)b.classList.toggle('on',!!permAllowed(k))});
@@ -3921,7 +3914,7 @@ function renderChkAddrCard(){
   t.innerHTML='<b>'+escapeHtml(a.name||'')+'</b> · '+escapeHtml(a.phone||'')+'<br>'+escapeHtml(addressLine(a))+(addrHasGeo(a)?'':'<br><span style="color:#e74c3c;font-weight:700">Location se update karein</span>');
   b.textContent='Badlein';
 }
-function updateDeliverTo(){ try{renderChkAddrCard()}catch(e){}
+function updateDeliverTo(){ try{renderChkAddrCard()}catch(e){} try{updateCheckoutLocStatus()}catch(e){}
   const v=k=>document.getElementById('chk'+k)?.value.trim()||'';
   showPayAddress('chkDeliverTo',{name:v('Name'),phone:v('Phone'),building:v('Building'),address:v('Address'),landmark:v('Landmark'),pincode:v('Pincode')});
 }
@@ -4248,7 +4241,8 @@ function listenCart(){
     renderWatchlistGrid(); 
     renderDealsAndSuggested();
     
-    if(snap.size > 0){ setDoc(doc(db,'users',currentUid), { cartItemCount: snap.size, lastCartActivity: serverTimestamp() }, {merge:true}).catch(()=>{}); }
+    if(auth.currentUser&&auth.currentUser.isAnonymous){ /* guest customers ki ginti me na aaye */ }
+    else if(snap.size > 0){ setDoc(doc(db,'users',currentUid), { cartItemCount: snap.size, lastCartActivity: serverTimestamp() }, {merge:true}).catch(()=>{}); }
     else { setDoc(doc(db,'users',currentUid), { cartItemCount: 0 }, {merge:true}).catch(()=>{}); }
   });
 }
@@ -4377,7 +4371,7 @@ async function shareReferralCode(){
 }
 
 function updateGlobalLocStatus(){const e=document.getElementById('globalLocStatus');if(!e)return;if(userSavedLat&&userSavedLng){e.textContent='✅ Shared';e.style.color='var(--success)'}else{e.textContent='Tap to allow GPS';e.style.color='var(--text-dim)'}}
-function updateCheckoutLocStatus(){const e=document.getElementById('checkoutLocStatus');if(!e)return;if(userSavedLat&&userSavedLng){e.textContent='✅ Shared';e.style.color='var(--success)'}else{e.textContent='Not shared';e.style.color='var(--danger)'}}
+function updateCheckoutLocStatus(){const e=document.getElementById('checkoutLocStatus');if(!e)return;if(window.skipOrderLocation){e.textContent='Is order me location nahi jayegi';e.style.color='var(--text-dim)'}else if(addrHasGeo(selectedAddress())){e.textContent='✅ Chune hue address ki location jayegi';e.style.color='var(--success)'}else{e.textContent='Pehle address chunein';e.style.color='var(--danger)'}}
 
 async function requestGlobalLocation(){
   if(!ensureLocationOn())return;
@@ -4417,7 +4411,7 @@ async function requestGlobalLocation(){
   hideLoading();
 }
 
-async function requestCheckoutLocation(){if(!ensureLocationOn())return;window.skipOrderLocation=false;const el=document.getElementById('checkoutLocStatus');el.textContent='Fetching...';try{const pos=await getAppPosition({timeout:10000,enableHighAccuracy:true});userSavedLat=pos.coords.latitude;userSavedLng=pos.coords.longitude;await setDoc(doc(db,'users',currentUid),{savedLatitude:userSavedLat,savedLongitude:userSavedLng},{merge:true});el.textContent='✅ Shared!';el.style.color='var(--success)'}catch(e){el.textContent='❌ Failed';el.style.color='var(--danger)'}}
+async function requestCheckoutLocation(){if(!ensureLocationOn())return;window.skipOrderLocation=false;updateCheckoutLocStatus()}
 
 function startVoiceSearch(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('🎤 Not supported. Use Chrome.');return}
@@ -4562,6 +4556,21 @@ async function verifyDeliveryOtp(){
 
 
 
+// Delivery OTP alag doc (order_otps) me hai, taaki rider na dekh sake. Purane orders me deliveryOtp order me hi hai.
+const otpCache={},otpTry={};
+function orderOtp(o){
+  if(o.deliveryOtp) return String(o.deliveryOtp);
+  if(otpCache[o.id]) return otpCache[o.id];
+  if((otpTry[o.id]||0)>Date.now()-5000) return '';
+  otpTry[o.id]=Date.now();
+  getDoc(doc(db,'order_otps',o.id)).then(d=>{
+    if(!d.exists()||!d.data().otp) return;
+    otpCache[o.id]=String(d.data().otp);
+    if(document.getElementById('screen-order-detail').classList.contains('active')&&currentOrderDetailId===o.id) renderOrderDetail();
+    if(document.getElementById('screen-my-preorders').classList.contains('active')) loadMyPreOrders();
+  }).catch(e=>console.log('otp',e));
+  return '';
+}
 function loadMyPreOrders(){
   const list=document.getElementById('myPreOrdersList');if(!list)return;
   if(unsubMyPreOrders)unsubMyPreOrders();
@@ -4577,12 +4586,12 @@ function loadMyPreOrders(){
       const date=o.date?new Date(o.date.toMillis()).toLocaleDateString():'Recent';
       const s = o.status || 'Pending';
       const cls = 'status-'+s;
-      const steps=['Pending','Priced','Accepted','Processing','Packed','Shipped','Delivered'];
+      const steps=['Pending','Priced','Accepted','Processing','Packed','Shipped','Out for Delivery','Delivered'];
       const ci = steps.indexOf(s); 
       
       let timelineHtml='';
       if(s!=='Cancelled'){
-        timelineHtml=`<div class="timeline">${steps.map((st,idx)=>{let tc='';if(idx<ci)tc='completed';else if(idx===ci)tc='active';const icons={Pending:'⏳',Priced:'💰',Accepted:'🤝',Processing:'📦',Packed:'🎁',Shipped:'🚚',Delivered:'🏠'};const icon=tc==='completed'?'✓':icons[st];return`<div class="timeline-step ${tc}"><div class="timeline-dot">${icon}</div><div class="timeline-text">${st}</div></div>`}).join('')}</div>`;
+        timelineHtml=`<div class="timeline">${steps.map((st,idx)=>{let tc='';if(idx<ci)tc='completed';else if(idx===ci)tc='active';const icons={Pending:'⏳',Priced:'💰',Accepted:'🤝',Processing:'📦',Packed:'🎁',Shipped:'🚚','Out for Delivery':'🛵',Delivered:'🏠'};const icon=tc==='completed'?'✓':icons[st];return`<div class="timeline-step ${tc}"><div class="timeline-dot">${icon}</div><div class="timeline-text">${st}</div></div>`}).join('')}</div>`;
       } else {
         timelineHtml=`<div style="text-align:center;padding:10px;background:rgba(217,119,6,0.1);border:1px dashed var(--danger);border-radius:8px;margin:10px 0"><span style="color:var(--danger);font-weight:800">❌ Cancelled</span></div>`;
       }
@@ -4593,8 +4602,9 @@ function loadMyPreOrders(){
       }
 
       let otpHtml = '';
-      if (o.deliveryOtp && ['Shipped', 'Out for Delivery'].includes(o.status)) {
-          otpHtml = `<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${o.deliveryOtp}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Delivery boy ko ye code batayein</div></div>`;
+      const oOtp=['Shipped','Out for Delivery'].includes(o.status)?orderOtp(o):'';
+      if (oOtp) {
+          otpHtml = `<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${escapeHtml(oOtp)}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Delivery boy ko ye code batayein</div></div>`;
       }
 
       let deliveryBoyHtml='';
@@ -5418,17 +5428,13 @@ async function submitOrder(){
     if(!c||(c.times||0)<item.qty)return alert(`"${item.name}" low stock`);
   }
   
-  const posP=(window.skipOrderLocation||!permAllowed('location'))?Promise.resolve(null):getAppPosition({timeout:3500,enableHighAccuracy:false,maximumAge:120000}).catch(()=>null);
   const btn=document.getElementById('btnPlaceOrder');
   btn.disabled=true;btn.textContent='Placing...';showLoading();
   const stop=msg=>{hideLoading();btn.disabled=false;btn.textContent='Place Order';calculateTotal();try{logAppError('OrderFail: '+msg,'checkout');track('order_failed',{reason:String(msg).slice(0,80)})}catch(e){}alert(msg)};
   const refreshCart=()=>{ verifyCartFresh(items).then(()=>{ if(typeof calculateTotal==='function') calculateTotal() }).catch(()=>{}) };
   
-  const _sa2=selectedAddress(); let orderLat=(_sa2&&_sa2.latitude)||userSavedLat,orderLng=(_sa2&&_sa2.longitude)||userSavedLng;
-  try{
-    const pos=await posP;
-    if(pos&&!window.skipOrderLocation){orderLat=userSavedLat=pos.coords.latitude;orderLng=userSavedLng=pos.coords.longitude;}
-  }catch(e){}
+  // Hamesha chune hue address ki location, phone ki abhi wali GPS nahi (office se ghar ka order ho sakta hai)
+  const _sa2=selectedAddress(); let orderLat=addrHasGeo(_sa2)?_sa2.latitude:null,orderLng=addrHasGeo(_sa2)?_sa2.longitude:null;
   if(window.skipOrderLocation||!permAllowed('location')){orderLat=null;orderLng=null}
   const locShared=!!(orderLat&&orderLng);
   
@@ -5608,8 +5614,9 @@ function renderOrderDetail(){
   else { timelineHtml=`<div style="text-align:center;padding:15px;background:rgba(217,119,6,0.1);border:1px dashed var(--danger);border-radius:8px;margin:10px 0"><span style="color:var(--danger);font-weight:800">❌ Order Cancelled</span>${order.cancelReason?`<div style="font-size:11px;color:var(--text-dim);margin-top:4px">Reason: ${escapeHtml(order.cancelReason)}</div>`:''}</div>`; }
   
   let otpHtml='';
-  if(order.deliveryOtp && ['Shipped','Out for Delivery'].includes(order.status)){
-    otpHtml=`<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${order.deliveryOtp}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Delivery boy ko ye code batayein</div></div>`;
+  const odOtp=['Shipped','Out for Delivery'].includes(order.status)?orderOtp(order):'';
+  if(odOtp){
+    otpHtml=`<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${escapeHtml(odOtp)}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Delivery boy ko ye code batayein</div></div>`;
   }
   
   let deliveryBoyHtml='';
@@ -5726,23 +5733,25 @@ function renderCustomerOrders(){
   }).join('');
 }
 
-function openCancelModal(id){pendingCancelOrderId=id;const order=allOrdersCache.find(o=>o.id===id);if(!order)return;const list=document.getElementById('cancelItemsList');list.innerHTML=order.items.map((item, idx)=>`<label style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:var(--card2);padding:10px;border-radius:8px;cursor:pointer;"><input type="checkbox" class="cancel-item-cb" value="${idx}" checked style="width:18px;height:18px;accent-color:var(--text)"><div style="flex:1;"><div style="font-weight:700;font-size:13px;">${escapeHtml(item.name)}</div><div style="font-size:11px;color:var(--text-dim);">Size: ${item.size || '-'} | Qty: ${item.qty}</div></div></label>`).join('');document.getElementById('cancelOrderModal').style.display='flex'}
+function openCancelModal(id){pendingCancelOrderId=id;const order=allOrdersCache.find(o=>o.id===id);if(!order)return;const list=document.getElementById('cancelItemsList');list.innerHTML=order.items.map((item, idx)=>(order.cancelledItems||[]).includes(idx)?'':`<label style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:var(--card2);padding:10px;border-radius:8px;cursor:pointer;"><input type="checkbox" class="cancel-item-cb" value="${idx}" checked style="width:18px;height:18px;accent-color:var(--text)"><div style="flex:1;"><div style="font-weight:700;font-size:13px;">${escapeHtml(item.name)}</div><div style="font-size:11px;color:var(--text-dim);">Size: ${item.size || '-'} | Qty: ${item.qty}</div></div></label>`).join('');document.getElementById('cancelOrderModal').style.display='flex'}
 function closeCancelModal(){document.getElementById('cancelOrderModal').style.display='none';pendingCancelOrderId=null}
 async function confirmCancelOrder(){
   if(!pendingCancelOrderId)return;
   const reason=document.getElementById('cancelReason').value;
   const selectedCbs=document.querySelectorAll('.cancel-item-cb:checked');
   if(selectedCbs.length===0)return alert('Select at least one item to cancel.');
-  const cancelIndices=Array.from(selectedCbs).map(cb=>parseInt(cb.value));
   const order=allOrdersCache.find(o=>o.id===pendingCancelOrderId);
   if(!order)return;
+  // pehle cancel kiye item bhi list me rahein
+  const cancelIndices=[...new Set([...(order.cancelledItems||[]),...Array.from(selectedCbs).map(cb=>parseInt(cb.value))])];
   const isFullCancel=cancelIndices.length===order.items.length;
   showLoading();
   try{
     const updateData = { cancelReason: reason, cancelledAt: serverTimestamp(), cancelledItems: cancelIndices };
     if(isFullCancel){ updateData.status = 'Cancelled'; if(order.stockReserved) updateData.restockPending = true; }
     await updateDoc(doc(db,'orders',pendingCancelOrderId),updateData);
-    alert(isFullCancel ? '✅ Order cancel ho gaya. Wallet/points/payment refund admin ke process karne par milega.' : '✅ Item cancel request bhej di. Admin total aur refund update karega.');
+    if(updateData.restockPending) workerPost('/settle',{id:pendingCancelOrderId});
+    alert(isFullCancel ? '✅ Order cancel ho gaya. Wallet aur points wapas aa jayenge. UPI se payment ki thi to refund admin karega.' : '✅ Item cancel request bhej di. Admin total aur refund update karega.');
     closeCancelModal();
   }catch(e){alert('Error: '+friendlyErr(e))}
   hideLoading();
@@ -5752,6 +5761,11 @@ function loadCustomerOrders(){const list=document.getElementById('ordersList');i
 function loadReviews(pid){const list=document.getElementById('reviewList');list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubReviews)unsubReviews();unsubReviews=onSnapshot(query(collection(db,'reviews'),where('productId','==',pid)),snap=>{if(snap.empty){list.innerHTML='<div style="color:var(--text-dim);font-size:13px">No reviews yet</div>';return}let revs=snap.docs.map(d=>d.data());revs.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=revs.map(r=>{let stars='';for(let i=0;i<5;i++)stars+=i<r.rating?'★':'☆';const photosHtml=(r.photos&&r.photos.length>0)?`<div class="review-photos">${r.photos.map(safeUrl).filter(Boolean).map(p=>`<img src="${p}" onclick="window.open('${p}','_blank')">`).join('')}</div>`:'';return`<div class="review-card"><div class="review-stars">${stars}</div><div class="review-text">${escapeHtml(r.text)}</div>${photosHtml}<div class="review-name">- ${escapeHtml(r.name)}</div></div>`}).join('')})}
 function openReviewForm(){document.getElementById('reviewModal').style.display='flex'}
 function closeReviewForm(){document.getElementById('reviewModal').style.display='none'}
+async function deliveredItem(pid){
+  const s=await getDocs(query(collection(db,'orders'),where('userId','==',currentUid),where('status','==','Delivered')));
+  for(const d of s.docs){ const o=d.data(),k=(o.items||[]).findIndex((it,i)=>it.productId===pid&&!(o.cancelledItems||[]).includes(i)); if(k>=0) return {orderId:d.id,itemIdx:k} }
+  return null;
+}
 async function submitReview(){
   if(guestGate()) return;
   const name=document.getElementById('revName').value.trim();
@@ -5770,6 +5784,8 @@ async function submitReview(){
         return; 
     }
     
+    const bought=await deliveredItem(currentDetailProduct.id);
+    if(!bought){ hideLoading(); alert('Review sirf wahi de sakte hain jinhe ye product deliver ho chuka hai.'); return; }
     const photos=[];
     const fI=document.getElementById('revPhotos');
     if(fI && fI.files.length>0){
@@ -5778,8 +5794,8 @@ async function submitReview(){
       }
     }
     
-    await addDoc(collection(db,'reviews'),{
-        productId:currentDetailProduct.id,
+    await setDoc(doc(db,'reviews',currentUid+'_'+currentDetailProduct.id),{
+        productId:currentDetailProduct.id, orderId:bought.orderId, itemIdx:bought.itemIdx,
         userId:currentUid,
         name:name,
         rating:rating,
