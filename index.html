@@ -1417,6 +1417,7 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
 .follow-box a{width:38px;height:38px;margin:0 0 0 8px}
 #screen-customer-settings{padding-bottom:140px}
 
+.show-more{display:block;width:100%;padding:12px;margin:8px 0;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:13px;cursor:pointer}
 /* ===== Shop page: glass header, tabs, banner, flash bar, address sheet ===== */
 .md{width:20px;height:20px;fill:currentColor;flex:none;display:block}
 html body #screen-shop #shopHead{--p:0;--g:0;position:sticky;top:calc(env(safe-area-inset-top,0px) - 88px)!important;margin:-15px -15px 16px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;z-index:100}
@@ -2540,10 +2541,11 @@ window.track=track;
 let _errN=0; const _errSeen=new Set();
 function logAppError(msg,src){
   try{
-    if(!auth.currentUser||_errN>=5) return;
-    msg=String(msg||'').slice(0,300); if(!msg||_errSeen.has(msg)) return; _errSeen.add(msg); _errN++;
-    const el=document.querySelector('.screen.active');
-    addDoc(collection(db,'app_errors'),{uid:auth.currentUser.uid,msg:msg,src:String(src||'').slice(0,200),screen:el?el.id.slice(0,40):'',ua:String(navigator.userAgent||'').slice(0,150),date:serverTimestamp()}).catch(()=>{});
+    if(!auth.currentUser||auth.currentUser.isAnonymous||_errN>=5) return;
+    const scrub=x=>String(x||'').replace(/[^\s@]+@[^\s@]+/g,'[email]').replace(/\d{4,}/g,'#');
+    msg=scrub(msg).slice(0,300); if(!msg||_errSeen.has(msg)) return; _errSeen.add(msg); _errN++;
+    const el=document.querySelector('.screen.active'), id=auth.currentUser.uid+'_'+Math.floor(Date.now()/86400000)+'_'+Math.floor(Math.random()*20);
+    setDoc(doc(db,'app_errors',id),{uid:auth.currentUser.uid,msg:msg,src:String(src||'').slice(0,200),screen:el?el.id.slice(0,40):'',ua:String(navigator.userAgent||'').slice(0,150),date:serverTimestamp()}).catch(()=>{});
   }catch(e){}
 }
 window.addEventListener('error',e=>logAppError(e.message,(e.filename||'')+':'+(e.lineno||'')));
@@ -4082,7 +4084,7 @@ function openDeleteSheet(){
 }
 function closeDeleteSheet(){document.getElementById('deleteSheet').style.display='none'}
 
-Object.assign(window,{openBannerSlide,addrSheetBack,addOtherAddress,preLocateAddress,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,toggleOdAddr,openOrderHelp,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
+Object.assign(window,{moreOrders,openBannerSlide,addrSheetBack,addOtherAddress,preLocateAddress,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,toggleOdAddr,openOrderHelp,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
 
 let frontBannerInterval = null;
 
@@ -4827,10 +4829,10 @@ let finalAmount = o.totalPrice + ((selectedPrePayMethod === 'cod') ? codFee : 0)
 
 
 
-async function loadProductQA(pid){const list=document.getElementById('qaList');if(!list)return;if(unsubQA)unsubQA();unsubQA=onSnapshot(query(collection(db,'product_questions'),where('productId','==',pid)),snap=>{if(snap.empty){list.innerHTML='<div style="color:var(--text-dim);font-size:13px">No questions yet. Ask one!</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=arr.map(q=>`<div class="qa-item"><div class="qa-question">Q: ${escapeHtml(q.question)}</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">by ${escapeHtml(q.name)}</div>${q.answer?`<div class="qa-answer">A: ${escapeHtml(q.answer)}</div>`:`<div class="qa-pending">⏳ Awaiting answer from admin</div>`}</div>`).join('')})}
+async function loadProductQA(pid){const list=document.getElementById('qaList');if(!list)return;if(unsubQA)unsubQA();unsubQA=onSnapshot(query(collection(db,'product_questions'),where('productId','==',pid)),snap=>{if(snap.empty){list.innerHTML='<div style="color:var(--text-dim);font-size:13px">No questions yet. Ask one!</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=foldList(arr,5,q=>`<div class="qa-item"><div class="qa-question">Q: ${escapeHtml(q.question)}</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">by ${escapeHtml(q.name)}</div>${q.answer?`<div class="qa-answer">A: ${escapeHtml(q.answer)}</div>`:`<div class="qa-pending">⏳ Awaiting answer from admin</div>`}</div>`)})}
 function openQAForm(){document.getElementById('qaModal').style.display='flex'}
 function closeQAForm(){document.getElementById('qaModal').style.display='none'}
-async function submitQA(){if(guestGate())return;const name=document.getElementById('qaName').value.trim();const text=document.getElementById('qaText').value.trim();if(!name||!text){alert('Name and question required');return}showLoading();try{await addDoc(collection(db,'product_questions'),{productId:currentDetailProduct.id,userId:currentUid,name,question:text,answer:'',date:serverTimestamp()});alert('✅ Question submitted! Admin will answer soon.');closeQAForm();document.getElementById('qaName').value='';document.getElementById('qaText').value=''}catch(e){alert('Error: '+friendlyErr(e))}hideLoading()}
+async function submitQA(){if(guestGate())return;const name=document.getElementById('qaName').value.trim();const text=document.getElementById('qaText').value.trim();if(!name||!text){alert('Name and question required');return}showLoading();try{await addDaily('product_questions',20,{productId:currentDetailProduct.id,userId:currentUid,name,question:text,answer:'',date:serverTimestamp()},'You can ask up to 20 questions a day. Please try again tomorrow.');alert('✅ Question submitted! Admin will answer soon.');closeQAForm();document.getElementById('qaName').value='';document.getElementById('qaText').value=''}catch(e){alert('Error: '+friendlyErr(e))}hideLoading()}
 
 
 
@@ -5466,13 +5468,31 @@ function selectPaymentMethod(id){
 function openCheckout(){try{track('begin_checkout')}catch(e){}if(myBlock&&(myBlock.type==='ban'||Number(myBlock.until)>Date.now())){alert(blockMsg(myBlock));return}if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();window.skipOrderLocation=false;loadSavedAddresses().then(()=>useSelectedAddress('chk'));updateDeliverTo();showScreen('checkout')}
 
 
+const ORDER_UNSURE='❌ We could not confirm your order. Check your internet and tap Place Order again. It will not be placed twice.';
+// Order bhejne par jawab na aaye to wahi order id yaad rehti hai. Dobara dabane par server wahi order lautata hai, naya nahi banata.
+function pendingIds(sig){
+  const k='pendOrd_'+currentUid; try{ const p=JSON.parse(localStorage.getItem(k)||'null'); if(p&&p.sig===sig&&Date.now()-p.t<7200000) return p }catch(e){}
+  const p={id:doc(collection(db,'orders')).id,code:newCode('FF'),sig,t:Date.now()}; try{ localStorage.setItem(k,JSON.stringify(p)) }catch(e){} return p;
+}
+// Roz ki seema wala add: id = uid_din_number, ginti server ke rules karte hain
+async function addDaily(col,max,data,full){
+  const day=Math.floor(Date.now()/86400000), k='slot_'+col+'_'+currentUid; let n=0;
+  const save=x=>{ try{ localStorage.setItem(k,JSON.stringify({day,n:x})) }catch(e){} };
+  try{ const x=JSON.parse(localStorage.getItem(k)||'{}'); if(x.day===day) n=Number(x.n)||0 }catch(e){}
+  for(;n<max;n++){
+    const id=currentUid+'_'+day+'_'+n, ref=doc(db,col,id);
+    try{ await setDoc(ref,data); save(n+1); return id }
+    catch(e){ if(e.code!=='permission-denied') throw e; const taken=await getDoc(ref).then(d=>d.exists()).catch(()=>false); if(!taken) throw e }
+  }
+  save(max); throw safeErr(full);
+}
 async function orderApi(body){
   if(!auth.currentUser) throw new Error('Login required');
   const t=await auth.currentUser.getIdToken();
   let r; try{ r=await fetchT(CLOUDINARY_SIGN_URL+'/order',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(body)},25000) }
-  catch(e){ throw new Error('❌ Internet or server problem. Please try again.') }
+  catch(e){ const er=new Error(body.dryRun?'❌ Internet or server problem. Please try again.':ORDER_UNSURE); er.unsure=true; throw er }
   const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.ok){ const er=new Error(j.message||j.error||'The order could not be placed'); er.code=j.error; er.quote=j.quote; er.safe=true; throw er }
+  if(!r.ok||!j.ok){ const er=new Error(j.unsure&&!body.dryRun?ORDER_UNSURE:j.message||j.error||'The order could not be placed'); er.unsure=!!j.unsure; er.code=j.error; er.quote=j.quote; er.safe=true; throw er }
   return j;
 }
 async function submitOrder(){
@@ -5523,7 +5543,7 @@ async function submitOrder(){
   if(!isCod){ try{ Q=(await orderApi({...base,dryRun:true})).quote }catch(e){ refreshCart(); return stop(e.message) } }
   else { const shown=Number(String((document.getElementById('cartTotal')||{}).textContent||'').replace(/[^0-9.]/g,'')); Q={subtotal:0,couponDiscount:0,deliveryCharge:0,platformFee:0,handlingCharge:0,pointsRedeemed:0,walletUsed:0,pointsEarned:0,codFee:0,total:shown+(Number(codFee)||0)}; }
   const subtotal=Q.subtotal, cd=Q.couponDiscount, del=Q.deliveryCharge, pf=Q.platformFee, hc=Q.handlingCharge, earned=Q.pointsEarned, finalCodFee=Q.codFee; let rp=Q.pointsRedeemed, wp=Q.walletUsed, total=Q.total;
-  const orderCode=newCode('FF');const orderRefId=doc(collection(db,'orders')).id;
+  const {latitude:_la,longitude:_lo,...sigBase}=base; const {id:orderRefId,code:orderCode}=pendingIds(JSON.stringify(sigBase));
   const orderData={userId:currentUid,customerName:name,phone,building,address:withPin(address,document.getElementById('chkPincode').value.trim()),landmark,items,couponUsed:appliedCoupon||'',couponDiscount:cd,subtotal:Math.round(subtotal),deliveryCharge:del,platformFee:pf,handlingCharge:hc,total:Math.round(total), codFee:finalCodFee,pointsRedeemed:rp,pointsEarned:earned,walletUsed:wp,status:'Pending',latitude:orderLat,longitude:orderLng,locationShared:locShared,orderCode,paymentMethod:selectedPaymentMethod,paymentStatus:selectedPaymentMethod==='cod'?'Pending':'Pending',prepaidRequired:!!cartPayRestriction(),date:serverTimestamp()};
   
   const finalizeOrder=async(paymentExtra={})=>{
@@ -5532,9 +5552,11 @@ async function submitOrder(){
       const call=()=>orderApi({...base, orderId: orderRefId, orderCode, expectedTotal: total, upiPaid: paymentExtra.paymentStatus==='Pending Verification'});
       let R; try{ R=await call() }
       catch(e){
-        if(e.code==='price_changed'&&e.quote){ refreshCart(); hideLoading(); const nt=e.quote.total; if(!confirm('Your updated total is ₹'+nt+' . Place the order at this total?')) throw new Error('⚠️ Order not placed. Check your cart and total, then try again.'); showLoading(); total=nt; R=await call() }
+        if(e.code==='price_changed'&&e.quote){ refreshCart(); hideLoading(); const nt=e.quote.total; if(!confirm('Your updated total is ₹'+nt+'. Place the order at this total?')) throw new Error('⚠️ Order not placed. Check your cart and total, then try again.'); showLoading(); total=nt; R=await call() }
         else { refreshCart(); throw e }
       }
+      try{ localStorage.removeItem('pendOrd_'+currentUid) }catch(e){}
+      if(R&&R.duplicate){ wp=0; rp=0 }
       if(R&&R.quote){ wp=R.quote.walletUsed||0; rp=R.quote.pointsRedeemed||0; }
       userWallet -= wp; userPoints -= rp; updateRewardsDisplay();
       if(saveAddr)await saveAddressOnce({name,phone,building,address,landmark,pincode:document.getElementById('chkPincode').value.trim()});
@@ -5544,8 +5566,8 @@ async function submitOrder(){
       const wEl2=document.getElementById('chkWalletAmount');if(wEl2)wEl2.value='';
       discountPercent=0;appliedCoupon='';hideLoading();btn.disabled=false;btn.textContent='Place Order';showScreen('shop');
       try{track('purchase',{value:Math.round(total),payment:selectedPaymentMethod})}catch(e){}
-      showOrderSuccess({kind:'order',id:orderRef.id,code:orderCode,eta:true,note:paymentExtra.paymentStatus==='Pending Verification'?'Your order moves ahead as soon as the payment is verified.':orderData.paymentMethod==='cod'?'Pay cash on delivery.':''});
-    }catch(err){hideLoading();btn.disabled=false;btn.textContent='Place Order';alert(String(friendlyErr(err)||'').startsWith('❌')||String(friendlyErr(err)||'').startsWith('⚠️')?friendlyErr(err):'❌ '+friendlyErr(err))}
+      showOrderSuccess({kind:'order',id:orderRef.id,code:(R&&R.orderCode)||orderCode,eta:true,title:R&&R.duplicate?'Order already placed':undefined,note:R&&R.duplicate?'This order was placed earlier. We did not place it again.':paymentExtra.paymentStatus==='Pending Verification'?'Your order moves ahead as soon as the payment is verified.':orderData.paymentMethod==='cod'?'Pay cash on delivery.':''});
+    }catch(err){hideLoading();btn.disabled=false;btn.textContent='Place Order';if(err&&err.unsure)logAppError('OrderFail: '+err.message,'checkout');alert(String(friendlyErr(err)||'').startsWith('❌')||String(friendlyErr(err)||'').startsWith('⚠️')?friendlyErr(err):'❌ '+friendlyErr(err))}
   };
   
   if(selectedPaymentMethod==='cod'){await finalizeOrder()}
@@ -5658,7 +5680,7 @@ async function deleteAddress(id){if(!confirm('Delete?'))return;await deleteDoc(d
 
 function onOrdSearch(v){ ordSearch=String(v||'').trim().toLowerCase(); ['ordSearchN','ordSearchP'].forEach(id=>{const e=document.getElementById(id);if(e&&e.value!==v)e.value=v}); renderCustomerOrders(); clearTimeout(ordSearchT); ordSearchT=setTimeout(()=>{ if(document.getElementById('screen-my-preorders').classList.contains('active')) loadMyPreOrders() },250); }
 function ordMatch(o){ if(!ordSearch) return true; const parts=[o.orderCode,o.status,o.id,o.description,o.paymentMethod,(o.items||[]).map(i=>i.name).join(' ')]; return parts.join(' ').toLowerCase().includes(ordSearch); }
-function setOrderFilter(f){orderFilter=f;['all','active','delivered','cancelled'].forEach(k=>{const el=document.getElementById('filter'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.classList.toggle('active',k===f)});renderCustomerOrders()}
+function setOrderFilter(f){ordShow=10;orderFilter=f;['all','active','delivered','cancelled'].forEach(k=>{const el=document.getElementById('filter'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.classList.toggle('active',k===f)});renderCustomerOrders()}
 function openOrderDetail(orderId){currentOrderDetailId=orderId;showScreen('order-detail');renderOrderDetail()}
 
 const odTried=new Set();
@@ -5788,6 +5810,7 @@ function downloadInvoice(id){
 }
 function openReviewForProduct(productId){ const p=categoriesCache.find(c=>c.id===productId); if(!p)return alert('Product not available'); currentDetailProduct=p; openReviewForm(); }
 
+let ordShow=10;
 function renderCustomerOrders(){
   const list=document.getElementById('ordersList');
   let filtered=allOrdersCache.filter(o=>o.deletedByCustomer!==true);
@@ -5796,6 +5819,7 @@ function renderCustomerOrders(){
   else if(orderFilter==='cancelled')filtered=filtered.filter(o=>o.status==='Cancelled');
   if(ordSearch)filtered=filtered.filter(ordMatch);
   if(filtered.length===0){list.innerHTML='<div class="loading-row">'+(ordSearch?'No matching orders':'No orders')+'</div>';return}
+  const moreN=filtered.length-ordShow; filtered=filtered.slice(0,ordShow);
   list.innerHTML=filtered.map(o=>{
     const firstItem=o.items[0]||{}; const img=firstItem.img||'';
     const variant=[firstItem.size?`Size: ${firstItem.size}`:'',firstItem.color?`Color: ${firstItem.color}`:''].filter(Boolean).join(' | ');
@@ -5807,8 +5831,9 @@ function renderCustomerOrders(){
     if(o.status==='Delivered'){reviewBtn=`<button class="btn-small" style="flex:0;padding:6px 12px;background:var(--grad-fk);color:#fff;font-weight:800;font-size:11px;cursor:pointer" onclick="event.stopPropagation();openOrderDetail('${o.id}')">✍️ Write Review</button>`;}
     const itemCount=o.items.length; const moreItems=itemCount>1?`<div style="font-size:11px;color:var(--text-dim);margin-top:4px">+ ${itemCount-1} more item(s)</div>`:'';
     return `<div class="order-card" style="cursor:pointer;padding:12px" onclick="openOrderDetail('${o.id}')"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="display:inline-block;background:var(--card2);color:var(--text);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:800;border:1px solid var(--border)">#${o.orderCode||o.id.slice(-8).toUpperCase()}</div><span class="order-status status-${o.status||'Pending'}" style="margin:0;padding:4px 10px;font-size:10px">${o.status||'Pending'}</span></div><div style="display:flex;gap:10px;align-items:center"><img loading="lazy" decoding="async" src="${optImg(img,160)}" style="width:80px;height:80px;object-fit:cover;border-radius:10px;flex-shrink:0"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:3px">${escapeHtml(firstItem.name||'Item')}</div><div style="font-size:10px;color:var(--text-dim);margin-bottom:3px">${variant}</div><div style="font-size:11px;color:var(--success);font-weight:700">📅 ${deliveryDate}</div>${moreItems}</div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)"><div style="font-size:13px;font-weight:800;color:var(--text)">₹${o.total}</div>${reviewBtn}</div></div>`;
-  }).join('');
+  }).join('')+(moreN>0?`<button class="show-more" onclick="moreOrders()">Show more (${moreN})</button>`:'');
 }
+function moreOrders(){ ordShow+=10; renderCustomerOrders() }
 
 function openCancelModal(id){pendingCancelOrderId=id;const order=allOrdersCache.find(o=>o.id===id);if(!order)return;const list=document.getElementById('cancelItemsList');list.innerHTML=order.items.map((item, idx)=>(order.cancelledItems||[]).includes(idx)?'':`<label style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:var(--card2);padding:10px;border-radius:8px;cursor:pointer;"><input type="checkbox" class="cancel-item-cb" value="${idx}" checked style="width:18px;height:18px;accent-color:var(--text)"><div style="flex:1;"><div style="font-weight:700;font-size:13px;">${escapeHtml(item.name)}</div><div style="font-size:11px;color:var(--text-dim);">Size: ${item.size || '-'} | Qty: ${item.qty}</div></div></label>`).join('');document.getElementById('cancelOrderModal').style.display='flex'}
 function closeCancelModal(){document.getElementById('cancelOrderModal').style.display='none';pendingCancelOrderId=null}
@@ -5833,9 +5858,11 @@ async function confirmCancelOrder(){
   }catch(e){alert('Error: '+friendlyErr(e))}
   hideLoading();
 }
-function loadCustomerOrders(){const list=document.getElementById('ordersList');if(!list)return;list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubOrders)unsubOrders();unsubOrders=onSnapshot(query(collection(db,'orders'),where('userId','==',currentUid)),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No orders yet</div>';return}allOrdersCache=snap.docs.map(d=>({id:d.id,...d.data()}));allOrdersCache.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));renderCustomerOrders();if(document.getElementById('screen-order-detail').classList.contains('active')&&currentOrderDetailId){renderOrderDetail()}})}
+function loadCustomerOrders(){ordShow=10;const list=document.getElementById('ordersList');if(!list)return;list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubOrders)unsubOrders();unsubOrders=onSnapshot(query(collection(db,'orders'),where('userId','==',currentUid)),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No orders yet</div>';return}allOrdersCache=snap.docs.map(d=>({id:d.id,...d.data()}));allOrdersCache.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));renderCustomerOrders();if(document.getElementById('screen-order-detail').classList.contains('active')&&currentOrderDetailId){renderOrderDetail()}})}
 
-function loadReviews(pid){const list=document.getElementById('reviewList');list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubReviews)unsubReviews();unsubReviews=onSnapshot(query(collection(db,'reviews'),where('productId','==',pid)),snap=>{if(snap.empty){list.innerHTML='<div style="color:var(--text-dim);font-size:13px">No reviews yet</div>';return}let revs=snap.docs.map(d=>d.data());revs.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=revs.map(r=>{let stars='';for(let i=0;i<5;i++)stars+=i<r.rating?'★':'☆';const photosHtml=(r.photos&&r.photos.length>0)?`<div class="review-photos">${r.photos.map(safeUrl).filter(Boolean).map(p=>`<img src="${p}" onclick="window.open('${p}','_blank')">`).join('')}</div>`:'';return`<div class="review-card"><div class="review-stars">${stars}</div><div class="review-text">${escapeHtml(r.text)}</div>${photosHtml}<div class="review-name">- ${escapeHtml(r.name)}</div></div>`}).join('')})}
+function loadReviews(pid){const list=document.getElementById('reviewList');list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubReviews)unsubReviews();unsubReviews=onSnapshot(query(collection(db,'reviews'),where('productId','==',pid)),snap=>{if(snap.empty){list.innerHTML='<div style="color:var(--text-dim);font-size:13px">No reviews yet</div>';return}let revs=snap.docs.map(d=>d.data());revs.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=foldList(revs,5,r=>{let stars='';for(let i=0;i<5;i++)stars+=i<r.rating?'★':'☆';const photosHtml=(r.photos&&r.photos.length>0)?`<div class="review-photos">${r.photos.map(safeUrl).filter(Boolean).map(p=>`<img src="${p}" onclick="window.open('${p}','_blank')">`).join('')}</div>`:'';return`<div class="review-card"><div class="review-stars">${stars}</div><div class="review-text">${escapeHtml(r.text)}</div>${photosHtml}<div class="review-name">- ${escapeHtml(r.name)}</div></div>`})})}
+// Pehle thode dikhao, baaki button dabane par (page halka rehta hai)
+function foldList(a,n,fn){ const h=a.map(fn); return h.slice(0,n).join('')+(h.length>n?`<div hidden>${h.slice(n).join('')}</div><button class="show-more" onclick="this.previousElementSibling.hidden=false;this.remove()">Show all (${h.length})</button>`:'') }
 function openReviewForm(){document.getElementById('reviewModal').style.display='flex'}
 function closeReviewForm(){document.getElementById('reviewModal').style.display='none'}
 async function deliveredItem(pid){
@@ -5962,13 +5989,13 @@ async function submitPreOrder(btn){
         await setDoc(doc(db,'users',currentUid,'addresses',Date.now().toString()),{name,phone,building,address,landmark,pincode,latitude:preLat,longitude:preLng});
     }
 
-    const preRef=await addDoc(collection(db,'pre_orders'),{
+    const preId=await addDaily('pre_orders',10,{
         userId:currentUid, description:desc, budget, name, phone, building, address, landmark, pincode,
         photoUrl, audioUrl, latitude:preLat, longitude:preLng,
         status:'Pending', date:serverTimestamp()
-    });
+    },'You can send up to 10 pre-orders a day. Please try again tomorrow.');
     
-    workerPost('/notify',{type:'preorder',id:preRef.id});
+    workerPost('/notify',{type:'preorder',id:preId});
     showOrderSuccess({kind:'pre',title:'Pre-order sent!',note:'The admin will share the price soon. Delivery takes 1 day after you confirm.'});
     ['preDesc','prePhone','preAddress','preBudget','preName','preBuilding','prePincode','preLandmark'].forEach(id=>{if(document.getElementById(id))document.getElementById(id).value=''});
     document.getElementById('prePhotoPreview').style.display='none';
