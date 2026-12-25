@@ -19,7 +19,7 @@ html{background:#EF82AA}
 .login-box h2{font-size:22px;margin-bottom:10px}
 .login-box p{font-size:14px;color:var(--text-dim);margin-bottom:20px}
 .login-box input{width:100%;padding:15px;border:2px solid var(--border);border-radius:12px;font-size:18px;text-align:center;letter-spacing:2px;outline:none}
-.login-box button{width:100%;padding:15px;margin-top:15px;background:var(--primary);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer}
+.login-box button{width:100%;padding:15px;margin-top:15px;background:#BC3A72;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer}
 .container{padding:15px;max-width:500px;margin:0 auto}
 .notif-banner{background:#fff3cd;color:#856404;padding:12px;text-align:center;font-size:14px;font-weight:600;display:none;justify-content:space-between;align-items:center;border-bottom:1px solid #ffeeba}
 .notif-banner button{background:#856404;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-weight:bold;cursor:pointer}
@@ -35,31 +35,31 @@ html{background:#EF82AA}
 .item-row:last-child{border-bottom:none;}
 .btn-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .btn{padding:12px;border-radius:10px;font-size:14px;font-weight:800;text-align:center;text-decoration:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
-.btn-call{background:#3498db;color:#fff}
-.btn-map{background:#f39c12;color:#fff}
+.btn-call{background:#1B66C9;color:#fff}
+.btn-map{background:#A84E07;color:#fff}
 .btn-deliver{width:100%;background:var(--success);color:#fff;grid-column:1/-1;padding:16px;font-size:16px;box-shadow:0 4px 15px rgba(16,185,129,0.3)}
-.btn-exchange{width:100%;background:#f39c12;color:#fff;grid-column:1/-1;padding:16px;font-size:16px;box-shadow:0 4px 15px rgba(243,156,18,0.3)}
+.btn-exchange{width:100%;background:#A84E07;color:#fff;grid-column:1/-1;padding:16px;font-size:16px;box-shadow:0 4px 15px rgba(243,156,18,0.3)}
 .loading{text-align:center;padding:40px;color:var(--text-dim);font-weight:600}
 .empty{text-align:center;padding:40px;color:var(--text-dim);font-weight:600}
 .logout-btn{position:absolute;top:calc(20px + env(safe-area-inset-top));right:20px;background:#dc2626;border:none;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
 /* TABS */
 .tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .tab{flex:1;padding:15px;text-align:center;font-weight:800;font-size:14px;color:var(--text-dim);cursor:pointer;border-bottom:3px solid transparent}
-.tab.active{color:var(--primary);border-bottom-color:var(--primary);background:#FFF5F8}
+.tab.active{color:#BC3A72;border-bottom-color:var(--primary);background:#FFF5F8}
 .tab.exchange-tab.active{color:#f39c12;border-bottom-color:#f39c12;background:#fffbf0}
-.exchange-badge{background:var(--primary);color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;margin-left:5px;display:none}
+.exchange-badge{background:#BC3A72;color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;margin-left:5px;display:none}
 /* OPENING: 1 second zoom, phir logo (login check hone tak) */
 #introZoom{position:fixed;inset:0;z-index:2147483647;display:flex;pointer-events:none;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#E7709B 0%,#EC7BA5 55%,#FBC4D8 100%);animation:introBg 1s linear forwards}
 #introZoom .intro-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;animation:introLogo 1s forwards;will-change:transform,opacity}
 .brand-logo{width:150px;height:150px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .brand-logo img{width:100%;height:100%;object-fit:contain}
-.brand-logo b{font-size:32px;font-weight:900;letter-spacing:3px;color:#EC7BA5}
+.brand-logo b{font-size:32px;font-weight:900;letter-spacing:3px;color:#BC3A72}
 .brand-name{color:#fff;font-size:22px;font-weight:900;letter-spacing:2px;text-shadow:0 1px 4px rgba(0,0,0,.3)}
 #splashScreen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;background:linear-gradient(180deg,#E7709B 0%,#EF82AA 35%,#EC7BA5 62%,#F8A9C5 85%,#FDE0EA 100%);z-index:100}
 .spinner{width:36px;height:36px;border:4px solid #EC7BA5;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #splashMsg{font-size:13px;font-weight:700;color:#1e293b}
-#splashRetry{display:none;background:#fff;color:#EC7BA5;border:none;border-radius:12px;padding:13px 28px;font-size:15px;font-weight:800;cursor:pointer}
+#splashRetry{display:none;background:#fff;color:#BC3A72;border:none;border-radius:12px;padding:13px 28px;font-size:15px;font-weight:800;cursor:pointer}
 @keyframes introLogo{0%{transform:scale(.7);opacity:0}20%{transform:scale(1.05);opacity:1}45%{transform:scale(.95);opacity:1;animation-timing-function:cubic-bezier(.6,0,.9,.5)}80%{opacity:1}100%{transform:scale(14);opacity:0}}
 @keyframes introBg{0%,75%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#introZoom .intro-wrap{animation:none}}
@@ -70,6 +70,10 @@ html{background:#EF82AA}
 .tabs{top:env(safe-area-inset-top,0px)}
 .pw-wrap{position:relative;display:block;width:100%}.pw-wrap input{width:100%;padding-right:46px!important;box-sizing:border-box}
 .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:none;background:none;font-size:18px;cursor:pointer;opacity:.7;padding:0;line-height:1}
+.load-err{text-align:center;padding:34px 20px}.load-err b{display:block}.load-err span{display:block;font-size:13px;color:#555;margin:4px 0 14px}.load-err button{border:0;border-radius:12px;background:#BC3A72;color:#fff;font-weight:800;padding:11px 28px}
+:focus-visible{outline:3px solid #1B66C9;outline-offset:2px}
+button:active,.btn:active,.tab:active{opacity:.72}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -106,7 +110,7 @@ window.splashTimer = setTimeout(function() { splashProblem('The internet is slow
         <input type="email" id="emailInput" placeholder="Email" style="letter-spacing:0;margin-bottom:10px">
         <input type="password" id="passInput" placeholder="Password" style="letter-spacing:0">
         <button onclick="loginRider()">Login</button>
-        <div id="loginError" style="color:var(--primary);font-size:13px;margin-top:10px;font-weight:700"></div>
+        <div id="loginError" style="color:#BC3A72;font-size:13px;margin-top:10px;font-weight:700"></div>
     </div>
 </div>
 
@@ -124,8 +128,8 @@ window.splashTimer = setTimeout(function() { splashProblem('The internet is slow
 
     <!-- TABS -->
     <div class="tabs">
-        <div class="tab active" id="tab-deliveries" onclick="switchTab('deliveries')">🛵 Deliveries</div>
-        <div class="tab exchange-tab" id="tab-exchanges" onclick="switchTab('exchanges')">🔄 Exchanges <span class="exchange-badge" id="exBadge">0</span></div>
+        <div role="button" tabindex="0" class="tab active" id="tab-deliveries" onclick="switchTab('deliveries')">🛵 Deliveries</div>
+        <div role="button" tabindex="0" class="tab exchange-tab" id="tab-exchanges" onclick="switchTab('exchanges')">🔄 Exchanges <span class="exchange-badge" id="exBadge">0</span></div>
     </div>
 
     <div id="locStatus" style="display:none;padding:10px 14px;font-size:12px;font-weight:700;text-align:center;background:#e8f5e9;color:#1b5e20"></div>
@@ -134,7 +138,7 @@ window.splashTimer = setTimeout(function() { splashProblem('The internet is slow
         <h2>📍 Location is required</h2>
         <p>Turn on live location to see your deliveries. The customer will see you on the map.</p>
         <button onclick="startLocation()">Turn on location</button>
-        <div id="locError" style="color:var(--primary);font-size:13px;margin-top:10px;font-weight:700"></div>
+        <div id="locError" style="color:#BC3A72;font-size:13px;margin-top:10px;font-weight:700"></div>
     </div>
 
     <div class="container" id="ordersContainer" style="display:none">
@@ -145,10 +149,29 @@ window.splashTimer = setTimeout(function() { splashProblem('The internet is slow
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc, serverTimestamp, arrayUnion, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, query, where, onSnapshot as fsSnap, doc, updateDoc, serverTimestamp, arrayUnion, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e"};
 const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
+// Listener toot jaye to khud dobara judta hai: har baar doguna intezar + thoda random. Aakhir me bhi na jude to onErr.
+const SNAP_FINAL=['permission-denied','unauthenticated','failed-precondition','invalid-argument'];
+const backoff=n=>Math.min(20000,800*2**n)*(.6+Math.random()*.8);
+function onSnapshot(ref,cb,onErr){
+  let un=null,t=0,n=0,dead=false,got=false; const box=onErr&&onErr.box;
+  const go=()=>{ un=fsSnap(ref,s=>{
+      // internet band ho to Firestore khali list deta hai: use "kuch nahi hai" mat samjho
+      if(box&&!got&&s.metadata&&s.metadata.fromCache&&(s.docs?s.empty:!s.exists())){ onErr({code:'unavailable'}); return }
+      got=true; n=0; cb(s) },
+    e=>{ if(dead) return; if(SNAP_FINAL.includes(e&&e.code)||n>=6){ console.log('listen',e&&e.code); if(onErr) onErr(e); return } if(n===1&&box) onErr(e); t=setTimeout(go,backoff(n++)) }) };
+  go(); return ()=>{ dead=true; clearTimeout(t); if(un) un() };
+}
+async function retry(fn,times=2){ for(let n=0;;n++){ try{ return await fn() }catch(e){ if(n>=times||SNAP_FINAL.includes(e&&e.code)) throw e; await new Promise(r=>setTimeout(r,backoff(n))) } } }
+const loadErrHtml=call=>`<div class="load-err"><b>Could not load</b><span>Check your internet connection and try again.</span><button onclick="${call}">Try again</button></div>`;
+const loadErr=(id,call)=>{ const f=()=>{ const b=document.getElementById(id); if(b) b.innerHTML=loadErrHtml(call) }; f.box=1; return f };
+// Page ka ek hissa toote to baaki hisse chalte rahein
+function part(fn,...a){ try{ return fn(...a) }catch(e){ console.error(e);  } }
+// Text ko onclick="...('yahan')" me daalne ka surakshit tareeka
+const jsArg=v=>esc(String(v??'').replace(/[\\']/g,'\\$&').replace(/[\r\n\u2028\u2029]/g,' '));
 
 let currentRiderPhone = null;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -375,7 +398,7 @@ function listenOrders() {
         normalOrdersArr = snap.docs.map(d => ({ id: d.id, type: 'normal', ...clean(d.data()) }))
             .filter(o => !['Delivered', 'Cancelled'].includes(o.status) && o.status !== 'Pending' && (!o.returnStatus || o.returnStatus === 'Rejected'));
         renderCombinedOrders();
-    });
+    }, loadErr('ordersContainer', 'location.reload()'));
 
     const q2 = query(collection(db, 'pre_orders'), where('deliveryBoy.phone', '==', currentRiderPhone));
     unsubscribePreOrders = onSnapshot(q2, (snap) => {
@@ -390,7 +413,7 @@ function listenOrders() {
         preOrdersArr = snap.docs.map(d => ({ id: d.id, type: 'pre', ...clean(d.data()) }))
             .filter(o => !['Delivered', 'Cancelled', 'Pending', 'Priced'].includes(o.status));
         renderCombinedOrders();
-    });
+    }, loadErr('ordersContainer', 'location.reload()'));
 }
 
 // --- EXCHANGES / RETURNS ---
@@ -422,7 +445,7 @@ function listenExchanges() {
         }
         
         renderCombinedOrders();
-    });
+    }, loadErr('ordersContainer', 'location.reload()'));
 }
 
 function renderCombinedOrders() {
@@ -485,9 +508,9 @@ function renderCombinedOrders() {
             const item = o.items.find(i => i.productId === o.returnDetails.productId) || o.items[0];
             
             let exDetails = `
-                <div style="font-weight:900; color:var(--primary); margin-bottom:8px;">Return Item:</div>
+                <div style="font-weight:900; color:#BC3A72; margin-bottom:8px;">Return Item:</div>
                 <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
-                    <img src="${item.img}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;">
+                    <img alt="" src="${item.img}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;">
                     <div>
                         <div style="font-weight:bold; font-size:14px;">${item.name}</div>
                         <div style="font-size:12px; color:var(--text-dim);">Size: ${item.size || '-'} | Color: ${item.color || '-'}</div>
@@ -502,7 +525,7 @@ function renderCombinedOrders() {
 
             return `
             <div class="order-card exchange-card">
-                <div class="order-head"><div class="order-id">#${o.orderCode || o.id.slice(-8).toUpperCase()} <span style="background:#f39c12;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">EXCHANGE</span></div></div>
+                <div class="order-head"><div class="order-id">#${o.orderCode || o.id.slice(-8).toUpperCase()} <span style="background:#A84E07;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">EXCHANGE</span></div></div>
                 <div class="cust-name">${o.customerName || 'Customer'}</div>
                 <div class="cust-address">${o.building ? o.building + ', ' : ''}${o.address}${o.landmark ? `<br><b>Landmark:</b> ${o.landmark}` : ''}</div>
                 <div class="items-list">${exDetails}</div>
