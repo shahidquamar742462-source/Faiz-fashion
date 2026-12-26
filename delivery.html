@@ -204,7 +204,7 @@ onAuthStateChanged(auth, async (user) => {
     if (user && !user.isAnonymous) {
         try {
             const r = await getDoc(doc(db, 'riders', user.uid));
-            if (r.exists()) { currentRiderPhone = String(r.data().phone); return showDashboard(); }
+            if (r.exists()) { currentRiderPhone = String(r.data().phone); watchMe(user.uid); return showDashboard(); }
             loginErr('This account is not in the rider list.');
         } catch (e) {
             // Login hua rider: network problem par login screen mat dikhao
@@ -329,6 +329,7 @@ function logoutRider() {
         if(unsubscribeOrders) unsubscribeOrders();
         if(unsubscribePreOrders) unsubscribePreOrders();
         if(unsubscribeExchanges) unsubscribeExchanges();
+        if(unsubMe) unsubMe();
         stopWatch();
         const cleanup = Promise.race([Promise.all([removeAllLive(), deleteDoc(doc(db,'push_tokens',auth.currentUser.uid)).catch(()=>{})]), new Promise(r => setTimeout(r, 3000))]);
         cleanup.then(() => signOut(auth)).then(() => window.location.reload());
@@ -382,71 +383,64 @@ window.switchTab = function(tab) {
 }
 
 // --- NORMAL ORDERS & PRE-ORDERS ---
+const ACTIVE = ['Processing', 'Packed', 'Shipped', 'Out for Delivery'], RET_ACTIVE = ['Approved', 'Pickup Scheduled', 'Item Picked Up', 'Processing in Warehouse', 'Exchange Shipped'];
+const told = new Set(); // ek order ki khabar ek hi baar, status badalne par dobara nahi
+// Sirf chalu order mangte hain, status ke hisaab se alag-alag. Delivered hote hi order yahan se aur database ke access se hat jata hai.
+function listenMany(col, field, stField, statuses, cb) {
+    const parts = {}; let off = [];
+    off = statuses.map(st => onSnapshot(query(collection(db, col), where(field, '==', currentRiderPhone), where(stField, '==', st)), snap => {
+        parts[st] = snap.docs;
+        if (Object.keys(parts).length < statuses.length) return;
+        const seen = new Map(); statuses.forEach(s => parts[s].forEach(d => seen.set(d.id, d)));
+        cb([...seen.values()]);
+    }, loadErr('ordersContainer', 'location.reload()')));
+    return () => off.forEach(u => u());
+}
+function tell(d, ex) { const k = (ex ? 'x' : '') + d.id; if (!told.has(k)) { told.add(k); showNewOrderNotification(d.data(), ex); } }
 function listenOrders() {
     if (unsubscribeOrders) unsubscribeOrders();
     if (unsubscribePreOrders) unsubscribePreOrders();
-    
-    const q1 = query(collection(db, 'orders'), where('deliveryBoy.phone', '==', currentRiderPhone));
-    unsubscribeOrders = onSnapshot(q1, (snap) => {
-        snap.docChanges().forEach(change => {
-            if (change.type === "added") {
-                const newOrder = change.doc.data();
-                if (!['Delivered', 'Cancelled', 'Pending'].includes(newOrder.status)) {
-                    showNewOrderNotification(newOrder);
-                }
-            }
-        });
-        normalOrdersArr = snap.docs.map(d => ({ id: d.id, type: 'normal', ...clean(d.data()) }))
-            .filter(o => !['Delivered', 'Cancelled'].includes(o.status) && o.status !== 'Pending' && (!o.returnStatus || o.returnStatus === 'Rejected'));
+    unsubscribeOrders = listenMany('orders', 'deliveryBoy.phone', 'status', ACTIVE, docs => {
+        docs.forEach(d => tell(d));
+        normalOrdersArr = docs.map(d => ({ id: d.id, type: 'normal', ...clean(d.data()) })).filter(o => !o.returnStatus || o.returnStatus === 'Rejected');
         renderCombinedOrders();
-    }, loadErr('ordersContainer', 'location.reload()'));
-
-    const q2 = query(collection(db, 'pre_orders'), where('deliveryBoy.phone', '==', currentRiderPhone));
-    unsubscribePreOrders = onSnapshot(q2, (snap) => {
-        snap.docChanges().forEach(change => {
-            if (change.type === "added") {
-                const newOrder = change.doc.data();
-                if (!['Delivered', 'Cancelled', 'Pending', 'Priced'].includes(newOrder.status)) {
-                    showNewOrderNotification(newOrder);
-                }
-            }
-        });
-        preOrdersArr = snap.docs.map(d => ({ id: d.id, type: 'pre', ...clean(d.data()) }))
-            .filter(o => !['Delivered', 'Cancelled', 'Pending', 'Priced'].includes(o.status));
+    });
+    unsubscribePreOrders = listenMany('pre_orders', 'deliveryBoy.phone', 'status', ACTIVE, docs => {
+        docs.forEach(d => tell(d));
+        preOrdersArr = docs.map(d => ({ id: d.id, type: 'pre', ...clean(d.data()) }));
         renderCombinedOrders();
-    }, loadErr('ordersContainer', 'location.reload()'));
+    });
 }
 
 // --- EXCHANGES / RETURNS ---
 function listenExchanges() {
     if (unsubscribeExchanges) unsubscribeExchanges();
-    
-    // Wo orders jahan returnDeliveryBoy.phone rider ke phone se match kare
-    const q = query(collection(db, 'orders'), where('returnDeliveryBoy.phone', '==', currentRiderPhone));
-    unsubscribeExchanges = onSnapshot(q, (snap) => {
-        snap.docChanges().forEach(change => {
-            if (change.type === "added") {
-                const newEx = change.doc.data();
-                if (newEx.returnStatus && !['Completed', 'Rejected'].includes(newEx.returnStatus)) {
-                    showNewOrderNotification(newEx, true);
-                }
-            }
-        });
-        
-        exchangesArr = snap.docs.map(d => ({ id: d.id, type: 'exchange', ...clean(d.data()) }))
-            .filter(o => o.returnStatus && !['Completed', 'Rejected'].includes(o.returnStatus));
-            
-        // Update Badge
+    unsubscribeExchanges = listenMany('orders', 'returnDeliveryBoy.phone', 'returnStatus', RET_ACTIVE, docs => {
+        docs.forEach(d => tell(d, true));
+        exchangesArr = docs.map(d => ({ id: d.id, type: 'exchange', ...clean(d.data()) }));
         const badge = document.getElementById('exBadge');
-        if(exchangesArr.length > 0) {
-            badge.style.display = 'inline-block';
-            badge.innerText = exchangesArr.length;
-        } else {
-            badge.style.display = 'none';
-        }
-        
+        badge.style.display = exchangesArr.length ? 'inline-block' : 'none'; badge.innerText = exchangesArr.length;
         renderCombinedOrders();
-    }, loadErr('ordersContainer', 'location.reload()'));
+    });
+}
+
+// Admin ne hata diya to turant bahar
+let unsubMe = null;
+function watchMe(uid) {
+    if (unsubMe) unsubMe();
+    unsubMe = fsSnap(doc(db, 'riders', uid), s => {
+        if (s.metadata && s.metadata.fromCache) return;
+        if (!s.exists()) return kickedOut();
+        const p = String(s.data().phone); if (p !== currentRiderPhone) { currentRiderPhone = p; document.getElementById('riderPhoneDisplay').innerText = 'Rider: ' + p; listenOrders(); listenExchanges(); }
+    }, () => {});
+}
+async function kickedOut() {
+    [unsubscribeOrders, unsubscribePreOrders, unsubscribeExchanges, unsubMe].forEach(u => { if (u) u(); });
+    unsubscribeOrders = unsubscribePreOrders = unsubscribeExchanges = unsubMe = null;
+    stopWatch(); currentRiderPhone = null; normalOrdersArr = []; preOrdersArr = []; exchangesArr = []; document.getElementById('ordersContainer').innerHTML = '';
+    try { await signOut(auth); } catch (e) {}
+    document.getElementById('dashboardScreen').style.display = 'none'; document.getElementById('loginScreen').style.display = 'block';
+    loginErr('Your access has been removed by the shop.');
 }
 
 function renderCombinedOrders() {
