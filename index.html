@@ -1556,6 +1556,7 @@ button:active,[role=button]:active{opacity:.72}
 .nbell i{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;border:1.5px solid #fff;background:#CF3339;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;line-height:16px;text-align:center}.nbell i:empty{display:none}
 .pr{margin:0 -15px 22px}.pr-h{display:flex;align-items:center;gap:10px;padding:0 15px;margin-bottom:12px;font-size:18px;font-weight:900;color:var(--text)}.pr-h button{margin-left:auto;background:none;border:none;color:var(--pt);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;padding:6px 0}
 .pr-t{display:inline-flex;align-items:center;gap:4px;color:#A84E07;font-size:13px;font-weight:800}.pr-t .ico{width:14px;height:14px}
+.gh{flex:none;border-radius:16px;background:var(--card2);width:116px;height:116px}.gh.rc{width:80px;height:80px;border-radius:12px}.gh.fb{width:140px;height:120px;border-radius:8px}.more-err{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;font-weight:700;color:var(--pt);cursor:pointer}
 .pr-r{display:flex;gap:11px;overflow-x:auto;padding:0 15px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pr-r::-webkit-scrollbar{display:none}
 .mc{width:116px;flex:none;cursor:pointer;color:var(--text)}.mc-i{position:relative;margin-bottom:16px}.mc-i img{width:116px;height:116px;border-radius:16px;object-fit:cover;background:var(--card2);display:block}.mc.out img{opacity:.45}
 .mc-o{position:absolute;top:0;left:10px;background:#F2B61F;color:#3D2C00;font-size:10.5px;font-weight:800;border-radius:0 0 7px 7px;padding:3px 6px}
@@ -2800,7 +2801,13 @@ function initTheme(){
 }
 
 function addRecentlyViewed(id){let r=JSON.parse(localStorage.getItem('recentlyViewed')||'[]');r=r.filter(x=>x!==id);r.unshift(id);r=r.slice(0,10);localStorage.setItem('recentlyViewed',JSON.stringify(r))}
-function renderRecentlyViewed(){const r=JSON.parse(localStorage.getItem('recentlyViewed')||'[]');const s=document.getElementById('recentlyViewedSection');const g=document.getElementById('recentlyViewedGrid');const items=r.map(id=>categoriesCache.find(c=>c.id===id)).filter(Boolean).slice(0,8);if(items.length===0){s.style.display='none';return}s.style.display='block';g.innerHTML=items.map(c=>{const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:c.photoUrl;return`<div role="button" tabindex="0" class="recent-card" onclick="openProductDetails('${c.id}')"><img alt="" src="${optImg(img,200)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;">₹${getEffectivePrice(c)}</p></div>`}).join('')}
+function renderRecentlyViewed(){
+  let r=[]; try{ r=JSON.parse(localStorage.getItem('recentlyViewed')||'[]') }catch(e){}
+  const s=document.getElementById('recentlyViewedSection'), g=document.getElementById('recentlyViewedGrid'), k='recent', want=Math.max(4,lazyN[k]||0);
+  if(productsLoaded&&r.length) ensureProducts(r.slice(0,want));
+  const items=r.map(id=>categoriesCache.find(c=>c.id===id)).filter(Boolean); if(!items.length){ s.style.display='none'; return } s.style.display='block';
+  lazyRow(g,k,items,c=>`<div role="button" tabindex="0" class="recent-card" onclick="openProductDetails('${jsSafe(c.id)}')"><img alt="" src="${optImg(pImg(c),200)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;">₹${getEffectivePrice(c)}</p></div>`,{w:80,gap:12,first:4,cls:'rc',total:want<r.length?r.length:items.length,need:n=>ensureProducts(r.slice(0,n))});
+}
 function renderSettingsRecentlyViewed() {
   const grid = document.getElementById('settingsRecentGrid'); if(!grid) return;
   const r = JSON.parse(localStorage.getItem('recentlyViewed')||'[]');
@@ -2830,7 +2837,7 @@ function closeFilterScreen() {
 }
 
 function renderFilterScreen() {
-    const currentSearchProducts = categoriesCache.filter(c => c.name.toLowerCase().includes(searchQuery) || (c.description || '').toLowerCase().includes(searchQuery));
+    const currentSearchProducts = searchPool().filter(c => c.name.toLowerCase().includes(searchQuery) || (c.description || '').toLowerCase().includes(searchQuery));
     
     let maxPrice = 1000;
     if(currentSearchProducts.length > 0) {
@@ -2938,7 +2945,7 @@ function applyFilters() {
 }
 
 function updateApplyButtonText() {
-    let items = categoriesCache.filter(c => c.name.toLowerCase().includes(searchQuery) || (c.description || '').toLowerCase().includes(searchQuery));
+    let items = searchPool().filter(c => c.name.toLowerCase().includes(searchQuery) || (c.description || '').toLowerCase().includes(searchQuery));
     
     if(tempFilterBrand) items = items.filter(c => c.name.toLowerCase().startsWith(tempFilterBrand.toLowerCase()));
     if(tempFilterSize) items = items.filter(c => (c.sizes || []).includes(tempFilterSize));
@@ -2967,10 +2974,21 @@ function miniCard(c){
   const act=out?'<button class="mc-a" disabled>Out of stock</button>':it?`<div class="mc-a st" onclick="event.stopPropagation()"><button aria-label="Remove one" onclick="miniQty('${id}',-1)">−</button><span>${Number(it.qty)||1}</span><button aria-label="Add one more" onclick="miniQty('${id}',1)">+</button></div>`:`<button class="mc-a" aria-label="Add ${escapeHtml(c.name)}" onclick="event.stopPropagation();miniAdd('${id}')">${cartProductIds.has(c.id)?'IN CART':'ADD'}</button>`;
   return `<div role="button" tabindex="0" class="mc${out?' out':''}" onclick="openProductDetails('${id}')"><div class="mc-i"><img alt="" loading="lazy" decoding="async" src="${optImg(pImg(c),240)}">${off>0?`<span class="mc-o">${off}% OFF</span>`:''}${act}</div><div class="mc-p">₹${price}${mrp>price?`<s>₹${mrp}</s>`:''}</div><div class="mc-n">${escapeHtml(c.name)}</div></div>`;
 }
-const rowHtml={};
-function fillRow(id,items){
-  const el=document.getElementById(id); if(!el) return; el.style.display=items.length?'block':'none';
-  const h=items.map(miniCard).join(''); if(rowHtml[id]!==h){ rowHtml[id]=h; const r=el.querySelector('.pr-r'), x=r.scrollLeft; r.innerHTML=h; r.scrollLeft=x } // kuch badla ho tabhi dobara banao
+const rowHtml={}, ROW_MAX=21, lazyN={}, lazyJob={};
+// Side me slide hone wali patti: pehle thode, slide karne par agle 6. Baaki ki jagah khali khaana, photo nahi.
+function lazyRow(r,key,items,card,o){
+  const w=o.w, step=w+o.gap, vis=Math.ceil(((r.clientWidth||innerWidth)-40)/step);
+  const n=lazyN[key]=Math.max(lazyN[key]||0,o.first,Math.min(vis,12)), total=Math.max(items.length,o.total||0), show=Math.min(n,items.length), left=Math.max(0,Math.min(total,n+3)-show);
+  const h=items.slice(0,show).map(card).join('')+`<i class="gh ${o.cls||''}"></i>`.repeat(left);
+  if(rowHtml[key]!==h||!r.firstChild){ rowHtml[key]=h; const x=r.scrollLeft; r.innerHTML=h; r.scrollLeft=x } // kuch badla ho tabhi dobara banao
+  lazyJob[key]=()=>{ const k=lazyN[key]; if(r.scrollLeft<8||k>=total) return; if(r.scrollLeft+r.clientWidth>15+k*step-o.gap){ lazyN[key]=k+6; lazyRow(r,key,items,card,o); if(o.need) o.need(k+6) } };
+  if(!r.dataset.lz){ r.dataset.lz=1; r.addEventListener('scroll',()=>{ const f=lazyJob[r.dataset.k]; if(f) f() },{passive:true}) }
+  r.dataset.k=key;
+}
+function fillRow(id,items,more){
+  const el=document.getElementById(id); if(!el) return; el.style.display=items.length?'block':'none'; if(!items.length) return;
+  const open=more&&!catDone[more];
+  lazyRow(el.querySelector('.pr-r'),id,items,miniCard,{w:116,gap:11,first:3,total:open?Math.min(ROW_MAX,items.length+6):items.length,need:open?n=>{ if(items.length<Math.min(n,ROW_MAX)) moreOf(more,6) }:null});
 }
 let miniBusy=false;
 async function miniRun(f){ if(miniBusy) return; miniBusy=true; try{ await f() }catch(e){ alert('Could not update. Check your internet connection and try again.') } setTimeout(()=>{miniBusy=false},400) }
@@ -2989,12 +3007,13 @@ function renderDealsAndSuggested(){
   const show=mainCategory==='All'&&!searchQuery, ok=c=>pImg(c)&&(c.times||0)>0, of=c=>getDiscountPercent(c.originalPrice,getEffectivePrice(c));
   let seen=[]; try{ seen=JSON.parse(localStorage.getItem('recentlyViewed')||'[]') }catch(e){}
   const last=categoriesCache.find(c=>c.id===seen[0]);
-  let deals=last?categoriesCache.filter(c=>c.mainCategory===last.mainCategory&&!seen.includes(c.id)).slice(0,6):[];
-  if(deals.length<4) deals=categoriesCache.filter(c=>of(c)>0).sort((a,b)=>of(b)-of(a)).slice(0,6);
-  const g=k=>{ const a=categoriesCache.filter(c=>groupOf(c)===k&&ok(c)).slice(0,8); return a.length>1?a:[] };
-  fillRow('dailyRow',show?g('~Daily'):[]); fillRow('fashionRow',show?g('~Fashion'):[]);
+  let deals=last?categoriesCache.filter(c=>c.mainCategory===last.mainCategory&&!seen.includes(c.id)).slice(0,ROW_MAX):[];
+  if(deals.length<4) deals=categoriesCache.filter(c=>of(c)>0).sort((a,b)=>of(b)-of(a)).slice(0,ROW_MAX);
+  const g=(id,k)=>{ const a=show?categoriesCache.filter(c=>groupOf(c)===k&&ok(c)).slice(0,ROW_MAX):[]; fillRow(id,a.length>1?a:[],k);
+    if(show&&!isAdminUser&&productsLoaded&&a.length<3&&!catDone[k]&&(rowTry[k]||0)<2){ rowTry[k]=(rowTry[k]||0)+1; moreOf(k,6) } }; // patti me 3 bhi na hon to thode aur dekho
+  g('dailyRow','~Daily'); g('fashionRow','~Fashion');
   fillRow('dealsForYouSection',show?deals:[]);
-  fillRow('suggestedForYouSection',show?[...categoriesCache].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,6):[]);
+  fillRow('suggestedForYouSection',show?[...categoriesCache].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,ROW_MAX):[]);
 }
 function renderShopBar(){
   const b=document.getElementById('shopBar'); if(!b) return;
@@ -4100,7 +4119,7 @@ function openDeleteSheet(){
 }
 function closeDeleteSheet(){document.getElementById('deleteSheet').style.display='none'}
 
-Object.assign(window,{loadCustomerOrders,loadReviews,listenCategories,moreOrders,openBannerSlide,addrSheetBack,addOtherAddress,openGroup,miniAdd,miniQty,renderNotes,noteOrder,helpFrom,toggleHelpQr,contactCall,contactWa,profLogout,toggleOrdFind,openPreOrder,buyAgainOrder,toggleOd,toggleChkSave,toggleChkBill,toggleChkLoc,applyChkCoupon,clearPrePhoto,clearVoice,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
+Object.assign(window,{retryMore,loadCustomerOrders,loadReviews,listenCategories,moreOrders,openBannerSlide,addrSheetBack,addOtherAddress,openGroup,miniAdd,miniQty,renderNotes,noteOrder,helpFrom,toggleHelpQr,contactCall,contactWa,profLogout,toggleOrdFind,openPreOrder,buyAgainOrder,toggleOd,toggleChkSave,toggleChkBill,toggleChkLoc,applyChkCoupon,clearPrePhoto,clearVoice,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
 
 let frontBannerInterval = null;
 
@@ -4209,7 +4228,7 @@ function renderFlashSaleBanner(){
   const el=document.getElementById('flashSaleBanner');if(!el)return;
   if(flashSaleCountdownInterval){clearInterval(flashSaleCountdownInterval);flashSaleCountdownInterval=null}
   const list=categoriesCache.filter(c=>isFlashActive(c)), sale=saleEndMs();
-  fillRow('flashSaleBanner',mainCategory==='All'&&!searchQuery?list.sort((a,b)=>endMs(a)-endMs(b)).slice(0,10):[]);
+  fillRow('flashSaleBanner',mainCategory==='All'&&!searchQuery?list.sort((a,b)=>endMs(a)-endMs(b)).slice(0,ROW_MAX):[],'Flash');
   renderBannerCarousel();
   if(!list.length&&!sale) return;
   const earliest=list.length?Math.min(...list.map(endMs)):0;
@@ -4218,12 +4237,73 @@ function renderFlashSaleBanner(){
   flashSaleCountdownInterval=setInterval(()=>{ if((earliest&&Date.now()>=earliest)||(sale&&Date.now()>=sale)){ clearInterval(flashSaleCountdownInterval); flashSaleCountdownInterval=null; if(shopActive2()) renderShop(); else renderFlashSaleBanner(); return } if(shopActive2()) tickEnds() },1000);
 }
 // Flash sale wale products hamesha chahiye, chahe pehle page me na hon
-let unsubFlash=null, flashIds=new Set();
+let unsubFlash=null, flashIds=new Set(), flashLast=null, flashPaged=false;
+// Category ke agle products: sirf wahi category, poori dukaan nahi
+let catDone={}, catLast={}, catBusy={}, rowTry={}, offFeed=new Set(), moreBad=false, moreGen=0, nameDone=new Set();
+function putProducts(docs){ const have=new Map(categoriesCache.map((p,i)=>[p.id,i])); docs.forEach(d=>{ const p={id:d.id,...d.data()}, i=have.get(d.id); if(i>=0){ if(categoriesCache[i]._cached) p._cached=true; categoriesCache[i]=p } else { have.set(d.id,categoriesCache.length); offFeed.add(d.id); categoriesCache.push(p) } }) }
+const catsOf=k=>GROUPS[k]?[...new Set([...mainCatsList,...categoriesCache.map(c=>String(c.mainCategory||''))])].filter(c=>c&&groupOf({mainCategory:c})===k):[k];
+async function moreOf(key,n){
+  if(catBusy[key]||catDone[key]) return; catBusy[key]=true; const g=moreGen;
+  try{
+    const C=collection(db,'categories'), after=key==='Flash'?flashLast:catLast[key], tail=[...(after?[startAfter(after)]:[]),limit(n)]; let q=null;
+    if(key==='Flash') q=query(C,where('flashEnd','>',new Date()),orderBy('flashEnd'),...tail);
+    else { const c=catsOf(key).slice(0,30); if(c.length) q=query(C,c.length===1?where('mainCategory','==',c[0]):where('mainCategory','in',c),orderBy(documentId()),...tail) }
+    const docs=q?(await getDocs(q)):{docs:[]}; if(g!==moreGen) return;
+    if(!docs.docs.length&&docs.metadata&&docs.metadata.fromCache) throw new Error('offline');
+    if(docs.docs.length){ const l=docs.docs[docs.docs.length-1]; if(key==='Flash'){ flashLast=l; flashPaged=true } else catLast[key]=l }
+    if(docs.docs.length<n) catDone[key]=true; putProducts(docs.docs); moreBad=false;
+  }catch(e){ if(g!==moreGen) return; console.log('more',e); moreBad=true }
+  finally{ if(g===moreGen) catBusy[key]=false }
+  if(document.getElementById('screen-product-details').classList.contains('active')&&currentDetailProduct) loadRelatedProducts(currentDetailProduct.mainCategory,currentDetailProduct.id,1);
+  refreshProductViews();
+}
+// Search: naam jis shabd se shuru hota hai, seedha wahi products
+async function findByName(w){
+  const t=String(w||'').trim().slice(0,40), low=t.toLowerCase(); if(low.length<2||nameDone.has(low)) return; nameDone.add(low);
+  const v=[...new Set([t,low,low[0].toUpperCase()+low.slice(1),low.replace(/(^|\s)\S/g,x=>x.toUpperCase()),t.toUpperCase()])], g=moreGen;
+  try{ const r=await Promise.all(v.map(x=>getDocs(query(collection(db,'categories'),orderBy('name'),where('name','>=',x),where('name','<=',x+'\uf8ff'),limit(12))))); if(g===moreGen) putProducts(r.flatMap(s=>s.docs)) }catch(e){ nameDone.delete(low) }
+}
+// ---------- SEARCH LIST ----------
+// Saare products ke naam ek hi document me: search par 1 read, phir sirf dikhne wale products aate hain.
+// sMode: '' = abhi nahi mangi, 'wait', 'ok', 'off' = list nahi mili (tab purana tarika chalta hai)
+let sList=[], sMode='', sAt=0, sJob=null, sGone=new Set(), sAsk=new Set(), sBad=false;
+function loadSearchList(){
+  if(sJob) return sJob; if(sMode&&Date.now()-sAt<(sMode==='ok'?600000:60000)) return Promise.resolve();
+  if(!sMode) sMode='wait';
+  sJob=(async()=>{
+    try{ const d=await getDoc(doc(db,'search_index','all')), x=d.exists()?d.data():null; if(!x||x.off) throw new Error('no list');
+      sList=Object.entries(x.p||{}).map(([id,r])=>{ const a=JSON.parse(r); return {id,_ix:true,name:a[0],description:a[1],mainCategory:a[2],subCategory:a[3],originalPrice:a[4],discountPrice:a[5],flashPrice:a[6],flashEnd:a[7]?new Date(a[7]):null,sizes:a[8],colors:a[9],createdMs:a[10],times:1} });
+      sGone=new Set(); sMode='ok' }
+    catch(e){ console.log('search list',e); if(sMode!=='ok') sMode='off' }
+    sAt=Date.now(); sJob=null; if(searchQuery) renderShop();
+  })(); return sJob;
+}
+// Jo product poora aa chuka hai wahi, baaki ke liye list wala halka roop
+function searchPool(){ if(sMode!=='ok') return categoriesCache; const have=new Set(categoriesCache.map(c=>c.id)); return [...categoriesCache,...sList.filter(c=>!have.has(c.id)&&!sGone.has(c.id))] }
+// Sirf dikhne wale products poore mangwao
+async function fillSearch(items){
+  const ids=items.filter(c=>c._ix&&!sAsk.has(c.id)).map(c=>c.id); if(!ids.length||sBad) return; ids.forEach(i=>sAsk.add(i));
+  try{ for(let i=0;i<ids.length;i+=30){ const part=ids.slice(i,i+30), s=await getDocs(query(collection(db,'categories'),where(documentId(),'in',part))); if(s.metadata&&s.metadata.fromCache&&s.docs.length<part.length) throw new Error('offline'); putProducts(s.docs); const got=new Set(s.docs.map(d=>d.id)); part.forEach(x=>{ if(!got.has(x)) sGone.add(x) }) } }
+  catch(e){ console.log('search',e); sBad=true }
+  ids.forEach(i=>sAsk.delete(i)); if(searchQuery) renderShop();
+}
+const canMore=()=>searchQuery&&sMode!=='off'?sMode!=='ok':mainCategory==='Watchlist'?false:mainCategory==='All'?!!lastVisibleProduct:!catDone[mainCategory];
+// Jitne dikhane hain utne na hon tabhi server se agle mangwao
+function needMore(count){
+  if(searchQuery){ loadSearchList(); if(sMode!=='off') return }
+  const find=!!searchQuery, ranked=sortOrder!=='default'; // sabse sasta / mehnga sahi batane ke liye sab dekhna padta hai
+  if(!productsLoaded||isFetchingMore||moreBad||!canMore()||(count>=displayLimit&&!ranked)) return;
+  if(find&&!nameDone.has(searchQuery.trim())&&searchQuery.trim().length>1){ findByName(searchQuery).then(refreshProductViews); return }
+  if(mainCategory!=='All') return moreOf(mainCategory,find||ranked?30:count?6:12);
+  if(ranked) loadFullCatalog().then(refreshProductViews); else loadMoreCategories(find?30:6);
+}
+function retryMore(){ moreBad=false; sBad=false; renderShop() }
 function listenFlash(){
-  if(unsubFlash) unsubFlash(); flashIds=new Set();
-  unsubFlash=onSnapshot(query(collection(db,'categories'),where('flashEnd','>',new Date())),snap=>{
+  if(unsubFlash) unsubFlash(); flashIds=new Set(); flashLast=null; flashPaged=false;
+  unsubFlash=onSnapshot(query(collection(db,'categories'),where('flashEnd','>',new Date()),orderBy('flashEnd'),limit(12)),snap=>{
+    if(!flashPaged){ flashLast=snap.docs[snap.docs.length-1]||null; catDone.Flash=snap.docs.length<12 }
     const now=new Set(); let ch=false;
-    const put=d=>{ const p={id:d.id,...d.data()}, i=categoriesCache.findIndex(x=>x.id===d.id); if(i<0) categoriesCache.push(p); else categoriesCache[i]=p; ch=true };
+    const put=d=>{ const p={id:d.id,...d.data()}, i=categoriesCache.findIndex(x=>x.id===d.id); if(i<0){ offFeed.add(d.id); categoriesCache.push(p) } else categoriesCache[i]=p; ch=true };
     snap.docs.forEach(d=>{ now.add(d.id); put(d) });
     const gone=[...flashIds].filter(i=>!now.has(i)); flashIds=now;
     if(ch) refreshProductViews();
@@ -4237,7 +4317,7 @@ let moreStarted = false, shopFail = false;
 function listenCategories(){
   if(unsubCategories) unsubCategories();
   PAGE_SIZE = isAdminUser ? 20 : 12;
-  moreStarted = false; lastVisibleProduct = null; displayLimit = PAGE_SIZE; productsLoaded = false;
+  moreStarted = false; lastVisibleProduct = null; displayLimit = 6; productsLoaded = false; moreGen++; catDone={}; catLast={}; catBusy={}; rowTry={}; offFeed=new Set(); nameDone=new Set(); moreBad=false; isFetchingMore=false; catalogJob=null;
   categoriesCache = isAdminUser ? [] : readCatalog();
   if(categoriesCache.length){ productsLoaded = true; setTimeout(refreshProductViews,0); }
 
@@ -4247,7 +4327,7 @@ function listenCategories(){
   unsubCategories = onSnapshot(q, snap => {
     const first = snap.docs.map(d => ({id:d.id, ...d.data()}));
     const ids = new Set(first.map(p => p.id));
-    categoriesCache = [...first, ...categoriesCache.filter(p => !p._cached && !ids.has(p.id))];
+    categoriesCache = [...first, ...categoriesCache.filter(p => !p._cached && !ids.has(p.id))]; ids.forEach(i=>offFeed.delete(i));
     if(!moreStarted) lastVisibleProduct = snap.docs.length === PAGE_SIZE ? snap.docs[snap.docs.length - 1] : null;
     productsLoaded = true;
     saveCatalog(first);
@@ -4264,22 +4344,19 @@ function refreshProductViews(){
   part(renderFlashSaleBanner);
   if(document.getElementById('screen-cart').classList.contains('active')) renderCart();
 }
-async function loadMoreCategories() {
+async function loadMoreCategories(n=PAGE_SIZE) {
   if (!lastVisibleProduct || isFetchingMore) return;
   isFetchingMore = true; moreStarted = true;
-  try{ const sn=document.getElementById('infiniteScrollSentinel'); if(sn) sn.textContent='⏳ Loading...' }catch(e){}
   let ok = false;
   try {
-    const q = query(collection(db,'categories'), orderBy('createdAt','desc'), startAfter(lastVisibleProduct), limit(PAGE_SIZE));
-    const snap = await getDocs(q);
+    const q = query(collection(db,'categories'), orderBy('createdAt','desc'), startAfter(lastVisibleProduct), limit(n)), g0=moreGen;
+    const snap = await getDocs(q); if(g0!==moreGen) return; if(!snap.docs.length&&snap.metadata&&snap.metadata.fromCache) throw new Error('offline');
     const have = new Set(categoriesCache.map(p => p.id));
-    categoriesCache = [...categoriesCache, ...snap.docs.map(d => ({id:d.id, ...d.data()})).filter(p => !have.has(p.id))];
-    lastVisibleProduct = snap.docs.length === PAGE_SIZE ? snap.docs[snap.docs.length - 1] : null;
-    displayLimit += PAGE_SIZE;
+    categoriesCache = [...categoriesCache, ...snap.docs.map(d => ({id:d.id, ...d.data()})).filter(p => !have.has(p.id))]; snap.docs.forEach(d=>offFeed.delete(d.id));
+    lastVisibleProduct = snap.docs.length === n ? snap.docs[snap.docs.length - 1] : null;
     ok = true;
-  } catch(e) { console.log("Pagination error:", e); }
+  } catch(e) { console.log("Pagination error:", e); moreBad=true; ok=true; }
   isFetchingMore = false;
-  try{ const sn=document.getElementById('infiniteScrollSentinel'); if(sn) sn.textContent='' }catch(e){}
   if (ok) refreshProductViews();
 }
 async function ensureProducts(ids){
@@ -4290,7 +4367,7 @@ async function ensureProducts(ids){
     return productRequests.get(id);
   }));
   let added = false;
-  snaps.forEach(d => { if(d && d.exists() && !categoriesCache.some(p => p.id === d.id)){ categoriesCache.push({id:d.id, ...d.data()}); added = true; } });
+  snaps.forEach(d => { if(d && d.exists() && !categoriesCache.some(p => p.id === d.id)){ offFeed.add(d.id); categoriesCache.push({id:d.id, ...d.data()}); added = true; } });
   if(added) refreshProductViews();
 }
 
@@ -4810,13 +4887,13 @@ async function sendCustomerChatMsg(){if(guestGate())return;const inp=document.ge
 
 
 
-function setMainCategory(cat){ displayLimit=12; mainCategory=cat; markMainTab(); const y=window.scrollY-Math.max(0,shopHeadY()-128); renderShop(); window.scrollTo(0,y) }
+function setMainCategory(cat){ displayLimit=cat==='All'?6:12; moreBad=false; mainCategory=cat; markMainTab(); const y=window.scrollY-Math.max(0,shopHeadY()-128); renderShop(); window.scrollTo(0,y) }
 
  function openSearchPage() {
   document.getElementById('fullSearchPage').classList.add('active');
   document.getElementById('fullSearchInput').value = '';
   document.getElementById('bottomNav').style.display = 'none';
-  renderRecentSearchesHorizontal();
+  renderRecentSearchesHorizontal(); loadSearchList();
 }
 
 function closeSearchPage() {
@@ -4856,17 +4933,20 @@ function handleFullSearch(q) {
 
   searchTimeout = setTimeout(async () => {
       saveRecentSearch(q);
-      const find=()=>categoriesCache.filter(c => (c.name||'').toLowerCase().includes(q.trim().toLowerCase()) || (c.description||'').toLowerCase().includes(q.trim().toLowerCase()));
+      if(sMode!=='ok'){ if(!categoriesCache.some(c=>(c.name||'').toLowerCase().includes(q.trim().toLowerCase()))) body.innerHTML=skeletonList(); await loadSearchList(); if(document.getElementById('fullSearchInput').value!==q) return }
+      const find=()=>searchPool().filter(c => (c.name||'').toLowerCase().includes(q.trim().toLowerCase()) || (c.description||'').toLowerCase().includes(q.trim().toLowerCase()));
       let matches = find();
-      if(!matches.length && lastVisibleProduct){
-        body.innerHTML = skeletonList();
-        await loadFullCatalog();
-        if(document.getElementById('fullSearchInput').value!==q) return;
-        matches = find();
+      const still=()=>document.getElementById('fullSearchInput').value===q;
+      if(sMode==='ok'){ const ids=matches.slice(0,6).filter(c=>c._ix).map(c=>c.id); if(ids.length){ await ensureProducts(ids); if(!still()) return; ids.forEach(i=>{ if(!categoriesCache.some(c=>c.id===i)) sGone.add(i) }); matches=find() } }
+      else if(matches.length<10 && lastVisibleProduct){
+        if(!matches.length) body.innerHTML = skeletonList();
+        await findByName(q); if(!still()) return; matches = find();
+        while(!matches.length && lastVisibleProduct && !moreBad){ if(isFetchingMore) await new Promise(r=>setTimeout(r,150)); else await loadMoreCategories(30); if(!still()) return; matches = find(); } // milte hi ruk jao
+        if(!matches.length && moreBad){ moreBad=false; body.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-dim)">Could not search. Check your internet connection and try again.</div>'; return }
       }
       if(!matches.length) { body.innerHTML = notFoundHtml(q); return; }
 
-      body.innerHTML = matches.slice(0, 10).map(m => {
+      body.innerHTML = matches.slice(0, 6).map(m => {
         const img = (m.photoUrls && m.photoUrls.length > 0) ? m.photoUrls[0] : (m.photoUrl || 'logo.png');
         return `<div role="button" tabindex="0" class="suggest-item" onclick="selectFullSearch('${jsArg(m.name)}')">
                   <img alt="" src="${optImg(img, 150)}" loading="lazy" decoding="async">
@@ -4882,7 +4962,7 @@ function handleFullSearch(q) {
 let sfKind='',sfVal='',sfOpts=[];
 const SF_PRICE=[['0-500','₹0 - ₹500'],['500-1000','₹500 - ₹1000'],['1000-2000','₹1000 - ₹2000'],['2000-999999','₹2000+']];
 const SF_SORT=[['default','Newest first'],['low-high','Price: Low to High'],['high-low','Price: High to Low']];
-function sfProducts(){ return categoriesCache.filter(c=>(c.name||'').toLowerCase().includes(searchQuery)||(c.description||'').toLowerCase().includes(searchQuery)) }
+function sfProducts(){ return searchPool().filter(c=>(c.name||'').toLowerCase().includes(searchQuery)||(c.description||'').toLowerCase().includes(searchQuery)) }
 function sfValues(kind){
   const set=new Set(); sfProducts().forEach(c=>{
     if(kind==='brand'){ const b=(c.name||'').split(' ')[0]; if(b.length>2) set.add(b) }
@@ -5014,7 +5094,7 @@ function drawShop(){
   const filterBar = document.getElementById('searchFilterBar');
   if(filterBar) filterBar.style.display = isSearching ? 'block' : 'none';
   
-  let items=[...categoriesCache];
+  let items=mainCategory==='All'&&!searchQuery?categoriesCache.filter(c=>!offFeed.has(c.id)):[...(searchQuery?searchPool():categoriesCache)];
   if(mainCategory==='Watchlist')items=items.filter(c=>watchlistIds.has(c.id));
   else if(mainCategory==='Flash')items=items.filter(c=>isFlashActive(c));
   else if(GROUPS[mainCategory])items=items.filter(c=>groupOf(c)===mainCategory);
@@ -5044,33 +5124,38 @@ function drawShop(){
   if(filterInStock)items=items.filter(c=>(c.times||0)>0);
   if(filterMaxPrice!==null)items=items.filter(c=>getEffectivePrice(c)<=filterMaxPrice);
   
-  if(sortOrder==='low-high')items.sort((a,b)=>getEffectivePrice(a)-getEffectivePrice(b));else if(sortOrder==='high-low')items.sort((a,b)=>getEffectivePrice(b)-getEffectivePrice(a));else items.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-  
+  if(sortOrder==='low-high')items.sort((a,b)=>getEffectivePrice(a)-getEffectivePrice(b));else if(sortOrder==='high-low')items.sort((a,b)=>getEffectivePrice(b)-getEffectivePrice(a));else if(mainCategory==='All'&&!searchQuery) items.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)); // category me jis kram me aaye, naye neeche jude
+  const shopMore=!productsLoaded||canMore(); shopCount=items.length;
   if(items.length===0){
-      const waiting=!productsLoaded||!!lastVisibleProduct;
-      grid.innerHTML=shopFail?'':waiting?skeletonCards(4):isSearching?notFoundHtml(searchQuery):'<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)">No products found</div>';
+      const waiting=shopMore&&!moreBad;
+      grid.innerHTML=shopFail?'':moreBad?`<div style="grid-column:1/-1;text-align:center;padding:30px">${MORE_ERR}</div>`:waiting?skeletonCards(4):isSearching?notFoundHtml(searchQuery):'<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)">No products found</div>';
       const sentinel = document.getElementById('infiniteScrollSentinel');
       if(sentinel) sentinel.style.display='none';
-      if(lastVisibleProduct) loadMoreCategories();
+      needMore(0);
       return;
   }
   
   const itemsToDisplay = items.slice(0, displayLimit); 
   
+  if(isSearching) fillSearch(itemsToDisplay);
   grid.innerHTML = itemsToDisplay.map(c => {
+      if(c._ix) return sBad?'':skeletonCards(1);
       try { return getProductCardHTML(c); } catch(e) { console.log("Card error:", e); return ''; }
   }).join('');
 
   const sentinel = document.getElementById('infiniteScrollSentinel');
   if (sentinel) {
-      if (displayLimit < items.length || lastVisibleProduct) {
-          sentinel.style.display = 'block'; 
+      if (displayLimit < items.length || shopMore || (isSearching&&sBad)) {
+          sentinel.style.display = 'block'; sentinel.innerHTML=(moreBad&&displayLimit>=items.length)||(isSearching&&sBad)?MORE_ERR:items.length<displayLimit?'Loading...':'';
           setTimeout(setupInfiniteScroll, 100); 
       } else {
           sentinel.style.display = 'none'; 
       }
   }
+  needMore(items.length);
 }
+let shopCount=0;
+const MORE_ERR='<button class="more-err" onclick="retryMore()">Could not load more. Try again</button>';
   let scrollObserver = null;
 
 function setupInfiniteScroll() {
@@ -5079,11 +5164,10 @@ function setupInfiniteScroll() {
   if (scrollObserver) scrollObserver.disconnect();
 
   scrollObserver = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && !isFetchingMore && document.getElementById('screen-shop').classList.contains('active')) {
-          if (displayLimit < categoriesCache.length) { displayLimit += PAGE_SIZE; renderShop(); }
-          else loadMoreCategories();
+      if (entries[0].isIntersecting && !sAsk.size && !isFetchingMore && document.getElementById('screen-shop').classList.contains('active')) {
+          if (displayLimit < shopCount || (displayLimit === shopCount && canMore() && !moreBad)) { displayLimit += 6; renderShop(); } // agle 6
       }
-  }, { rootMargin: '700px' }); 
+  }, { rootMargin: '300px' }); 
 
   scrollObserver.observe(sentinel);
 }
@@ -5156,7 +5240,7 @@ function openProductDetails(id){
     bottomBar.innerHTML = `<button style="background:var(--card2);color:var(--text);border:1px solid var(--border)" onclick="addToCartDetails()">Add to Cart</button><button style="background:var(--grad-fk);color:#fff" onclick="buyNowDetails()">Buy Now</button>`;
   }
   
-  part(updateDetailLikeBtn);part(loadReviews,id);part(loadProductQA,id);part(loadRelatedProducts,c.mainCategory,id);part(loadFrequentlyBought,c);
+  part(updateDetailLikeBtn);part(loadReviews,id);part(loadProductQA,id);relN=6;delete lazyN.fbt;part(loadRelatedProducts,c.mainCategory,id);part(loadFrequentlyBought,c);
   part(updateSizeRecommendation,id);
   showScreen('product-details');
   if(enteringProduct && !backStack.includes(leaveProduct)) pushBack(leaveProduct);
@@ -5206,7 +5290,16 @@ function selectDetailColor(color) {
     textEl.textContent = color;
     textEl.style.color='var(--pt)';
 }
-function loadFrequentlyBought(product){const section=document.getElementById('fbtSection');const grid=document.getElementById('fbtGrid');if(!section||!grid)return;if(!product||!Array.isArray(product.boughtWith)||product.boughtWith.length===0){section.style.display='none';return}const items=product.boughtWith.map(id=>categoriesCache.find(c=>c.id===id)).filter(Boolean);if(items.length===0){section.style.display='none';return}section.style.display='block';grid.innerHTML=items.map(c=>{const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:(c.photoUrl||'');return`<div class="fbt-card"><img alt="" role="button" tabindex="0" loading="lazy" decoding="async" src="${optImg(img,300)}" onclick="openProductDetails('${c.id}')"><div class="fbt-card-info"><div class="fbt-card-name">${escapeHtml(c.name)}</div><div class="fbt-card-price">₹${getEffectivePrice(c)}</div><button class="fbt-add-btn" onclick="quickAddToCart('${c.id}')">+ Add</button></div></div>`}).join('')}
+async function loadFrequentlyBought(product){
+  const section=document.getElementById('fbtSection'), grid=document.getElementById('fbtGrid'); if(!section||!grid) return;
+  const ids=Array.isArray(product&&product.boughtWith)?product.boughtWith.filter(Boolean):[]; if(!ids.length){ section.style.display='none'; return }
+  const draw=async n=>{
+    await ensureProducts(ids.slice(0,n)); if(!currentDetailProduct||currentDetailProduct.id!==product.id) return;
+    const items=ids.map(id=>categoriesCache.find(c=>c.id===id)).filter(Boolean); section.style.display=items.length?'block':'none'; if(!items.length) return;
+    lazyRow(grid,'fbt',items,c=>`<div class="fbt-card"><img alt="" role="button" tabindex="0" loading="lazy" decoding="async" src="${optImg(pImg(c),300)}" onclick="openProductDetails('${jsSafe(c.id)}')"><div class="fbt-card-info"><div class="fbt-card-name">${escapeHtml(c.name)}</div><div class="fbt-card-price">₹${getEffectivePrice(c)}</div><button class="fbt-add-btn" onclick="quickAddToCart('${jsSafe(c.id)}')">+ Add</button></div></div>`,{w:140,gap:12,first:6,cls:'fb',total:n<ids.length?ids.length:items.length,need:draw});
+  };
+  section.style.display='none'; return draw(6);
+}
 async function quickAddToCart(pid){if(!isShopOpen)return alert('🛑 Shop closed');const p=categoriesCache.find(c=>c.id===pid);if(!p)return;if((p.times||0)<=0)return alert('Out of stock');const hv=(p.sizes||[]).length>0||(p.colors||[]).length>0;if(hv){openProductDetails(pid);return}await addProductToCart(pid,'','');showToast('✅ Added to cart!')}
 
 function openSizeGuide(){const url=document.getElementById('sizeGuideBtn').dataset.url;if(!url)return;document.getElementById('sizeGuideImg').src=url;document.getElementById('sizeGuideModal').style.display='flex'}
@@ -5908,7 +6001,17 @@ async function submitReview(){
   }
   hideLoading();
 }
-function loadRelatedProducts(cat,cid){const cur=categoriesCache.find(x=>x.id===cid);if(!cur)return;const scored=categoriesCache.filter(c=>c.id!==cid).map(c=>{let s=0;if(c.mainCategory===cat)s+=3;return{c,score:s}}).filter(x=>x.score>0).slice(0,10).map(x=>x.c);const grid=document.getElementById('relatedProducts');if(scored.length===0){grid.innerHTML='<div style="color:var(--text-dim);font-size:12px">No related</div>';return}grid.innerHTML=scored.map(c=>{const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:c.photoUrl;const pr=getEffectivePrice(c),off=getDiscountPercent(c.originalPrice,pr);return`<div role="button" tabindex="0" class="related-card" onclick="openProductDetails('${c.id}')"><img alt="" src="${optImg(img,300)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;padding-top:0">₹${pr}${c.originalPrice>pr?` <s style="color:var(--text-dim);font-weight:500;font-size:11px">₹${c.originalPrice}</s> <span style="color:var(--success);font-size:11px">${off}% off</span>`:''}</p></div>`}).join('')}
+let relN=6, relObs=null;
+// "Products for you": pehle 6, neeche aane par 6-6 (zyada se zyada 36)
+function loadRelatedProducts(cat,cid){
+  const grid=document.getElementById('relatedProducts'); if(!categoriesCache.some(x=>x.id===cid)) return;
+  const all=cat?categoriesCache.filter(c=>c.id!==cid&&c.mainCategory===cat):[], open=!!cat&&!catDone[cat]&&!moreBad;
+  if(all.length<relN&&open) moreOf(cat,6);
+  if(!all.length){ grid.innerHTML=open?skeletonCards(2):'<div style="color:var(--text-dim);font-size:12px">No related</div>'; return }
+  grid.innerHTML=all.slice(0,relN).map(c=>{ const pr=getEffectivePrice(c), off=getDiscountPercent(c.originalPrice,pr); return `<div role="button" tabindex="0" class="related-card" onclick="openProductDetails('${jsSafe(c.id)}')"><img alt="" src="${optImg(pImg(c),300)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;padding-top:0">₹${pr}${c.originalPrice>pr?` <s style="color:var(--text-dim);font-weight:500;font-size:11px">₹${c.originalPrice}</s> <span style="color:var(--success);font-size:11px">${off}% off</span>`:''}</p></div>` }).join('')+(all.length<relN&&open?skeletonCards(2):'');
+  if(relObs) relObs.disconnect();
+  if(relN<36&&relN<=all.length&&(all.length>relN||open)&&grid.lastElementChild){ relObs=new IntersectionObserver(e=>{ if(!e.some(x=>x.isIntersecting)||!document.getElementById('screen-product-details').classList.contains('active')) return; relObs.disconnect(); relN+=6; loadRelatedProducts(cat,cid) }); relObs.observe(grid.lastElementChild) }
+}
 
 function previewPrePhoto(e){const f=e.target.files[0];if(!f)return;currentPrePhotoFile=f;document.getElementById('prePhotoPreview').src=URL.createObjectURL(f);document.getElementById('prePhotoWrap').style.display='block';document.getElementById('prePhotoPlaceholder').textContent='Change photo'}
 function clearPrePhoto(){currentPrePhotoFile=null;document.getElementById('prePhoto').value='';document.getElementById('prePhotoWrap').style.display='none';document.getElementById('prePhotoPlaceholder').textContent='Add photo'}
@@ -6259,9 +6362,9 @@ async function loadFullCatalog(){
       moreStarted=true;
       const snap=await getDocs(query(collection(db,'categories'),orderBy('createdAt','desc'),startAfter(lastVisibleProduct)));
       const have=new Set(categoriesCache.map(p=>p.id));
-      categoriesCache=[...categoriesCache,...snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!have.has(p.id))];
+      categoriesCache=[...categoriesCache,...snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!have.has(p.id))]; snap.docs.forEach(d=>offFeed.delete(d.id));
       lastVisibleProduct=null;
-    }catch(e){console.log(e)}
+    }catch(e){console.log(e); moreBad=true}
     catalogJob=null;
   })();
   return catalogJob;
