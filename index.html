@@ -1531,6 +1531,30 @@ html body #screen-shop .banner-slide{min-width:100%;border-radius:18px;box-shado
 input:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none}
 button:active,[role=button]:active{opacity:.72}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* customer pages: ek jaisa saaf design */
+#ordersList,#myPreOrdersList{display:block}.qc,.ql{min-width:0;background:var(--card);border:1px solid var(--border);border-radius:16px;margin-bottom:12px}.qc{padding:14px}.ql{padding:2px 16px}
+.qrow{display:flex;align-items:center;gap:14px;width:100%;padding:13px 0;border:none;border-bottom:1px solid var(--border);background:none;color:var(--text);text-align:left;font-family:inherit;cursor:pointer;text-decoration:none}
+.ql>.qrow:last-child,.qrow.nb{border-bottom:none}.qi,.qtile .ico{color:var(--pt)}.qi .ico{width:22px;height:22px;display:block}.qt{flex:1;min-width:0}.qt b{display:block;font-size:15px;font-weight:700}.qt small{display:block;font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.35}
+.qa{color:var(--text-dim);font-size:20px;flex:none;line-height:1}.qrow.red b,.qrow.red .qi{color:#CF3339}
+.qtiles{display:flex;gap:8px;margin-bottom:12px}.qtile{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 2px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}.qtile .ico{width:25px;height:25px}
+.qbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:12px;background:var(--btn);color:#fff;font-size:15px;font-weight:800;line-height:1.2;font-family:inherit;padding:14px;cursor:pointer;text-decoration:none}.qbtn .ico{width:18px;height:18px}.qbtn:disabled{opacity:.6}
+.qout{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.2px solid var(--pt);border-radius:12px;background:var(--card);color:var(--pt);font-family:inherit;font-size:13px;font-weight:800;padding:11px 8px;cursor:pointer}.qout .ico{width:18px;height:18px}.qout.recording{background:#CF3339;border-color:#CF3339;color:#fff}
+.qlink{background:none;border:none;color:var(--pt);font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;padding:6px 0}
+.qf{display:flex;align-items:center;gap:12px}.qg{flex:1;min-width:0}.qs{color:var(--text-dim);font-size:13px;margin-top:2px;line-height:1.4}.q1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qimg{width:62px;height:62px;border-radius:12px;object-fit:cover;background:var(--card2);flex:none;display:grid;place-items:center;color:var(--pt)}.qimg .ico{width:28px;height:28px}
+.qbars{display:flex;gap:5px;margin:12px 0 6px}.qbars i{flex:1;height:6px;border-radius:3px;background:var(--border)}.qbars i.d{background:var(--success)}
+.qsec{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:900;margin:18px 0 8px;color:var(--text)}.qsec i{width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--card);font-size:13px;font-weight:800;font-style:normal;line-height:24px;text-align:center}.qsec small{font-weight:500;font-size:13px;color:var(--text-dim)}
+.qtag{display:inline-block;background:#FFF3CD;color:#6B4E00;font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px}
+.qin{width:100%;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;color:var(--text);font-family:inherit;font-size:15px;outline:none}.qin:focus{border-color:var(--pt)}.qlab{display:block;font-size:15px;font-weight:800;color:var(--text);margin-bottom:8px}
+.qav{width:54px;height:54px;border-radius:50%;background:rgba(236,123,165,.16);color:var(--pt);display:grid;place-items:center;font-size:24px;font-weight:900;flex:none}
+.qline{display:flex;justify-content:space-between;font-size:14px;padding:3px 0;color:var(--text)}.qline.g span:last-child{color:var(--success);font-weight:700}.qline.t{font-weight:900;border-top:1px solid var(--border);margin-top:6px;padding-top:8px}
+.qdot{width:42px;height:42px;border-radius:50%;background:rgba(23,130,74,.12);color:#17824A;display:grid;place-items:center;flex:none}.qdot .ico{width:19px;height:19px}
+#chkBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--border);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}#chkBar>div{max-width:420px;margin:0 auto}#screen-checkout{padding-bottom:140px}
+#screen-orders .qwrap,#screen-order-detail .qwrap,#screen-my-preorders .category-list{max-width:560px;margin:0 auto}
+#chkSave[hidden],#ordFind[hidden],#helpQr[hidden],#chkBill[hidden]{display:none}
+.filter-chip.qchip{padding:8px 14px;font-size:13px}.filter-chip.qchip.active{background:var(--btn)!important;color:#fff!important;border:none!important;box-shadow:none!important}
+#paymentOptions .payment-option{border-radius:16px}#paymentOptions .payment-option.selected{border:2px solid var(--pt);background:var(--card)}#paymentOptions input{accent-color:var(--pt)}
 </style>
 </head>
 <body class="light">
@@ -1799,69 +1823,23 @@ button:active,[role=button]:active{opacity:.72}
 
 <div id="screen-customer-settings" class="screen">
   <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>Profile</h2></div>
-  <div class="form-container" style="max-width: 500px;">
-    
-    
-    <div role="button" tabindex="0" onclick="openProfileDetails()" style="background: var(--card); padding: 15px; border-radius: 16px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid var(--border); cursor: pointer;">
-       <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--grad-fk); display: flex; align-items: center; justify-content: center; font-size: 30px; color: #fff;">👤</div>
-       <div style="flex: 1; overflow: hidden;">
-         <div style="font-size: 18px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="profileGreeting">Hey, User</div>
-         <div style="font-size: 12px; color: var(--text-dim); word-break: break-all;" id="custLoginId">Loading...</div>
-         <div style="font-size: 11px; color: var(--gold); font-weight: 700; margin-top:2px;" id="custLoginType">Loading...</div>
-       </div>
-       <div style="font-size:20px; color:var(--text-dim);">›</div>
+  <div class="form-container" style="max-width:500px">
+    <div role="button" tabindex="0" class="qc qf" onclick="openProfileDetails()" style="cursor:pointer">
+      <div class="qav" id="profAvatar">Q</div>
+      <div class="qg"><div class="q1" style="font-size:19px;font-weight:900" id="profileGreeting"></div><div class="qs q1" id="custLoginId" style="margin-top:1px"></div><div style="font-size:12px;font-weight:700" id="custLoginType"></div></div>
+      <span class="qlink">Edit</span>
     </div>
-
-    
-    <div class="ref-card">
-      <div class="mini-row" style="margin-bottom:6px">
-        <div id="tierBadgeDisplay"></div>
-        <button class="mini-btn" onclick="showTierInfo()">ℹ️ Benefits</button>
-      </div>
-      <div class="mini-row">
-        <div><small>Points</small><b style="color:var(--gold-dark)"><span id="userPointsDisplay">0</span> ⭐</b></div>
-        <div><small>Wallet</small><b style="color:var(--success)">₹<span id="userWalletDisplay">0</span></b></div>
-        <div><small>Referral code</small><div class="ref-code" id="userRefCodeDisplay">------</div></div>
-        <button class="mini-btn" onclick="shareReferralCode()">📤 Share</button>
-      </div>
-      <div id="refRewardNote" style="display:none;font-size:10px;color:var(--text-dim);margin-top:5px"></div>
+    <div class="qtiles"><button class="qtile" onclick="showScreen('orders')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>My Orders</span></button><button class="qtile" onclick="showScreen('watchlist')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg><span>Watchlist</span></button><button class="qtile" onclick="showScreen('addresses')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Addresses</span></button><button class="qtile" onclick="showScreen('help')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg><span>Help</span></button></div>
+    <div class="qc" style="background:linear-gradient(rgba(236,123,165,.08),rgba(236,123,165,.08)),var(--card);border-color:rgba(236,123,165,.35)">
+      <div class="qf"><div class="qg"><div class="qs">Wallet</div><b style="font-size:18px">₹<span id="userWalletDisplay">0</span></b></div><div class="qg"><div class="qs">Points</div><b style="font-size:18px" id="userPointsDisplay">0</b></div><button class="qbtn" style="width:auto;padding:11px 14px;font-size:13px" onclick="shareReferralCode()"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>Refer &amp; earn</button></div>
+      <div class="qs" style="margin-top:8px">Your referral code: <b style="color:var(--text)" id="userRefCodeDisplay">------</b></div>
+      <div id="refRewardNote" class="qs" style="display:none;font-size:12px"></div>
+      <div class="qf" style="margin-top:8px"><div class="qg" id="tierBadgeDisplay"></div><button class="qlink" style="font-size:13px" onclick="showTierInfo()">Benefits</button></div>
     </div>
-    <div class="follow-box" id="followBox" style="display:none"><h4>Follow us on</h4><span id="followLinks"></span></div>
-
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
-      <button onclick="showScreen('orders')" style="background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-        <span style="font-size: 24px;">📦</span>
-        <span style="font-size: 12px; font-weight: 800; color: var(--text);">Orders</span>
-      </button>
-      <button onclick="showScreen('watchlist')" style="background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-        <span style="font-size: 24px; color: #EC4899;">❤️</span>
-        <span style="font-size: 12px; font-weight: 800; color: var(--text);">Watchlist</span>
-      </button>
-    </div>
-
-    <div style="margin-bottom: 20px;">
-      <h3 style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 10px;">Recently Viewed</h3>
-      <div id="settingsRecentGrid" class="recent-grid" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px;"></div>
-    </div>
-
-    <div style="font-size:12px;font-weight:800;color:var(--text-dim);margin:4px 2px 8px;letter-spacing:.4px">ACCOUNT</div>
-    <button class="mrow" onclick="showScreen('addresses')"><span class="mi">📍</span><span class="mt"><b>Saved Addresses</b><small>Manage your delivery addresses</small></span><span class="mc">›</span></button>
-    <button class="mrow" onclick="showScreen('permissions')"><span class="mi">🔐</span><span class="mt"><b>Permissions</b><small>Notification, location, gallery</small></span><span class="mc">›</span></button>
-    <button class="mrow" onclick="showScreen('privacy-centre')"><span class="mi">🔒</span><span class="mt"><b>Privacy Centre</b><small>Policy, terms, delete account</small></span><span class="mc">›</span></button>
-    <button class="mrow" onclick="showScreen('devices')"><span class="mi">📱</span><span class="mt"><b>Manage Devices</b><small id="devRowSub">Where your account is logged in</small></span><span class="mc">›</span></button>
-    <button class="mrow" onclick="showScreen('help-bot')"><span class="mi">💬</span><span class="mt"><b>Help &amp; Support</b><small>Instant answers, or chat with an executive</small></span><span class="mc">›</span></button>
-    <button class="mrow" onclick="showScreen('contact')"><span class="mi">🎧</span><span class="mt"><b>Contact Us</b><small>Call, WhatsApp, Email</small></span><span class="mc">›</span></button>
-
-<div class="settings-section" style="margin-top: 20px; border: 1px solid var(--border); text-align: center;">
-      <h3 style="margin-bottom: 15px; color: var(--text);">💳 Pay via UPI / Scan QR</h3>
-      <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 15px;">Scan this QR code with GPay, PhonePe, Paytm or any UPI app.</p>
-      <div style="background: #fff; padding: 10px; border-radius: 12px; display: inline-block; margin-bottom: 15px; box-shadow: var(--shadow-sm);">
-        <img id="accountUpiQr" src="" alt="UPI QR Code" style="width: 200px; height: 200px; object-fit: contain;">
-      </div>
-      <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 15px;" id="accountUpiIdText"></div>
-      <a id="downloadQrBtn" href="" download="QUMO_UPI_QR.png" class="btn-small" style="text-decoration: none; display: inline-block; padding: 10px 15px; background: var(--card2); color: var(--text); border-radius: 8px; font-weight: 700;">⬇️ Download QR</a>
-    </div>
- </div>
+    <div id="recentBox" style="margin-bottom:6px"><div class="qsec" style="margin-top:4px">Recently viewed</div><div id="settingsRecentGrid" class="recent-grid" style="margin-bottom:4px"></div></div>
+    <div class="ql"><button class="qrow " onclick="showScreen('privacy-centre')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="qt"><b>Privacy &amp; security</b><small>Permissions, devices, delete account</small></span><span class="qa">›</span></button><button class="qrow " onclick="showScreen('about')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span><span class="qt"><b>About &amp; policies</b><small>About us, terms, privacy, cookies</small></span><span class="qa">›</span></button><button class="qrow" onclick="profLogout()"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="qt"><b id="profLogoutText">Logout</b></span><span class="qa">›</span></button></div>
+    <div class="follow-box" id="followBox" style="display:none"><h4>Follow us</h4><span id="followLinks"></span></div>
+</div>
 </div>
 
 
@@ -1885,10 +1863,6 @@ button:active,[role=button]:active{opacity:.72}
     <button class="btn-primary" onclick="saveProfileDetails()">Save Details</button>
     
     
-    <div style="margin-top:30px; padding-top:20px; border-top:1px solid var(--border);">
-      <button class="btn-primary" style="background:#dc2626; color:#fff; box-shadow:none;" onclick="handleLogout()">🚪 Logout</button>
-      
-    </div>
   </div>
 </div>
 
@@ -1914,12 +1888,6 @@ button:active,[role=button]:active{opacity:.72}
     <label for="shLandmark">Landmark (optional)</label><input type="text" id="shLandmark" placeholder="Nearby place" maxlength="100">
     <button class="as-save" onclick="saveSheetAddress()">Save address</button>
   </div>
-</div></div>
-
-<div class="sheet-bg" id="orderHelpSheet" onclick="if(event.target===this)this.style.display='none'"><div class="sheet">
-  <h3><span>Help</span><button class="x" onclick="document.getElementById('orderHelpSheet').style.display='none'">✕</button></h3>
-  <button class="mrow" id="ohInvoice"><span class="mi">🧾</span><span class="mt"><b>Download Invoice</b><small>PDF file</small></span><span class="mc">›</span></button>
-  <button class="mrow" onclick="document.getElementById('orderHelpSheet').style.display='none';openCustomerChat()"><span class="mi">💬</span><span class="mt"><b>Chat with us</b><small>Talk to our support team</small></span><span class="mc">›</span></button>
 </div></div>
 
 <div class="sheet-bg" id="sfSheet" onclick="if(event.target===this)closeSf()"><div class="sheet">
@@ -1952,7 +1920,7 @@ button:active,[role=button]:active{opacity:.72}
 </div></div>
 
 <div id="screen-help-bot" class="screen">
-  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>🤖 Help Assistant</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('help')">←</button><h2>🤖 Help Assistant</h2></div>
   <div class="chat-container">
     <div class="chat-messages" id="helpMessages"></div>
     <div class="chat-input-row">
@@ -1963,7 +1931,7 @@ button:active,[role=button]:active{opacity:.72}
 </div>
 
 <div id="screen-customer-chat" class="screen">
-  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>💬 Support Chat</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('help')">←</button><h2>💬 Support Chat</h2></div>
   <div class="chat-container">
     <div class="chat-messages" id="customerChatMessages"></div>
     <div class="chat-input-row">
@@ -1973,10 +1941,27 @@ button:active,[role=button]:active{opacity:.72}
   </div>
 </div>
 
-<div id="screen-contact" class="screen">
-  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Contact Us</h2></div>
-  <div class="form-container">
-    <button class="btn-primary" style="background:var(--card2);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;gap:15px;margin-bottom:15px;padding:15px;text-align:left" onclick="contactEmail()"><span style="font-size:24px">✉️</span><div><div style="font-size:16px;font-weight:800">Email Us</div></div></button>
+<div id="screen-help" class="screen">
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Help</h2></div>
+  <div class="form-container" style="max-width:500px">
+    <form onsubmit="event.preventDefault();helpFrom(document.getElementById('helpAsk').value)" class="qf" style="gap:8px;margin-bottom:18px"><input type="text" class="qin qg" id="helpAsk" maxlength="200" placeholder="Type your question" enterkeyhint="send"><button class="qbtn" style="width:auto;padding:14px 18px">Ask</button></form>
+    <div class="qlab">Common questions</div>
+    <div class="ql"><button class="qrow " onclick="helpFrom('Where is my order?')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.3 9 5.2"/><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><span class="qt"><b>Where is my order?</b></span><span class="qa">›</span></button><button class="qrow " onclick="helpFrom('How to return an item')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span class="qt"><b>Return or exchange</b></span><span class="qa">›</span></button><button class="qrow " onclick="helpFrom('Payment status')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="qt"><b>Payment problem</b></span><span class="qa">›</span></button><button class="qrow " onclick="helpFrom('How to cancel an order')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg></span><span class="qt"><b>Cancel my order</b></span><span class="qa">›</span></button><button class="qrow " onclick="helpFrom('What is the delivery charge')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.7a1 1 0 0 0-.2-.6l-3.3-4.3a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span class="qt"><b>Delivery charge</b></span><span class="qa">›</span></button></div>
+    <div class="qlab" style="margin-top:18px">Talk to us</div>
+    <button class="qbtn" style="margin-bottom:12px" onclick="openCustomerChat()"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat with our team</button>
+    <div class="qtiles"><button class="qtile" onclick="contactCall()"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>Call</span></button><button class="qtile" onclick="contactWa()"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>WhatsApp</span></button><button class="qtile" onclick="contactEmail()"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Email</span></button></div>
+    <div class="ql" id="helpQrBox">
+      <button class="qrow nb" onclick="toggleHelpQr()" id="helpQrBtn" aria-expanded="false"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="qt"><b>Shop UPI QR</b><small>Pay with GPay, PhonePe, Paytm or any UPI app</small></span><span class="qa">⌄</span></button>
+      <div id="helpQr" hidden style="text-align:center;padding-bottom:16px"><div style="background:#fff;padding:10px;border-radius:12px;display:inline-block"><img id="accountUpiQr" alt="UPI QR Code" style="width:180px;height:180px;object-fit:contain;display:block"></div><div style="font-size:15px;font-weight:800;margin:8px 0" id="accountUpiIdText"></div><a id="downloadQrBtn" href="" download="QUMO_UPI_QR.png" target="_blank" rel="noopener" class="qlink" style="text-decoration:none">Download QR</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-about" class="screen">
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>About &amp; policies</h2></div>
+  <div class="form-container" style="max-width:500px">
+    <div class="ql"><a class="qrow "  href="terms.html" target="_blank" rel="noopener"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span><span class="qt"><b>Terms &amp; Conditions</b></span><span class="qa">›</span></a><a class="qrow "  href="privacy.html" target="_blank" rel="noopener"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="qt"><b>Privacy Policy</b></span><span class="qa">›</span></a><a class="qrow "  href="Cookies.html" target="_blank" rel="noopener"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="qt"><b>Cookies Policy</b></span><span class="qa">›</span></a></div>
+    <div class="qc" style="font-size:14px;line-height:1.6"><b style="font-size:18px;color:var(--pt)">Everything You Need, All in One Place.</b><p style="margin-top:8px">From fashion and beauty to groceries, stationery and everyday essentials, QUMO brings everything you need together in one place.</p><p style="margin-top:12px"><b>Business address</b><br>High School Chowk, Jokihat, Araria, Bihar, India.</p><p style="margin-top:12px"><b>Office hours</b><br>Monday to Thursday, Saturday and Sunday: 9:00 AM to 7:00 PM<br>Friday: Closed</p></div>
   </div>
 </div>
 
@@ -2056,7 +2041,7 @@ button:active,[role=button]:active{opacity:.72}
 
 
 <div id="screen-order-detail" class="screen">
-  <div class="header"><button class="back-btn" onclick="goBack('orders')">←</button><h2>Order Details</h2><button class="help-pill" onclick="openOrderHelp()">❔ Help</button></div>
+  <div class="header"><button class="back-btn" onclick="goBack('orders')">←</button><h2>Order details</h2></div>
   <div id="orderDetailContent"><div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
 </div>
 
@@ -2146,53 +2131,27 @@ button:active,[role=button]:active{opacity:.72}
   </div>
 </div>
 
-<div id="screen-preorder" class="screen" style="padding-bottom:100px">
-  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>Custom Pre-Order</h2></div>
+<div id="screen-preorder" class="screen" style="padding-bottom:110px">
+  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>Pre-Order</h2></div>
   <div class="form-container">
-    <button onclick="showScreen('my-preorders')" style="width:100%;margin-bottom:18px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:14px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer">📋 View My Pre-Orders</button>
-    <div class="input-group"><label>Product Description</label><textarea id="preDesc" rows="3" maxlength="1000"></textarea></div>
-    <div class="input-group"><label>Approx Budget (₹)</label><input type="number" id="preBudget"></div>
-    <div class="input-group"><label>Photo (Optional)</label><div role="button" tabindex="0" class="photo-upload" onclick="document.getElementById('prePhoto').click()"><input type="file" id="prePhoto" accept="image/*" hidden onchange="previewPrePhoto(event)"><img alt="" id="prePhotoPreview" style="max-width:100%;max-height:100px;border-radius:8px;display:none;margin:0 auto"><div id="prePhotoPlaceholder">📷 Upload photo</div></div></div>
-    <div class="input-group"><label>Voice Note</label><button class="voice-btn" id="voiceRecordBtn" onclick="toggleVoiceRecord()">🎤 Start Recording</button><audio id="voicePlayback" controls style="display:none;width:100%;margin-top:10px"></audio></div>
-    <div class="input-group" id="preSavedAddressGroup" style="display:none">
-      <label>Saved Address</label>
-      <select id="preSavedAddress" onchange="fillPreSavedAddress(this.value)">
-        <option value="">-- Select --</option>
-      </select>
-    </div>
-    <div class="input-group"><label>Full Name</label><input type="text" id="preName" placeholder="Your Name"></div>
-    <div class="input-group"><label>Phone</label><input type="tel" id="prePhone" maxlength="10" placeholder="10-digit mobile number"></div>
-    <div class="input-group"><label>Building / House No.</label><input type="text" id="preBuilding" placeholder="Building name"></div>
-    <div class="input-group"><label>Address</label><textarea id="preAddress" rows="2" placeholder="From your current location" readonly style="opacity:.8"></textarea>
-      <button type="button" class="btn-small" style="width:100%;margin-top:8px" onclick="preLocateAddress()">📍 Fill address from current location</button></div>
-    
-    <div class="input-group" id="prePincodeGroup" style="position:relative">
-      <label>Pincode (Auto-suggest Area)</label>
-      <input type="text" id="prePincode" maxlength="6" placeholder="From your location" readonly style="opacity:.8" autocomplete="off">
-      <div class="autocomplete-box" id="prePincodeSuggestions"></div>
-    </div>
-    <div class="input-group"><label>Landmark / Area</label><input type="text" id="preLandmark" placeholder="Auto-filled from pincode"></div>
-    
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
-      <input type="checkbox" id="preSaveAddress" style="width:20px;height:20px;accent-color:var(--text)">
-      <label for="preSaveAddress" style="font-size:14px;color:var(--text-dim)">Save this address</label>
-    </div>
-    
-    <div class="input-group" style="background:rgba(212,175,55,0.1);border:1px dashed var(--gold);padding:12px;border-radius:8px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><div style="font-size:13px;font-weight:700;color:var(--gold-dark)">📍 Share Location</div><div style="font-size:11px;color:var(--text-dim)" id="preLocStatus">Not shared</div></div>
-        <button class="btn-small" style="flex:0;background:var(--gold);color:#000;padding:6px 12px" onclick="requestPreOrderLocation()">Share</button>
-      </div>
-    </div>
-    
-    <button class="btn-primary" id="btnSubmitPreOrder" onclick="submitPreOrder(this)">Submit Pre-Order</button>
+    <div class="qs" style="font-size:15px;margin:0 0 16px">Can't find something? Tell us, we will find it.</div>
+    <label class="qlab" for="preDesc">What do you need?</label>
+    <textarea id="preDesc" class="qin" rows="4" maxlength="1000" placeholder="Example: blue shirt, size L"></textarea>
+    <div class="qf" style="margin:12px 0"><button class="qout" id="prePhotoBtn" onclick="document.getElementById('prePhoto').click()"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><span id="prePhotoPlaceholder">Add photo</span></button><button class="qout" id="voiceRecordBtn" onclick="toggleVoiceRecord()">🎤 Speak</button></div>
+    <input type="file" id="prePhoto" accept="image/*" hidden onchange="previewPrePhoto(event)">
+    <div id="prePhotoWrap" style="display:none;position:relative;width:110px;margin-bottom:12px"><img alt="Your photo" id="prePhotoPreview" style="width:110px;height:110px;object-fit:cover;border-radius:12px;display:block"><button onclick="clearPrePhoto()" aria-label="Remove photo" style="position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:none;background:#CF3339;color:#fff;font-weight:900;cursor:pointer">✕</button></div>
+    <div id="voiceWrap" style="display:none;margin-bottom:12px" class="qf"><audio id="voicePlayback" controls class="qg" style="height:44px"></audio><button class="qlink" onclick="clearVoice()">Remove</button></div>
+    <label class="qlab" for="preBudget" style="margin-top:18px">Your budget (₹)</label>
+    <input type="number" id="preBudget" class="qin" min="0" inputmode="numeric" placeholder="Example: 800" style="margin-bottom:18px">
+    <div class="qlab">Deliver to</div>
+    <div class="qc"><div role="button" tabindex="0" class="qf" id="preAddrCard" onclick="openAddrSheet()" style="cursor:pointer"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><div class="qg" id="preAddrCardText" style="font-size:13px;line-height:1.45">Add your delivery address</div><span class="qlink" id="preAddrCardBtn">Add</span></div></div>
+    <button class="qbtn" id="btnSubmitPreOrder" style="margin-top:4px;font-size:16px;padding:15px" onclick="submitPreOrder(this)">Send request</button>
+    <div style="text-align:center;margin-top:14px"><button class="qlink" onclick="showScreen('my-preorders')">See my pre-orders</button></div>
   </div>
 </div>
 
 <div id="screen-my-preorders" class="screen" style="padding-bottom:100px">
-  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>My Orders</h2></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="navSwap('orders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:#fff;color:#222">Normal Order</button><button onclick="navSwap('my-preorders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:var(--btn);color:#fff">Pre Order</button></div>
-  <input type="search" id="ordSearchP" placeholder="🔍 Search orders (name / code / status)" oninput="onOrdSearch(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px">
+  <div class="header"><button class="back-btn" onclick="goBack('orders')">←</button><h2 id="preTitle">My pre-orders</h2></div>
   <div id="myPreOrdersList" class="category-list"><div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
 </div>
 
@@ -2250,11 +2209,10 @@ button:active,[role=button]:active{opacity:.72}
 </div>
 
 <div id="screen-privacy-centre" class="screen">
-  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Privacy Centre</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Privacy &amp; security</h2></div>
   <div class="form-container">
-    <a class="mrow" href="privacy.html" target="_blank" style="text-decoration:none"><span class="mi">🔒</span><span class="mt"><b>Privacy Policy</b></span><span class="mc">›</span></a>
-    <a class="mrow" href="terms.html" target="_blank" style="text-decoration:none"><span class="mi">📝</span><span class="mt"><b>Terms &amp; Conditions</b></span><span class="mc">›</span></a>
-    <button class="mrow danger" onclick="openDeleteSheet()"><span class="mi">🗑️</span><span class="mt"><b>Delete Account</b><small>Your profile, cart, wishlist and addresses will be removed</small></span><span class="mc">›</span></button>
+    <div class="ql"><button class="qrow " onclick="showScreen('permissions')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="qt"><b>Permissions</b><small>Notifications, location, gallery</small></span><span class="qa">›</span></button><button class="qrow " onclick="showScreen('devices')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span><span class="qt"><b>Manage devices</b><small id="devRowSub">Where your account is logged in</small></span><span class="qa">›</span></button></div>
+    <div class="ql"><a class="qrow "  href="privacy.html" target="_blank" rel="noopener"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="qt"><b>Privacy Policy</b></span><span class="qa">›</span></a><a class="qrow "  href="terms.html" target="_blank" rel="noopener"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span><span class="qt"><b>Terms &amp; Conditions</b></span><span class="qa">›</span></a><button class="qrow red" onclick="openDeleteSheet()" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span class="qt"><b>Delete account</b><small>Your profile, cart, wishlist and addresses will be removed</small></span><span class="qa">›</span></button></div>
   </div>
 </div>
 
@@ -2269,7 +2227,8 @@ button:active,[role=button]:active{opacity:.72}
 <div id="screen-checkout" class="screen">
   <div class="header"><button class="back-btn" onclick="goBack('cart')">←</button><h2>Checkout</h2></div>
   <div class="form-container">
-    <button type="button" class="addr-card" id="chkAddrCard" onclick="openAddrSheet()"><span class="ac-t" id="chkAddrCardText">Choose delivery address</span><span class="ac-c" id="chkAddrCardBtn">Add</span></button>
+    <div class="qsec" style="margin-top:0"><i>1</i>Deliver to</div>
+    <div class="qc"><div role="button" tabindex="0" class="qf" id="chkAddrCard" onclick="openAddrSheet()" style="cursor:pointer"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><div class="qg" id="chkAddrCardText" style="font-size:13px;line-height:1.45">Add your delivery address</div><span class="qlink" id="chkAddrCardBtn">Add</span></div><div class="qf" id="chkLocRow" style="margin-top:12px;padding-top:8px;border-top:1px solid var(--border)"><span class="qs qg" id="checkoutLocStatus"></span><button class="qlink" style="font-size:13px" id="chkLocBtn" onclick="toggleChkLoc()">Do not share</button></div></div>
     <div id="chkHiddenForm" style="display:none">
     <div class="input-group" id="savedAddressGroup" style="display:none"><label>Saved Address</label><select id="chkSavedAddress" onchange="fillSavedAddress(this.value)"><option value="">-- Select --</option></select></div>
     <div class="input-group"><label>Full Name</label><input type="text" id="chkName"></div>
@@ -2284,45 +2243,36 @@ button:active,[role=button]:active{opacity:.72}
     <div class="input-group"><label>Landmark / Area</label><input type="text" id="chkLandmark" placeholder="Auto-filled from pincode"></div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px"><input type="checkbox" id="chkSaveAddress" style="width:20px;height:20px;accent-color:var(--text)"><label for="chkSaveAddress" style="font-size:14px;color:var(--text-dim)">Save this address</label></div>
     </div>
-    <div class="input-group" style="background:rgba(212,175,55,0.1);border:1px dashed var(--gold);padding:12px;border-radius:8px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><div style="font-size:13px;font-weight:700;color:var(--gold-dark)">📍 Share Location</div><div style="font-size:11px;color:var(--text-dim)" id="checkoutLocStatus">Not shared</div></div>
-        <button class="btn-small" style="flex:0;background:var(--gold);color:#000;padding:6px 12px" onclick="requestCheckoutLocation()">Share</button>
-        <button class="btn-small" style="flex:0;padding:6px 10px;margin-left:6px" onclick="removeCheckoutLocation()">Don't share</button>
+
+    <div class="qsec"><i>2</i>How will you pay?</div>
+    <div id="paymentOptions"></div>
+    <div class="qsec"><i>3</i>Save money <small>(optional)</small></div>
+    <div class="qc">
+      <div role="button" tabindex="0" class="qf" style="cursor:pointer" onclick="toggleChkSave()" aria-controls="chkSave"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><div class="qg"><b style="font-size:15px">Coupon, points or wallet</b><div class="qs" id="chkSaveNote"></div></div><span class="qlink" id="chkSaveBtn">Apply</span></div>
+      <div id="chkSave" hidden style="margin-top:14px">
+        <div class="qf" style="gap:8px"><input type="text" class="qin qg" id="chkCoupon" placeholder="Coupon code" autocapitalize="characters"><button class="qbtn" style="width:auto;padding:14px 18px" onclick="applyChkCoupon()">Apply</button></div>
+        <div id="walletRedeemGroup" style="display:none"><div class="qs" style="margin:14px 0 6px">Wallet balance: ₹<span id="chkWalletBalance">0</span></div><div class="qf" style="gap:8px"><input type="number" class="qin qg" id="chkWalletAmount" placeholder="Wallet amount (₹)" min="0" oninput="calculateWalletRedemption()"><button class="qbtn" style="width:auto;padding:14px 18px" onclick="useMaxWallet()">Max</button></div></div>
+        <div id="pointsRedeemGroup" style="display:none"><div class="qs" style="margin:14px 0 6px"><span id="chkPointBalance">0</span> points (1 point = ₹1, up to 50% of the bill)</div><div class="qf" style="gap:8px"><input type="number" class="qin qg" id="chkRedeemPoints" placeholder="Points to use" min="0" oninput="calculateRedemption()"><button class="qbtn" style="width:auto;padding:14px 18px" onclick="useMaxPoints()">Max</button></div></div>
       </div>
     </div>
-    <div class="input-group" id="pointsRedeemGroup" style="display:none">
-      <label>⭐ Redeem Points (Balance: <span id="chkPointBalance">0</span>)</label>
-      <div style="display:flex;gap:8px"><input type="number" id="chkRedeemPoints" placeholder="0" min="0" oninput="calculateRedemption()" style="flex:1"><button class="btn-small" style="flex:0;padding:10px 15px" onclick="useMaxPoints()">Max</button></div>
-    </div>
-    <div class="input-group" id="walletRedeemGroup" style="display:none">
-      <label>💰 Use Wallet (₹<span id="chkWalletBalance">0</span>)</label>
-      <div style="display:flex;gap:8px"><input type="number" id="chkWalletAmount" placeholder="0" min="0" oninput="calculateWalletRedemption()" style="flex:1"><button class="btn-small" style="flex:0;padding:10px 15px;background:var(--success);color:#000;font-weight:800" onclick="useMaxWallet()">Max</button></div>
-    </div>
-    <div class="input-group" id="paymentGroup">
-      <label>💳 Payment Method</label>
-      <div id="paymentOptions"></div>
-
-</div>
-    <div class="cart-summary"><div class="summary-row total"><span>Final Amount</span><span id="chkTotal">₹0</span></div></div>
-    <div class="deliver-to" id="chkDeliverTo"></div>
-    <button class="btn-wa" id="btnPlaceOrder" onclick="submitOrder()">Place Order</button>
-    <div id="chkError" class="error-msg"></div>
   </div>
+  <div id="chkBar"><div><div id="chkError" class="error-msg"></div><div id="chkBill" hidden style="margin-bottom:10px"></div><div class="qf" style="gap:16px"><div role="button" tabindex="0" class="qg" style="cursor:pointer" onclick="toggleChkBill()"><b style="font-size:22px;display:block" id="chkTotal">₹0</b><span class="qlink" style="font-size:12.5px;padding:0" id="chkBillBtn">Price details</span></div><button class="qbtn" style="width:200px;font-size:16px" id="btnPlaceOrder" onclick="submitOrder()">Place Order</button></div></div></div>
 </div>
 
 <div id="screen-orders" class="screen" style="padding-bottom:100px">
-  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>My Orders</h2></div>
+  <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>My Orders</h2><button class="back-btn" onclick="toggleOrdFind()" aria-label="Search orders"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></div>
+  <div class="qwrap">
   <div id="ordersAdsCarousel" style="display:none;position:relative;border-radius:12px;overflow:hidden;margin-bottom:15px;height:140px;background:var(--card2)"></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="navSwap('orders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:var(--btn);color:#fff">Normal Order</button><button onclick="navSwap('my-preorders')" style="flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid var(--primary);background:#fff;color:#222">Pre Order</button></div>
-  <input type="search" id="ordSearchN" placeholder="🔍 Search orders (name / code / status)" oninput="onOrdSearch(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;margin-bottom:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px">
-  <div style="display:flex;gap:8px;margin-bottom:15px;overflow-x:auto">
-    <div role="button" tabindex="0" class="filter-chip active" id="filterAll" onclick="setOrderFilter('all')">All</div>
-    <div role="button" tabindex="0" class="filter-chip" id="filterActive" onclick="setOrderFilter('active')">Active</div>
-    <div role="button" tabindex="0" class="filter-chip" id="filterDelivered" onclick="setOrderFilter('delivered')">Delivered</div>
-    <div role="button" tabindex="0" class="filter-chip" id="filterCancelled" onclick="setOrderFilter('cancelled')">Cancelled</div>
+  <div id="ordFind" hidden><input type="search" id="ordSearchN" class="qin" style="margin-bottom:12px" placeholder="Product name or order number" oninput="onOrdSearch(this.value)"></div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none">
+    <div role="button" tabindex="0" class="filter-chip qchip active" id="filterAll" onclick="setOrderFilter('all')">All</div>
+    <div role="button" tabindex="0" class="filter-chip qchip" id="filterActive" onclick="setOrderFilter('active')">On the way</div>
+    <div role="button" tabindex="0" class="filter-chip qchip" id="filterDelivered" onclick="setOrderFilter('delivered')">Delivered</div>
+    <div role="button" tabindex="0" class="filter-chip qchip" id="filterPre" onclick="setOrderFilter('pre')">Pre-orders</div>
+    <div role="button" tabindex="0" class="filter-chip qchip" id="filterCancelled" onclick="setOrderFilter('cancelled')">Cancelled</div>
   </div>
   <div id="ordersList" class="category-list"><div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
+  </div>
 </div>
 
 <div id="printArea" style="display:none"></div>
@@ -2548,13 +2498,15 @@ window.track=track;
   }catch(e){}
 })();
 let _errN=0; const _errSeen=new Set();
+// Error se pehle kaunsa button daba tha: sirf function ka naam, koi text ya number nahi
+let lastTap=''; document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[onclick]'); if(b) lastTap=((b.getAttribute('onclick')||'').match(/[A-Za-z_]\w*(?=\()/)||[''])[0].slice(0,40) },true);
 function logAppError(msg,src){
   try{
     if(!auth.currentUser||auth.currentUser.isAnonymous||_errN>=5) return;
     const scrub=x=>String(x||'').replace(/[^\s@]+@[^\s@]+/g,'[email]').replace(/\d{4,}/g,'#');
     msg=scrub(msg).slice(0,300); if(!msg||_errSeen.has(msg)) return; _errSeen.add(msg); _errN++;
     const el=document.querySelector('.screen.active'), id=auth.currentUser.uid+'_'+Math.floor(Date.now()/86400000)+'_'+Math.floor(Math.random()*20);
-    setDoc(doc(db,'app_errors',id),{uid:auth.currentUser.uid,msg:msg,src:String(src||'').slice(0,200),screen:el?el.id.slice(0,40):'',ua:String(navigator.userAgent||'').slice(0,150),date:serverTimestamp()}).catch(()=>{});
+    setDoc(doc(db,'app_errors',id),{uid:auth.currentUser.uid,msg:msg,src:('Website | '+scrub(src)+(lastTap?' | after '+lastTap:'')).slice(0,200),screen:el?el.id.slice(0,40):'',ua:String(navigator.userAgent||'').slice(0,150),date:serverTimestamp()}).catch(()=>{});
   }catch(e){}
 }
 window.addEventListener('error',e=>logAppError(e.message,(e.filename||'')+':'+(e.lineno||'')));
@@ -2803,7 +2755,8 @@ function renderSettingsRecentlyViewed() {
   const grid = document.getElementById('settingsRecentGrid'); if(!grid) return;
   const r = JSON.parse(localStorage.getItem('recentlyViewed')||'[]');
   const items = r.map(id=>categoriesCache.find(c=>c.id===id)).filter(Boolean).slice(0, 8);
-  if(items.length === 0) { grid.innerHTML = '<div style="font-size:13px; color:var(--text-dim);">No recently viewed items.</div>'; return; }
+  document.getElementById('recentBox').style.display=items.length?'block':'none';
+  if(items.length === 0) { grid.innerHTML = ''; return; }
   grid.innerHTML = items.map(c=>{ const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:c.photoUrl;
     return `<div role="button" tabindex="0" class="recent-card" style="min-width: 100px;" onclick="openProductDetails('${c.id}')"><img alt="" loading="lazy" decoding="async" src="${optImg(img,200)}" style="width:100px; height:100px; object-fit:cover; border-radius:10px;"><p style="font-size:12px; font-weight:700; margin-top:5px; color:var(--text);">${escapeHtml(c.name)}</p><p style="color:var(--text); font-size:12px; font-weight:800;">₹${getEffectivePrice(c)}</p></div>`;
   }).join('');
@@ -3019,7 +2972,7 @@ function renderNewArrivalsAndHot(){
     else { hotSec.style.display = 'block'; hotGrid.innerHTML = hotItems.map(c => { const img = (c.photoUrls && c.photoUrls.length > 0) ? c.photoUrls[0] : c.photoUrl; return `<div role="button" tabindex="0" class="recent-card" onclick="openProductDetails('${c.id}')"><img alt="" src="${optImg(img,200)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;">₹${getEffectivePrice(c)} 🔥${c.views||0}</p></div>`; }).join(''); }
   }
 }
-const CN_SCREENS=new Set(['shop','filters','watchlist','customer-settings','profile-details','help-bot','customer-chat','contact','product-details','order-detail','preorder','my-preorders','cart','addresses','checkout','orders','permissions','language','privacy-centre','devices']);
+const CN_SCREENS=new Set(['shop','filters','watchlist','customer-settings','profile-details','help','about','help-bot','customer-chat','product-details','order-detail','preorder','my-preorders','cart','addresses','checkout','orders','permissions','language','privacy-centre','devices']);
 let navNoPush=false, navIgnore=0;
 // Peeche jaane par page wahin khulta hai jahan chhoda tha
 const scrollAt={}; let goingBack=false; try{ history.scrollRestoration='manual' }catch(e){}
@@ -3072,8 +3025,10 @@ const nav = document.getElementById('bottomNav');
   if(name==='shop'){[renderShop,renderRecentlyViewed,renderNewArrivalsAndHot,renderDealsAndSuggested,checkSpinWheel,checkFirstOrderBonus].forEach(x=>part(x))}
   if(name==='cart'){renderCart();}
   if(name==='orders'){loadCustomerOrders();updateRewardsDisplay();renderAdsCarousel()}
-  if(name==='preorder'){ loadPreSavedAddresses().then(()=>useSelectedAddress('pre')); }
+  if(name==='preorder') useSelectedAddress('pre');
+  if(name==='help'){ document.getElementById('helpAsk').value=''; document.getElementById('helpQrBox').style.display=upiId?'block':'none' }
   if(name==='help-bot')startHelpBot();
+  if(name!=='my-preorders') preOnly='';
   if(name==='customer-settings'){renderPermissions();applyLanguage();updateDevCount()}
   if(name==='shop')loadAddressBook();
   setTimeout(()=>{try{renderTrackBar()}catch(e){}},50);
@@ -3085,14 +3040,14 @@ const nav = document.getElementById('bottomNav');
   if(name==='watchlist'){renderWatchlistGrid()}
   
   if(name==='customer-settings'){
-    renderAccountUPI();
     updateGlobalLocStatus();
     const user = auth.currentUser;
     if(user){
       const typeEl = document.getElementById('custLoginType'); const idEl = document.getElementById('custLoginId'); const greetEl = document.getElementById('profileGreeting');
-      if(user.isAnonymous){ typeEl.textContent = 'Guest User'; typeEl.style.color = '#f39c12'; idEl.textContent = currentUid; if(greetEl) greetEl.textContent = "Hey, Guest"; }
-      else { typeEl.textContent = 'Google Account'; typeEl.style.color = 'var(--success)'; idEl.textContent = user.email; if(greetEl) greetEl.textContent = "Hey, " + (user.displayName || user.email.split('@')[0]); }
+      if(user.isAnonymous){ typeEl.textContent = 'Guest User'; typeEl.style.color = '#f39c12'; idEl.textContent = 'Log in or sign up to order'; if(greetEl) greetEl.textContent = "Guest"; }
+      else { typeEl.textContent = 'Google Account'; typeEl.style.color = 'var(--success)'; idEl.textContent = user.email; if(greetEl) greetEl.textContent = (user.displayName || user.email.split('@')[0]); }
     }
+    if(user){ document.getElementById('profAvatar').textContent=(user.isAnonymous?'G':(user.displayName||user.email||'Q')[0]).toUpperCase(); document.getElementById('profLogoutText').textContent=user.isAnonymous?'Login / Signup':'Logout' }
     renderSettingsRecentlyViewed(); updateRewardsDisplay(); applyLanguage();
   }
   
@@ -3248,37 +3203,20 @@ async function saveProfileDetails() {
     hideLoading();
 }
 
-async function getSizeRecommendation(productId){
-  if(!currentUid) return null;
-  try{
-    const ordersSnap = await getDocs(query(collection(db,'orders'), where('userId','==',currentUid)));
-    const sizes = [];
-    ordersSnap.forEach(d => {
-      const o = d.data();
-      if(o.status === 'Delivered'){ o.items?.forEach(i => { if(i.productId === productId && i.size) sizes.push(i.size); }); }
-    });
-    if(sizes.length > 0){
-      const counts = {}; sizes.forEach(s => counts[s] = (counts[s]||0) + 1);
-      return Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
-    }
-  }catch(e){}
-  return null;
+// Customer ke purane orders ek hi baar padhte hain, har product par nahi
+let myOrdersP=null;
+function myOrdersOnce(){
+  if(allOrdersCache.length) return Promise.resolve(allOrdersCache);
+  return myOrdersP=myOrdersP||getDocs(query(collection(db,'orders'),where('userId','==',currentUid))).then(s=>s.docs.map(d=>d.data())).catch(()=>{ myOrdersP=null; return [] });
 }
-
 async function updateSizeRecommendation(productId){
-  const hint = document.getElementById('sizeRecommendationHint');
-  if(!hint) return;
-  if(!currentUid){ hint.style.display='none'; return; }
-  const rec = await getSizeRecommendation(productId);
-  if(rec){
-    const sizeSel = document.getElementById('detailSize');
-    const sizeExists = Array.from(sizeSel.options).some(o => o.value === rec);
-    if(sizeExists){
-      hint.style.display = 'block';
-      hint.innerHTML = `📏 <b>For you: ${rec}</b> — suggested from your past orders`;
-      if(!sizeSel.value) sizeSel.value = rec;
-    } else { hint.style.display = 'none'; }
-  } else { hint.style.display = 'none'; }
+  const hint=document.getElementById('sizeRecommendationHint'); if(!hint) return; hint.style.display='none';
+  const p=currentDetailProduct, sizes=(p&&p.sizes)||[]; if(!currentUid||auth.currentUser?.isAnonymous||!sizes.length) return;
+  const n={}; (await myOrdersOnce()).forEach(o=>{ if(o.status==='Delivered') (o.items||[]).forEach(i=>{ if(i.productId===productId&&i.size) n[i.size]=(n[i.size]||0)+1 }) });
+  if(!currentDetailProduct||currentDetailProduct.id!==productId) return; // tab tak doosra product khul gaya
+  const rec=Object.keys(n).filter(s=>sizes.includes(s)).sort((a,b)=>n[b]-n[a])[0]; if(!rec) return;
+  hint.innerHTML=`📏 <b>For you: ${escapeHtml(rec)}</b>. You bought this size before.`; hint.style.display='block';
+  if(!selectedDetailSize) selectDetailSize(rec);
 }
 
 let pincodeTimer = null;
@@ -3374,7 +3312,8 @@ async function trackCartAdd(productId){ try{ await updateDoc(doc(db,'categories'
 
 onAuthStateChanged(auth,async(user)=>{
   window.__booted=true;
-  [unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
+  allMyPreOrdersCache=[]; ordLoaded=false;
+  [unsubOrdPre,unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
   unsubSettle.forEach(u=>u());unsubSettle=[];
   try{ if(unsubDev){unsubDev();unsubDev=null} devWatchUid='' }catch(e){}
   try{stopTrackBar()}catch(e){}
@@ -3851,7 +3790,6 @@ async function togglePermission(k){
   }
   const on=!permAllowed(k); setPerm(k,on);
   if(k==='location'&&!on){
-    window.preOrderLat=window.preOrderLng=null;
     if(confirm('Also remove the location you already shared? (from your saved location and active orders)')) await removeSharedLocation();
   }
 }
@@ -3872,10 +3810,7 @@ async function removeSharedLocation(){
   }catch(e){alert('Error: '+friendlyErr(e))}
   hideLoading();
 }
-function removeCheckoutLocation(){
-  window.skipOrderLocation=true;
-  const el=document.getElementById('checkoutLocStatus');el.textContent='Location will not be shared with this order';el.style.color='var(--text-dim)';
-}
+function removeCheckoutLocation(){ window.skipOrderLocation=true; updateCheckoutLocStatus() }
 document.addEventListener('click',e=>{
   const t=e.target;
   if(t&&t.type==='file'&&(t.id==='prePhoto'||t.id==='revPhotos')&&!permAllowed('gallery')){
@@ -3964,13 +3899,6 @@ async function geoAddress(){
   try{await setDoc(doc(db,'users',currentUid),{savedLatitude:lat,savedLongitude:lng},{merge:true})}catch(e){}
   return {address,pincode,latitude:lat,longitude:lng};
 }
-async function preLocateAddress(){
-  const g=await geoAddress(); if(!g)return;
-  document.getElementById('preAddress').value=g.address;
-  document.getElementById('prePincode').value=g.pincode;
-  window.preOrderLat=g.latitude;window.preOrderLng=g.longitude;
-  showToast('📍 Address filled from your location');
-}
 async function useCurrentLocationAddress(){
   const g=await geoAddress(); if(!g){ if(addrProfileMode&&!editAddrId) closeAddrSheet(); return }
   const formOpen=document.getElementById('sheetAddrForm').style.display==='block';
@@ -4004,25 +3932,23 @@ async function useSelectedAddress(prefix){
   if(a){
     const map={Name:a.name,Phone:a.phone,Building:a.building,Address:a.address,Landmark:a.landmark,Pincode:a.pincode};
     for(const k in map){const el=document.getElementById(prefix+k);if(el)el.value=map[k]||''}
-    const sel=document.getElementById(prefix==='chk'?'chkSavedAddress':'preSavedAddress');
+    const sel=prefix==='chk'?document.getElementById('chkSavedAddress'):null;
     const n=savedAddressesCache.findIndex(x=>x.id===a.id); if(sel&&n>=0)sel.value=String(n);
   }
-  if(prefix==='chk') updateDeliverTo();
+  updateDeliverTo();
 }
 function withPin(a,pin){ return pin&&!a.includes(pin)?a+' - '+pin:a; }
 function deliverText(d){ return d&&d.address?`📦 Deliver to: ${d.name||d.customerName||''} (${d.phone||''})\n${[d.building,d.address,d.landmark,d.pincode].filter(Boolean).join(', ')}`:'📦 No delivery address yet'; }
 function showPayAddress(id,d){ const el=document.getElementById(id); if(!el)return; el.style.whiteSpace='pre-line'; el.textContent=deliverText(d); }
 function addrHasGeo(a){return !!a&&typeof a.latitude==='number'&&typeof a.longitude==='number'&&/^\d{6}$/.test(a.pincode||'')}
 function addrUsable(a){return addrHasGeo(a)||(!!a&&a.manual===true&&!!String(a.address||'').trim()&&/^\d{6}$/.test(a.pincode||''))}
-function renderChkAddrCard(){
-  const a=selectedAddress(),t=document.getElementById('chkAddrCardText'),b=document.getElementById('chkAddrCardBtn'); if(!t)return;
-  if(!a){t.innerHTML='<b>No delivery address</b><br>Add your delivery address';b.textContent='Add';return}
-  t.innerHTML='<b>'+escapeHtml(a.name||'')+'</b> · '+escapeHtml(a.phone||'')+'<br>'+escapeHtml(addressLine(a))+(addrUsable(a)?'':'<br><span style="color:#e74c3c;font-weight:700">Update the location</span>');
+function renderChkAddrCard(){ ['chk','pre'].forEach(p=>{
+  const a=selectedAddress(),t=document.getElementById(p+'AddrCardText'),b=document.getElementById(p+'AddrCardBtn'); if(!t)return;
+  if(!a){t.innerHTML='<b style="font-size:15px">Add delivery address</b>';b.textContent='Add';return}
+  t.innerHTML='<b style="font-size:15px">'+escapeHtml(a.name||'')+' · '+escapeHtml(a.phone||'')+'</b><div class="qs" style="margin-top:1px">'+escapeHtml(addressLine(a))+'</div>'+(addrUsable(a)?'':'<div style="color:#CF3339;font-weight:700">Update the location</div>');
   b.textContent='Change';
-}
+}) }
 function updateDeliverTo(){ try{renderChkAddrCard()}catch(e){} try{updateCheckoutLocStatus()}catch(e){}
-  const v=k=>document.getElementById('chk'+k)?.value.trim()||'';
-  showPayAddress('chkDeliverTo',{name:v('Name'),phone:v('Phone'),building:v('Building'),address:v('Address'),landmark:v('Landmark'),pincode:v('Pincode')});
 }
 document.getElementById('screen-checkout')?.addEventListener('input',updateDeliverTo);
 
@@ -4041,8 +3967,12 @@ function helpSay(text,who,buttons){
   box.scrollTop=box.scrollHeight;
 }
 const helpTopics=()=>[['📦 Where is my order?',()=>askHelp('Where is my order?')],['💳 Payment',()=>askHelp('Payment status')],['❌ Cancel',()=>askHelp('How to cancel an order')],['🔄 Return',()=>askHelp('How to return an item')],['🚚 Delivery charge',()=>askHelp('What is the delivery charge')],['🙋 Executive',talkToExecutive]];
+let helpFirst='';
+function helpFrom(q){ q=String(q||'').trim(); if(!q) return; helpFirst=q; showScreen('help-bot') }
+function toggleHelpQr(){ const b=document.getElementById('helpQr'); b.hidden=!b.hidden; document.getElementById('helpQrBtn').setAttribute('aria-expanded',String(!b.hidden)); if(!b.hidden) renderAccountUPI() }
 function startHelpBot(){
-  document.getElementById('helpMessages').innerHTML='';helpLastQuestion='';
+  document.getElementById('helpMessages').innerHTML='';helpLastQuestion='';helpMiss=0;
+  if(helpFirst){ const q=helpFirst; helpFirst=''; askHelp(q); return }
   helpSay('Hello! I am QUMO\'s automatic assistant. Choose a topic below or type your question.','admin',helpTopics());
 }
 function talkToExecutive(){
@@ -4069,30 +3999,30 @@ async function helpAnswer(q){
   if(/thank|shukriya|dhanyawad|thanks|thx/.test(t)) return 'You\'re welcome! Let me know if you need anything else. 😊';
   if(/executive|insaan|human|agent|support se|baat karni|baat karna/.test(t)){ helpMiss=9; return 'Sure! Use the button below to message a customer executive directly.'; }
   if(/kharab|damage|toota|tuta|galat (product|item|saman)|wrong (product|item)|fraud|dhokha|scam|complaint|shikayat/.test(t)){ helpMiss=9; return 'Sorry to hear that. A customer executive can help you best with this. Use the button below to send a message, and include the order name or a photo.'; }
-  if(/cancel/.test(t)) return 'Open the order in Profile > Orders. If you see a "Cancel" button, cancel it there. Orders that are already Shipped or Delivered cannot be cancelled.';
-  if(/return|exchange|wapas|replace/.test(t)) return 'Open the delivered order in Profile > Orders. If the product allows return/exchange, the button is there. The policy is written on each product page.';
-  if(/pre.?order|pre order|custom|mangwa|manga/.test(t)) return 'Pre-Order: open the "Pre-Order" tab → describe what you need, add a photo or voice note (max 3 min) if you like, then fill your budget and address. The admin sends a price, and the order moves ahead once you confirm it. See the status in Profile > Orders > Pre Order.';
+  if(/cancel/.test(t)) return 'Open the order in Profile > My Orders. If you see a "Cancel" button, cancel it there. Orders that are already Shipped or Delivered cannot be cancelled.';
+  if(/return|exchange|wapas|replace/.test(t)) return 'Open the delivered order in Profile > My Orders. If the product allows return/exchange, the button is there. The policy is written on each product page.';
+  if(/pre.?order|pre order|custom|mangwa|manga/.test(t)) return 'Pre-Order: open the "Pre-Order" tab → describe what you need, add a photo or voice note (max 3 min) if you like, then fill your budget and address. The admin sends a price, and the order moves ahead once you confirm it. See the status in Profile > My Orders.';
   if(/charge|fee|shipping|delivery.*(paise|price|rate)|delivery charge/.test(t)) return `The delivery charge is ₹${deliveryCharge}. Orders of ₹${freeDeliveryAbove} or more get free delivery.${codFee?` Cash on Delivery charge: ₹${codFee}.`:''} Platform and handling fees are shown in your cart.`;
   if(/wallet|point|coin|tier|reward/.test(t)) return `You have ₹${Math.round(userWallet)} in your wallet and ${userPoints} points. You earn points after delivery and can use them at checkout.`;
   if(/coupon|promo|code|discount|offer/.test(t)) return 'Enter the code in the "Coupon Code" box in your cart. New offers are shown in the banner on the shop page. You may also get a welcome coupon on your first order.';
   if(/refer|invite/.test(t)) return 'Your referral code is in Profile. Use "Share" to send it to friends. When a friend joins with your code and places a first order, you can get a reward.';
   if(/address|location|pata|pin/.test(t)) return 'Use the address bar at the top of the shop page to change or add an address. To share live location for an order, open that order.';
-  if(/notif|alert|bell/.test(t)) return 'Turn on Notifications in Profile > Permissions. If you tapped "Deny" earlier, go to phone Settings > Apps > QUMO/Chrome > Notifications > Allow, then come back to the app.';
+  if(/notif|alert|bell/.test(t)) return 'Turn on Notifications in Profile > Privacy & security > Permissions. If you tapped "Deny" earlier, go to phone Settings > Apps > QUMO/Chrome > Notifications > Allow, then come back to the app.';
   if(/review|rating|star/.test(t)) return 'Once a product is delivered, open it and use "Write a review" to add stars, text and 1 photo (max 2 MB).';
   if(/size|naap|measure|fitting/.test(t)) return 'Products with a size guide have a "Size Guide" button on their page. If there is none, use "Ask a question" on the product page.';
   if(/wishlist|favourite|favorite|pasand|heart/.test(t)) return 'Tap the 🤍 on a product to save it to your Wishlist.';
   if(/out of stock|stock|notify|kab aayega/.test(t)&&!helpFindProducts(t).length) return 'On an out of stock product, tap "🔔 Notify Me". You will get a notification when it is back.';
   if(/language|bhasha|hindi|english/.test(t)) return 'QUMO is available in English. You can still ask me questions in Hindi.';
   if(/dark|theme|light mode/.test(t)) return 'The app theme is fixed and cannot be changed.';
-  if(/delete.*account|account.*delete|account band/.test(t)) return 'Go to Profile > Privacy Centre > Delete Account. This removes your data, so please think it over first.';
+  if(/delete.*account|account.*delete|account band/.test(t)) return 'Go to Profile > Privacy & security > Delete account. This removes your data, so please think it over first.';
   if(/login|logout|sign|google|account/.test(t)) return 'You can change your name and phone in Profile Details. The logout button is at the bottom of Profile.';
   if(/cod|cash on|upi|payment method|kaise pay|pay kaise/.test(t)&&!/status|kata|refund|nahi hua/.test(t)) return 'Available payment options (Cash on Delivery, UPI) are shown at checkout. Some products are prepaid only. After you pay by UPI, the admin verifies the payment.';
   if(/otp/.test(t)) return 'Open the order to see the delivery OTP when it is Out for Delivery. Share this OTP with the delivery partner only after you receive your items.';
-  if(/contact|mail|email/.test(t)) return 'You can also email us: Profile > Contact Us. For faster help, message a customer executive right here.';
+  if(/contact|mail|email/.test(t)) return 'Open Profile > Help to chat with us, call, or send a WhatsApp message or email.';
   const pay=/pay|upi|paisa|paise|refund/.test(t);
   if(pay||/order|kaha|kahan|status|track|parcel|kab|delivery|deliver/.test(t)){
     const list=await myRecentOrders();
-    if(!list.length) return 'There are no orders in your account yet. For a pre-order, check Profile > Orders > Pre Order.';
+    if(!list.length) return 'There are no orders in your account yet. For a pre-order, check Profile > My Orders > Pre-orders.';
     const payText=o=>o.paymentStatus==='Paid'?'Payment received':o.paymentStatus==='Pending Verification'?'UPI payment is being verified':'Cash on Delivery / payment due';
     return (pay?'Payments for your recent orders:':'Your recent orders:')+'\n\n'+list.map(o=>`#${o.orderCode||o.id.slice(-8).toUpperCase()} · ₹${o.total}\n${pay?payText(o):'Status: '+(o.status||'Pending')}`).join('\n\n')+(pay?'\n\nIf money was deducted but the status has not changed, check again after some time. If it still does not update, tell an executive.':'\n\nOpen an order for live location and tracking.');
   }
@@ -4120,7 +4050,7 @@ function openDeleteSheet(){
 }
 function closeDeleteSheet(){document.getElementById('deleteSheet').style.display='none'}
 
-Object.assign(window,{loadCustomerOrders,loadReviews,listenCategories,moreOrders,openBannerSlide,addrSheetBack,addOtherAddress,preLocateAddress,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,toggleOdAddr,openOrderHelp,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
+Object.assign(window,{loadCustomerOrders,loadReviews,listenCategories,moreOrders,openBannerSlide,addrSheetBack,addOtherAddress,helpFrom,toggleHelpQr,contactCall,contactWa,profLogout,toggleOrdFind,openPreOrder,buyAgainOrder,toggleOd,toggleChkSave,toggleChkBill,toggleChkLoc,applyChkCoupon,clearPrePhoto,clearVoice,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
 
 let frontBannerInterval = null;
 
@@ -4507,7 +4437,7 @@ async function shareReferralCode(){
 }
 
 function updateGlobalLocStatus(){const e=document.getElementById('globalLocStatus');if(!e)return;if(userSavedLat&&userSavedLng){e.textContent='✅ Shared';e.style.color='var(--success)'}else{e.textContent='Tap to allow GPS';e.style.color='var(--text-dim)'}}
-function updateCheckoutLocStatus(){const e=document.getElementById('checkoutLocStatus');if(!e)return;if(window.skipOrderLocation){e.textContent='Location will not be shared with this order';e.style.color='var(--text-dim)'}else if(addrHasGeo(selectedAddress())){e.textContent='✅ The location of your selected address will be shared';e.style.color='var(--success)'}else if(addrUsable(selectedAddress())){e.textContent='Delivering to the address you entered';e.style.color='var(--text-dim)'}else{e.textContent='Choose an address first';e.style.color='var(--danger)'}}
+function updateCheckoutLocStatus(){ const e=document.getElementById('checkoutLocStatus'); if(!e) return; const off=!!window.skipOrderLocation; document.getElementById('chkLocRow').style.display=addrHasGeo(selectedAddress())?'flex':'none'; e.textContent=off?'Map location will not be shared':'Map location of this address is shared with the rider'; document.getElementById('chkLocBtn').textContent=off?'Share':'Do not share' }
 
 async function requestGlobalLocation(){
   if(!ensureLocationOn())return;
@@ -4711,27 +4641,21 @@ function loadMyPreOrders(){
   const list=document.getElementById('myPreOrdersList');if(!list)return;
   if(unsubMyPreOrders)unsubMyPreOrders();
   unsubMyPreOrders=onSnapshot(query(collection(db,'pre_orders'),where('userId','==',currentUid)),snap=>{
-    if(snap.empty){list.innerHTML='<div class="loading-row">No pre-orders</div>';return}
+    document.getElementById('preTitle').textContent=preOnly?'Pre-order details':'My pre-orders';
+    if(snap.empty){list.innerHTML='<div class="loading-row">No pre-orders yet</div>';return}
     let arr=snap.docs.map(d=>({id:d.id,...d.data()}));
     arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));
     allMyPreOrdersCache = arr;
-    if(ordSearch) arr=arr.filter(ordMatch);
-    if(!arr.length){list.innerHTML='<div class="loading-row">No matching pre-orders</div>';return}
+    if(preOnly) arr=arr.filter(o=>o.id===preOnly);
+    if(!arr.length){list.innerHTML='<div class="loading-row">Pre-order not found</div>';return}
     
     list.innerHTML=arr.map(o=>{
       const date=o.date?new Date(o.date.toMillis()).toLocaleDateString():'Recent';
       const s = o.status || 'Pending';
-      const cls = 'status-'+s;
       const steps=['Pending','Priced','Accepted','Processing','Packed','Shipped','Out for Delivery','Delivered'];
       const ci = steps.indexOf(s); 
       
-      let timelineHtml='';
-      if(s!=='Cancelled'){
-        timelineHtml=`<div class="timeline">${steps.map((st,idx)=>{let tc='';if(idx<ci)tc='completed';else if(idx===ci)tc='active';const icons={Pending:'⏳',Priced:'💰',Accepted:'🤝',Processing:'📦',Packed:'🎁',Shipped:'🚚','Out for Delivery':'🛵',Delivered:'🏠'};const icon=tc==='completed'?'✓':icons[st];return`<div class="timeline-step ${tc}"><div class="timeline-dot">${icon}</div><div class="timeline-text">${st}</div></div>`}).join('')}</div>`;
-      } else {
-        timelineHtml=`<div style="text-align:center;padding:10px;background:rgba(217,119,6,0.1);border:1px dashed var(--danger);border-radius:8px;margin:10px 0"><span style="color:var(--danger);font-weight:800">❌ Cancelled</span></div>`;
-      }
-      
+      const headHtml=`<div style="font-size:18px;font-weight:900;color:${s==='Cancelled'?'#CF3339':'var(--success)'}">${escapeHtml(PRE_TEXT[s]||s)}</div>${s==='Cancelled'?'':`<div class="qbars">${steps.map((x,i)=>`<i class="${i<=ci?'d':''}"></i>`).join('')}</div>`}<div class="qs" style="margin-bottom:10px">${o.orderCode?'#'+escapeHtml(o.orderCode)+' · ':''}${date}</div>`;
       let priceHtml='';
       if(o.totalPrice){
         priceHtml=`<div style="background:var(--card2);padding:10px;border-radius:8px;margin-top:10px;font-size:13px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>Product:</span><span>₹${o.productPrice||0}</span></div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>Delivery:</span><span>₹${o.deliveryFee||0}</span></div><div style="display:flex;justify-content:space-between;font-weight:800;color:var(--text);border-top:1px solid var(--border);padding-top:5px;margin-top:5px"><span>Total:</span><span>₹${o.totalPrice}</span></div></div>`;
@@ -4761,7 +4685,7 @@ function loadMyPreOrders(){
       
       let locHtml = ['Delivered','Cancelled'].includes(s) ? '' : locationButton('pre_orders', o);
       
-      const acceptBtn=s==='Priced'?`<button class="btn-primary" style="margin-top:10px;padding:10px;font-size:14px;background:var(--grad-fk);color:#fff" onclick="acceptPreOrderPrice('${o.id}')">✅ Accept & Order</button>`:'';
+      const acceptBtn=s==='Priced'?`<button class="qbtn" style="margin-top:10px" onclick="acceptPreOrderPrice('${o.id}')">Accept &amp; order</button>`:'';
       let payBadgeHtml = '';
       if (o.paymentStatus === 'Paid') {
           payBadgeHtml = `<div style="background:rgba(46,204,113,0.15); color:var(--success); padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; display:inline-block; margin-top:5px;">✅ Paid via UPI</div>`;
@@ -4770,7 +4694,7 @@ function loadMyPreOrders(){
       } else if (o.paymentMethod === 'cod') {
           payBadgeHtml = `<div style="background:rgba(243,156,18,0.15); color:#f39c12; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; display:inline-block; margin-top:5px;">💵 Cash on Delivery</div>`;
       }
-      return`<div class="order-card"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800">#${o.orderCode||'Pending'}</div><span class="order-status ${cls}">${s}</span></div><div style="font-size:11px;color:var(--text-dim);margin-bottom:5px">${date}</div>${timelineHtml}<p>${escapeHtml(o.description)}</p><div style="font-size:12px;color:var(--text-dim);margin-bottom:5px">Budget: ₹${o.budget||'N/A'}</div>${otpHtml}${deliveryBoyHtml}${priceHtml}${locHtml}${acceptBtn}</div>`;
+      return `<div class="qc">${headHtml}<div style="font-weight:700;font-size:15px">${escapeHtml(o.description)}</div>${o.budget?`<div class="qs">Your budget: ₹${escapeHtml(o.budget)}</div>`:''}${payBadgeHtml}${otpHtml}${deliveryBoyHtml}${priceHtml}${locHtml}${acceptBtn}</div>`;
     }).join('');
   });
 }
@@ -5413,6 +5337,10 @@ function calculateTotal(){
   
   if(document.getElementById('chkTotal')) {
       document.getElementById('chkTotal').textContent = '₹' + Math.round(finalAmountWithCod);
+      const L=(a,b,c)=>`<div class="qline ${c||''}"><span>${a}</span><span>${b}</span></div>`;
+      document.getElementById('chkBill').innerHTML=L('Items','₹'+Math.round(subtotal))+(cd>0?L('Coupon discount','−₹'+cd,'g'):'')+L('Delivery',del?'₹'+del:'FREE',del?'':'g')+(pf?L('Platform fee','₹'+pf):'')+(hc?L('Handling','₹'+hc):'')+(currentCodFee?L('COD fee','₹'+currentCodFee):'')+(rp?L('Points used','−₹'+rp,'g'):'')+(wp?L('Wallet used','−₹'+wp,'g'):'')+L('Total','₹'+Math.round(finalAmountWithCod),'t');
+      const sv=Math.round(cd+rp+wp), nt=document.getElementById('chkSaveNote'), hv=[userPoints>0?userPoints+' points':'',userWallet>=1?'₹'+Math.floor(userWallet)+' in wallet':''].filter(Boolean).join(' and ');
+      nt.textContent=sv>0?`₹${sv} saved${appliedCoupon&&cd>0?' ('+appliedCoupon+' applied)':''}`:hv?'You have '+hv:'Have a coupon? Add it here'; nt.style.color=sv>0?'var(--success)':''; nt.style.fontWeight=sv>0?'800':'';
   }
   
   const cr=document.getElementById('couponRow');
@@ -5445,6 +5373,10 @@ function calculateTotal(){
 function calculateRedemption(){const inp=parseInt(document.getElementById('chkRedeemPoints').value)||0;let subtotal=cartItems.reduce((s,item)=>{const c=categoriesCache.find(x=>x.id===item.productId);return s+(c?calculateItemPrice(item,c):0)},0);const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;const ac=subtotal-cd;const maxR=Math.min(userPoints,Math.floor(ac*0.5));if(inp>maxR)document.getElementById('chkRedeemPoints').value=maxR;calculateTotal()}
 function useMaxPoints(){let subtotal=cartItems.reduce((s,item)=>{const c=categoriesCache.find(x=>x.id===item.productId);return s+(c?calculateItemPrice(item,c):0)},0);const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;const ac=subtotal-cd;const maxR=Math.min(userPoints,Math.floor(ac*0.5));document.getElementById('chkRedeemPoints').value=maxR;calculateTotal()}
 function calculateWalletRedemption(){calculateTotal()}
+function toggleChkSave(){ const b=document.getElementById('chkSave'); b.hidden=!b.hidden; document.getElementById('chkSaveBtn').textContent=b.hidden?'Apply':'Close'; if(!b.hidden) document.getElementById('chkCoupon').value=appliedCoupon||'' }
+function toggleChkBill(){ const b=document.getElementById('chkBill'); b.hidden=!b.hidden; document.getElementById('chkBillBtn').textContent=b.hidden?'Price details':'Hide details' }
+async function applyChkCoupon(){ document.getElementById('couponInput').value=document.getElementById('chkCoupon').value; await applyCoupon() }
+function toggleChkLoc(){ if(window.skipOrderLocation) requestCheckoutLocation(); else removeCheckoutLocation() }
 function useMaxWallet(){let subtotal=cartItems.reduce((s,item)=>{const c=categoriesCache.find(x=>x.id===item.productId);return s+(c?calculateItemPrice(item,c):0)},0);const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;const ac=subtotal-cd;let del=(ac>0&&ac<freeDeliveryAbove)?deliveryCharge:0;let pf=ac>0?platformFee:0,hc=ac>0?handlingCharge:0;const rEl=document.getElementById('chkRedeemPoints');let rp=rEl?(parseInt(rEl.value)||0):0;const maxR=Math.min(userPoints,Math.floor(ac*0.5));if(rp>maxR)rp=maxR;const afterPoints=Math.max(0,ac+del+pf+hc-rp);const maxW=Math.min(userWallet,afterPoints);document.getElementById('chkWalletAmount').value=Math.floor(maxW);calculateTotal()}
 async function applyCoupon(){const code=document.getElementById('couponInput').value.trim().toUpperCase();const f=couponsCache.find(c=>c.code===code);if(f&&f.isWelcome){const p=await getDocs(query(collection(db,'orders'),where('userId','==',currentUid),limit(1)));if(!p.empty)return alert('This coupon is for the first order only')}if(f){discountPercent=f.discountPercent;appliedCoupon=f.code;alert(`✅ ${discountPercent}% Off!`)}else{discountPercent=0;appliedCoupon='';alert('❌ Invalid')}calculateTotal()}
 
@@ -5468,33 +5400,25 @@ function renderPaymentOptions(){
   const restr=cartPayRestriction();
   if(restr){
     const okUpi=restr.includes('upi')&&!!upiId, okRp=restr.includes('razorpay')&&RAZORPAY_ENABLED&&!!razorpayKey;
-    if(okUpi) options.push({id:'upi', label:'📱 UPI Direct'});
-    if(okRp) options.push({id:'razorpay', label:'💳 Online (Razorpay)'});
-    if(!options.length&&!!upiId) options.push({id:'upi', label:'📱 UPI Direct'});
+    if(okUpi) options.push({id:'upi', label:'UPI'});
+    if(okRp) options.push({id:'razorpay', label:'Online (Razorpay)'});
+    if(!options.length&&!!upiId) options.push({id:'upi', label:'UPI'});
   } else {
-    options.push({id:'cod', label:'💵 Cash on Delivery'});
-    if(showUpi) options.push({id:'upi', label:'📱 UPI Direct'});
-    if(showRazorpay) options.push({id:'razorpay', label:'💳 Online (Razorpay)'});
+    options.push({id:'cod', label:'Cash on Delivery'});
+    if(showUpi) options.push({id:'upi', label:'UPI'});
+    if(showRazorpay) options.push({id:'razorpay', label:'Online (Razorpay)'});
   }
   if(!options.length){ selectedPaymentMethod=''; container.innerHTML='<div style="padding:12px;color:var(--danger);font-weight:700;font-size:13px">❌ Online payment is not available for this order right now. Please contact us.</div>'; return; }
   selectedPaymentMethod=options[0].id;
   const prepaidNote=restr?'<div style="font-size:12px;font-weight:800;color:#3498db;background:rgba(52,152,219,0.1);padding:8px 10px;border-radius:8px;margin-bottom:8px">💳 This order has products that must be paid for in advance (no COD). The order is confirmed only after payment is verified.</div>':'';
 
   container.innerHTML=prepaidNote+options.map(o => {
-    let extraHtml = '';
-    if(o.id === 'cod') {
-        extraHtml = `<div style="font-size:11px; color:var(--success); font-weight:700; margin-top:4px;">Pay online to remove this charge</div>`;
-        if(codFee > 0) {
-             extraHtml += `<div style="font-size:13px; color:var(--text); font-weight:800; margin-top:2px;">Convenience Charge: ₹${codFee}</div>`;
-        }
-    }
+    const sub=o.id==='cod'?(codFee>0?`₹${codFee} extra charge${options.length>1?'. Pay online to avoid it':''}`:'Pay when it arrives'):o.id==='upi'?'GPay, PhonePe, Paytm':'';
     
     return `<div role="button" tabindex="0" class="payment-option ${o.id===selectedPaymentMethod?'selected':''}" onclick="selectPaymentMethod('${o.id}')" id="pay-opt-${o.id}">
       <input type="radio" name="payment" value="${o.id}" ${o.id===selectedPaymentMethod?'checked':''}>
-      <div>
-        <div style="font-size:14px;font-weight:700">${o.label}</div>
-        ${extraHtml}
-      </div>
+      <div class="qg"><b style="font-size:15px">${o.label}</b><div class="qs">${sub}</div></div>
+      <span style="color:${o.id==='cod'?'var(--success)':'var(--text)'}">${_ico(o.id==='cod'?'cash':o.id==='upi'?'mobile':'card')}</span>
     </div>`;
   }).join('');
 }
@@ -5507,7 +5431,7 @@ function selectPaymentMethod(id){
   });
   calculateTotal();
 }
-function openCheckout(){try{track('begin_checkout')}catch(e){}if(myBlock&&(myBlock.type==='ban'||Number(myBlock.until)>Date.now())){alert(blockMsg(myBlock));return}if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();window.skipOrderLocation=false;loadSavedAddresses().then(()=>useSelectedAddress('chk'));updateDeliverTo();showScreen('checkout')}
+function openCheckout(){try{track('begin_checkout')}catch(e){}if(myBlock&&(myBlock.type==='ban'||Number(myBlock.until)>Date.now())){alert(blockMsg(myBlock));return}if(!isShopOpen)return alert('🛑 Shop is closed');if(cartItems.length===0)return alert('Cart is empty');const pincodeGroup=document.getElementById('chkPincodeGroup');pincodeGroup.style.display=allowedAreas.length>0?'block':'none';updateCheckoutLocStatus();const g=document.getElementById('pointsRedeemGroup');if(userPoints>0){g.style.display='block';document.getElementById('chkPointBalance').textContent=userPoints}else g.style.display='none';const wg=document.getElementById('walletRedeemGroup');if(userWallet>0){wg.style.display='block';document.getElementById('chkWalletBalance').textContent=Math.round(userWallet)}else wg.style.display='none';renderPaymentOptions();window.skipOrderLocation=false;document.getElementById('chkSave').hidden=true;document.getElementById('chkSaveBtn').textContent='Apply';document.getElementById('chkBill').hidden=true;document.getElementById('chkBillBtn').textContent='Price details';calculateTotal();loadSavedAddresses().then(()=>useSelectedAddress('chk'));updateDeliverTo();showScreen('checkout')}
 
 
 const ORDER_UNSURE='❌ We could not confirm your order. Check your internet and tap Place Order again. It will not be placed twice.';
@@ -5679,38 +5603,6 @@ else if(selectedPaymentMethod==='razorpay'){
 
 async function loadSavedAddresses(){const sel=document.getElementById('chkSavedAddress');if(!sel)return;sel.innerHTML='<option value="">-- Select --</option>';savedAddressesCache=[];const snap=await getDocs(collection(db,'users',currentUid,'addresses'));if(!snap.empty){document.getElementById('savedAddressGroup').style.display='block';snap.forEach(d=>{const a=d.data();savedAddressesCache.push({id:d.id,...a});const idx=savedAddressesCache.length-1;sel.innerHTML+=`<option value="${idx}">${escapeHtml(a.name)} - ${escapeHtml(a.address.substring(0,40))}</option>`})}else document.getElementById('savedAddressGroup').style.display='none'}
 function fillSavedAddress(v){if(v==='')return;const a=savedAddressesCache[parseInt(v)];if(!a)return;rememberAddress(a.id);document.getElementById('chkPincode').value=a.pincode||'';setTimeout(updateDeliverTo,0);document.getElementById('chkName').value=a.name||'';document.getElementById('chkPhone').value=a.phone||'';document.getElementById('chkBuilding').value=a.building||'';document.getElementById('chkAddress').value=a.address||'';document.getElementById('chkLandmark').value=a.landmark||''}
-async function loadPreSavedAddresses(){
-  const sel=document.getElementById('preSavedAddress');
-  if(!sel)return;
-  sel.innerHTML='<option value="">-- Select --</option>';
-  savedAddressesCache=[];
-  const snap=await getDocs(collection(db,'users',currentUid,'addresses'));
-  if(!snap.empty){
-    document.getElementById('preSavedAddressGroup').style.display='block';
-    snap.forEach(d=>{
-      const a=d.data();
-      savedAddressesCache.push({id:d.id,...a});
-      const idx=savedAddressesCache.length-1;
-      sel.innerHTML+=`<option value="${idx}">${escapeHtml(a.name)} - ${escapeHtml(a.address.substring(0,40))}</option>`
-    })
-  } else {
-    document.getElementById('preSavedAddressGroup').style.display='none';
-  }
-}
-
-function fillPreSavedAddress(v){
-  if(v==='')return;
-  const a=savedAddressesCache[parseInt(v)];
-  if(!a)return;
-  if(!addrHasGeo(a)){alert('This address has no location. Add a new address from your current location.');return}
-  window.preOrderLat=a.latitude;window.preOrderLng=a.longitude;
-  document.getElementById('preName').value=a.name||'';
-  document.getElementById('prePhone').value=a.phone||'';
-  document.getElementById('preBuilding').value=a.building||'';
-  document.getElementById('preAddress').value=a.address||'';
-  document.getElementById('preLandmark').value=a.landmark||'';
-  if(document.getElementById('prePincode')) document.getElementById('prePincode').value = a.pincode || '';
-}
 async function renderAddressesScreen(local){
   const list=document.getElementById('addressesList'); if(!list) return;
   if(!local){ if(!addrBook.length) list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i></div>'; await loadAddressBook(); }
@@ -5718,41 +5610,33 @@ async function renderAddressesScreen(local){
   const sel=selectedAddress();
   list.innerHTML=addrBook.map((a,n)=>`<div role="button" tabindex="0" class="addr-card ${sel&&sel.id===a.id?'sel':''}" onclick="chooseAddress(${n})"><span class="rad"></span><div class="ab"><b>${escapeHtml(a.name||'')}</b> · ${escapeHtml(a.phone||'')}<div>${escapeHtml(addressLine(a))}</div></div><div class="acts"><button onclick="event.stopPropagation();editAddress(${n})" aria-label="Edit">✏️</button><button onclick="event.stopPropagation();deleteAddress('${a.id}')" aria-label="Delete">🗑️</button></div></div>`).join('');
 }
-async function deleteAddress(id){if(!confirm('Delete?'))return;await deleteDoc(doc(db,'users',currentUid,'addresses',id));await loadAddressBook();renderAddressesScreen(true);renderAddrSheet();if(document.getElementById('screen-checkout').classList.contains('active'))useSelectedAddress('chk')}
+async function deleteAddress(id){if(!confirm('Delete?'))return;await deleteDoc(doc(db,'users',currentUid,'addresses',id));await loadAddressBook();renderAddressesScreen(true);renderAddrSheet();if(!document.getElementById('screen-addresses').classList.contains('active'))afterAddrChange()}
 
-function onOrdSearch(v){ ordSearch=String(v||'').trim().toLowerCase(); ['ordSearchN','ordSearchP'].forEach(id=>{const e=document.getElementById(id);if(e&&e.value!==v)e.value=v}); renderCustomerOrders(); clearTimeout(ordSearchT); ordSearchT=setTimeout(()=>{ if(document.getElementById('screen-my-preorders').classList.contains('active')) loadMyPreOrders() },250); }
+function onOrdSearch(v){ ordSearch=String(v||'').trim().toLowerCase(); clearTimeout(ordSearchT); ordSearchT=setTimeout(renderCustomerOrders,120) }
+function toggleOrdFind(){ const b=document.getElementById('ordFind'),i=document.getElementById('ordSearchN'); b.hidden=!b.hidden; if(b.hidden){ i.value=''; onOrdSearch('') } else i.focus() }
 function ordMatch(o){ if(!ordSearch) return true; const parts=[o.orderCode,o.status,o.id,o.description,o.paymentMethod,(o.items||[]).map(i=>i.name).join(' ')]; return parts.join(' ').toLowerCase().includes(ordSearch); }
-function setOrderFilter(f){ordShow=10;orderFilter=f;['all','active','delivered','cancelled'].forEach(k=>{const el=document.getElementById('filter'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.classList.toggle('active',k===f)});renderCustomerOrders()}
-function openOrderDetail(orderId){currentOrderDetailId=orderId;showScreen('order-detail');renderOrderDetail()}
+function setOrderFilter(f){ordShow=10;orderFilter=f;['all','active','delivered','pre','cancelled'].forEach(k=>{const el=document.getElementById('filter'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.classList.toggle('active',k===f)});renderCustomerOrders()}
+function openOrderDetail(orderId){currentOrderDetailId=orderId;odOpen='';showScreen('order-detail');renderOrderDetail()}
 
 const odTried=new Set();
-function toggleOdAddr(){ const a=document.getElementById('odAddr'),r=document.getElementById('odArrow'); if(!a) return; const o=a.style.display==='none'; a.style.display=o?'block':'none'; if(r) r.textContent=o?'⌃':'⌄' }
-function openOrderHelp(){ const b=document.getElementById('ohInvoice'); const o=allOrdersCache.find(x=>x.id===currentOrderDetailId); if(b){ if(o&&o.status!=='Cancelled'){ b.style.display='flex'; b.onclick=()=>{ document.getElementById('orderHelpSheet').style.display='none'; downloadInvoice(o.id) } } else b.style.display='none' } document.getElementById('orderHelpSheet').style.display='flex' }
 function renderOrderDetail(){
   const order=allOrdersCache.find(o=>o.id===currentOrderDetailId);
   const cont=document.getElementById('orderDetailContent');
  if(!order){cont.innerHTML='<div class="loading-row">Order not found</div>';return}
-  const date=order.date?new Date(order.date.toMillis()).toLocaleDateString():'';
-  const etaHtml=order.date&&!['Delivered','Cancelled'].includes(order.status)?`<div class="deliver-to">🚚 <b>Expected delivery:</b> ${expectedDate(order.date.toMillis())}</div>`:'';
+  const date=order.date?new Date(order.date.toMillis()).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   const itemsHtml=order.items.map((i,idx)=>{
-    const v=[i.size?`Size: ${i.size}`:'',i.color?`Color: ${i.color}`:''].filter(Boolean).join(' | ');
-    const isCancelled=order.cancelledItems&&order.cancelledItems.includes(idx);
-    const rateBtn=(order.status==='Delivered'&&!isCancelled)?`<button class="btn-small" style="flex:0;padding:4px 8px;font-size:10px;background:var(--grad-fk);color:#fff;font-weight:800;cursor:pointer" onclick="event.stopPropagation();openReviewForProduct('${i.productId}')">⭐ Rate</button>`:'';
-    return `<div role="button" tabindex="0" onclick="openOrderProduct('${jsSafe(i.productId||'')}')" style="cursor:pointer;display:flex;gap:10px;align-items:center;margin-bottom:10px;background:var(--card2);padding:8px;border-radius:8px;${isCancelled?'opacity:0.5;text-decoration:line-through;':''}"><img alt="" loading="lazy" decoding="async" src="${optImg(i.img,120)}" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px">${escapeHtml(i.name)}</div><div style="font-size:11px;color:var(--text-dim)">${v}</div><div style="font-size:12px;color:var(--text);font-weight:800">₹${i.price} × ${i.qty||1}</div><div style="font-size:11px;color:var(--pt);font-weight:800">Buy again ›</div></div>${rateBtn}</div>`;
+    const v=[i.size?`Size ${i.size}`:'',i.color||'',`Qty ${i.qty||1}`].filter(Boolean).join(' · ');
+    const off=order.cancelledItems&&order.cancelledItems.includes(idx);
+    const rate=order.status==='Delivered'&&!off?`<button class="qlink" style="font-size:13px;padding:4px 0 0" onclick="event.stopPropagation();openReviewForProduct('${jsSafe(i.productId||'')}')">Write a review</button>`:'';
+    return `<div role="button" tabindex="0" onclick="openOrderProduct('${jsSafe(i.productId||'')}')" class="qf" style="cursor:pointer;padding:10px 0;${off?'opacity:.55':''}"><img alt="" loading="lazy" decoding="async" class="qimg" src="${optImg(i.img,160)}"><div class="qg"><div style="font-weight:800;font-size:15px">${escapeHtml(i.name)}</div><div class="qs">${escapeHtml(v)}</div>${off&&order.status!=='Cancelled'?'<div class="qs" style="color:#CF3339;font-weight:800">Cancelled</div>':''}${rate}</div><b style="${off?'text-decoration:line-through':''}">₹${(Number(i.price)||0)*(Number(i.qty)||1)}</b></div>`;
   }).join('');
   const odIds=[...new Set(order.items.map(i=>i.productId).filter(Boolean))].filter(id=>!categoriesCache.some(c=>c.id===id)&&!odTried.has(id));
   if(odIds.length){ odIds.forEach(id=>odTried.add(id)); ensureProducts(odIds).then(()=>{ if(currentOrderDetailId===order.id&&document.getElementById('screen-order-detail').classList.contains('active')) renderOrderDetail() }).catch(()=>{}) }
   let mrpT=0,sellT=0; order.items.forEach((i,idx)=>{ if(order.cancelledItems&&order.cancelledItems.includes(idx)) return; const q=Number(i.qty)||1,pr=Number(i.price)||0,p=categoriesCache.find(c=>c.id===i.productId); const m=p&&Number(p.originalPrice)>pr?Number(p.originalPrice):pr; mrpT+=m*q; sellT+=pr*q });
-  const prow=(a,b,cls)=>`<div class="od-pr ${cls||''}"><span>${a}</span><span>${b}</span></div>`;
+  const prow=(a,b,cls)=>`<div class="qline ${cls||''}"><span>${a}</span><span>${b}</span></div>`;
   const adjP=Math.round((sellT-(order.couponDiscount||0)+(order.deliveryCharge||0)+(order.platformFee||0)+(order.handlingCharge||0)+(order.codFee||0)-(order.walletUsed||0))-Number(order.total||0));
   const saved=Math.max(0,mrpT-sellT)+(order.couponDiscount||0)+Math.max(0,adjP);
-  const priceHtml=`<div class="od-card"><div class="od-h">Price details</div>`+prow('Maximum Retail Price','₹'+mrpT)+(mrpT>sellT?prow('Product discount','-₹'+(mrpT-sellT),'g'):'')+prow('Selling price','₹'+sellT)+(order.couponDiscount>0?prow('Coupon discount','-₹'+order.couponDiscount,'g'):'')+(adjP>0?prow('Points discount','-₹'+adjP,'g'):'')+(order.walletUsed>0?prow('Wallet used','-₹'+order.walletUsed,'g'):'')+(order.deliveryCharge>0?prow('Delivery charge','₹'+order.deliveryCharge):prow('Delivery charge','<b style="color:var(--success)">FREE</b>'))+(order.platformFee>0?prow('Platform fee','₹'+order.platformFee):'')+(order.handlingCharge>0?prow('Handling fee','₹'+order.handlingCharge):'')+(order.codFee>0?prow('COD fee','₹'+order.codFee):'')+prow('Total amount','₹'+order.total,'t')+(saved>0?`<div class="od-save">🎉 You saved ₹${saved} on this order</div>`:'')+`</div>`;
-  const addrHtml=`<div class="od-card"><button class="od-toggle" onclick="toggleOdAddr()"><span>🚚 Delivery details</span><span id="odArrow">⌄</span></button><div id="odAddr" style="display:none"><div class="od-name">${escapeHtml(order.customerName||'')}</div><div class="od-sub">📞 ${escapeHtml(order.phone||'')}</div><div class="od-sub">${escapeHtml([order.building,order.address,order.landmark].filter(Boolean).join(', '))}</div></div></div>`;
-  const steps=['Pending','Processing','Shipped','Out for Delivery','Delivered'];
-  let ci=steps.indexOf(order.status);if(order.status==='Cancelled')ci=-1;
-  let timelineHtml='';
-  if(order.status!=='Cancelled'){ timelineHtml=`<div class="timeline">${steps.map((step,idx)=>{ let cls='';if(idx<ci)cls='completed';else if(idx===ci)cls='active'; const icons={Pending:'📝',Processing:'📦',Shipped:'🚚','Out for Delivery':'🛵',Delivered:'🏠'}; const icon=cls==='completed'?'✓':icons[step]; return `<div class="timeline-step ${cls}"><div class="timeline-dot">${icon}</div><div class="timeline-text">${step}</div></div>`; }).join('')}</div>`; }
-  else { timelineHtml=`<div style="text-align:center;padding:15px;background:rgba(217,119,6,0.1);border:1px dashed var(--danger);border-radius:8px;margin:10px 0"><span style="color:var(--danger);font-weight:800">❌ Order Cancelled</span>${order.cancelReason?`<div style="font-size:11px;color:var(--text-dim);margin-top:4px">Reason: ${escapeHtml(order.cancelReason)}</div>`:''}</div>`; }
+  const priceHtml=prow('Maximum Retail Price','₹'+mrpT)+(mrpT>sellT?prow('Product discount','-₹'+(mrpT-sellT),'g'):'')+prow('Selling price','₹'+sellT)+(order.couponDiscount>0?prow('Coupon discount','-₹'+order.couponDiscount,'g'):'')+(adjP>0?prow('Points discount','-₹'+adjP,'g'):'')+(order.walletUsed>0?prow('Wallet used','-₹'+order.walletUsed,'g'):'')+(order.deliveryCharge>0?prow('Delivery charge','₹'+order.deliveryCharge):prow('Delivery charge','<b style="color:var(--success)">FREE</b>'))+(order.platformFee>0?prow('Platform fee','₹'+order.platformFee):'')+(order.handlingCharge>0?prow('Handling fee','₹'+order.handlingCharge):'')+(order.codFee>0?prow('COD fee','₹'+order.codFee):'')+prow('Total amount','₹'+order.total,'t')+(saved>0?`<div class="od-save">You saved ₹${saved} on this order</div>`:'');
   
   let otpHtml='';
   const odOtp=['Shipped','Out for Delivery'].includes(order.status)?orderOtp(order):'';
@@ -5760,43 +5644,40 @@ function renderOrderDetail(){
     otpHtml=`<div style="background:rgba(46,204,113,0.1);border:1px dashed var(--success);padding:12px;border-radius:8px;margin:10px 0;text-align:center"><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700">Delivery OTP</div><div style="font-size:28px;font-weight:900;color:var(--success);letter-spacing:8px;font-family:monospace">${escapeHtml(odOtp)}</div><div style="font-size:10px;color:var(--text-dim);margin-top:3px">Tell this code to the delivery partner</div></div>`;
   }
   
-  let deliveryBoyHtml='';
-  if(order.deliveryBoy && order.deliveryBoy.name && ['Shipped','Out for Delivery'].includes(order.status)){
-    const db = order.deliveryBoy; const phoneClean = (db.phone||'').replace(/\D/g,'');
-    deliveryBoyHtml = `<div class="delivery-boy-card"><div style="font-size:12px;color:#3498db;font-weight:800;margin-bottom:8px">🛵 Delivery Partner</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">${escapeHtml(db.name)}</div>${db.phone ? `<div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">📞 ${escapeHtml(db.phone)}</div>` : ''}<div style="display:flex;gap:6px">${db.phone ? `<a href="tel:${phoneClean}" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:var(--success);color:#fff;border-radius:6px;font-weight:800;font-size:12px">📞 Call</a>` : ''}${db.phone ? `<a href="https://wa.me/${phoneClean}" target="_blank" style="flex:1;text-decoration:none;text-align:center;padding:8px;background:#25D366;color:#fff;border-radius:6px;font-weight:800;font-size:12px">💬 Chat</a>` : ''}<button onclick="openLiveMap('orders','${order.id}')" style="flex:1;text-align:center;padding:8px;background:var(--text);color:var(--card);border:none;border-radius:6px;font-weight:800;font-size:12px;cursor:pointer">📍 Live Track</button></div></div>`;
+  const ci=ORD_STEPS.indexOf(order.status||'Pending');
+  let riderHtml='';
+  if(canTrack(order)){
+    const r=order.deliveryBoy, ph=String(r.phone||'').replace(/\D/g,'');
+    riderHtml=`<button class="qbtn" style="margin-top:12px" onclick="openLiveMap('orders','${order.id}')">${_ico('pin')}Track live</button><div class="qf" style="margin-top:12px;gap:10px"><div class="qg"><div class="qs">Delivery partner</div><b class="q1" style="display:block">${escapeHtml(r.name)}</b></div>${ph?`<a class="qdot" href="tel:${ph}" aria-label="Call delivery partner">${_ico('phone')}</a><a class="qdot" href="https://wa.me/${ph}" target="_blank" rel="noopener" aria-label="WhatsApp delivery partner">${_ico('chat')}</a>`:''}</div>`;
   }
-  
-  let actionsHtml='';
+  const hrow=(i,t,sub,act,cls)=>`<button class="qrow ${cls||''}" ${act?`onclick="${act}"`:'disabled'}><span class="qi">${_ico(i)}</span><span class="qt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${act?'<span class="qa">›</span>':''}</button>`;
   const returnActive=order.returnStatus&&!['Completed','Rejected'].includes(order.returnStatus);
-  if(!['Delivered','Cancelled'].includes(order.status)||returnActive){ actionsHtml += locationButton('orders', order); }
-  if(['Pending','Processing'].includes(order.status)){ actionsHtml += `<button class="btn-small" style="background:rgba(217,119,6,0.1);border:1px solid var(--danger);color:var(--danger);width:100%;margin-bottom:8px;font-weight:800" onclick="openCancelModal('${order.id}')">❌ Cancel Order</button>`; }
-  if(order.status==='Delivered' && !order.returnStatus){ const deliveredTime=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()); const daysPassed=(Date.now()-deliveredTime)/(1000*60*60*24); if(daysPassed>7){ actionsHtml += `<div style="font-size:11px;color:var(--text-dim);text-align:center;margin-bottom:8px">The return / exchange window has closed (7 days)</div>`; } if(daysPassed<=7){ const retItems=order.items.filter(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'}); if(retItems.length>0){ actionsHtml += `<button class="btn-small" style="background:var(--card);border:1px solid var(--text);color:var(--text);width:100%;margin-bottom:4px;font-weight:800" onclick="openReturnModal('${order.id}')">🔄 Return / Exchange</button><div style="font-size:11px;color:var(--text-dim);text-align:center;margin-bottom:8px">${Math.max(0,Math.ceil(7-daysPassed))} days left</div>`; } } }
-  if(order.returnStatus){ actionsHtml += `<div style="font-size:12px;color:var(--text);padding:10px;background:var(--card2);border-radius:8px;margin-bottom:8px;text-align:center;font-weight:700"><b>Return Status: ${order.returnStatus}</b></div>`; }
-  let payBadgeHtml = '';
-  if (order.paymentStatus === 'Paid') {
-      payBadgeHtml = `<span style="background:var(--success); color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:800; margin-left:5px;">✅ PAID (${(order.paymentMethod || 'UPI').toUpperCase()})</span>`;
-  } else if (order.paymentStatus === 'Pending Verification') {
-      payBadgeHtml = `<span style="background:#339af0; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:800; margin-left:5px;">⏳ UPI VERIFYING</span>`;
-  } else if (order.paymentMethod === 'cod') {
-      payBadgeHtml = `<span style="background:#f39c12; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:800; margin-left:5px;">💵 COD</span>`;
+  let help='', closed='';
+  if(order.status==='Delivered'&&!order.returnStatus){
+    const at=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()), days=(Date.now()-at)/86400000;
+    if(days>7) closed='<div class="qs" style="text-align:center">The return / exchange window has closed (7 days)</div>';
+    else if(order.items.some(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'})) help+=hrow('refresh','Return or exchange',Math.max(0,Math.ceil(7-days))+' days left',`openReturnModal('${order.id}')`);
   }
-  cont.innerHTML=etaHtml+`
-    <div class="settings-section">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:5px"><div>
-        <div style="display:inline-block;background:var(--grad-fk);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800">#${order.orderCode||order.id.slice(-8).toUpperCase()}</div>
-        ${payBadgeHtml}
-        </div>
-        <span style="color:var(--text);font-weight:800;font-size:16px">₹${order.total}</span>
-      </div>
-      <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">${date}</div>
-      ${timelineHtml}${otpHtml}${deliveryBoyHtml}
-      <div style="margin:10px 0">${itemsHtml}</div>
-      ${addrHtml}${priceHtml}
-      <div style="margin-top:10px"><span class="order-status status-${order.status||'Pending'}">${order.status||'Pending'}</span></div>
-      <div style="margin-top:15px">${actionsHtml}</div>
-    </div>
-  `;
+  if(order.returnStatus) help+=hrow('refresh','Return / exchange','Status: '+escapeHtml(order.returnStatus),'');
+  if(isRunning(order)||returnActive){ const has=order.latitude&&order.longitude; help+=hrow('pin',has?'Location shared':'Share my location',has?'Tap to update':'Helps the rider find you',`shareOrderLocation('orders','${order.id}')`) }
+  if(order.status!=='Cancelled') help+=hrow('file','Download invoice','',`downloadInvoice('${order.id}')`);
+  help+=hrow('chat','Get help','Quick answers, chat or call',"showScreen('help')");
+  if(['Pending','Processing'].includes(order.status||'Pending')) help+=hrow('no','Cancel order','',`openCancelModal('${order.id}')`,'red');
+  const pay=order.paymentStatus==='Paid'?'Paid ('+(order.paymentMethod||'UPI').toUpperCase()+')':order.paymentStatus==='Pending Verification'?'UPI payment is being verified':String(order.paymentMethod||'cod').toLowerCase()==='cod'?'Cash on Delivery':String(order.paymentMethod).toUpperCase()+' · '+(order.paymentStatus||'Pending');
+  const [t,col]=ordHeadline(order), fold=(k,title,sub,body)=>`<button class="qrow ${odOpen===k?'nb':''}" onclick="toggleOd('${k}')" aria-expanded="${odOpen===k}"><span class="qt"><b>${title}</b>${odOpen===k?'':`<small class="q1">${sub}</small>`}</span><span class="qa">${odOpen===k?'⌃':'⌄'}</span></button>${odOpen===k?`<div style="padding-bottom:14px;border-bottom:1px solid var(--border)">${body}</div>`:''}`;
+  const line=[order.building,order.address,order.landmark].filter(Boolean).join(', ');
+  cont.innerHTML=`<div class="qwrap">
+    <div class="qc"><div style="font-size:21px;font-weight:900;color:${col}">${t}</div>${order.status==='Cancelled'?(order.cancelReason?`<div class="qs">Reason: ${escapeHtml(order.cancelReason)}</div>`:''):order.status==='Delivered'?'':`${ordBars(order)}<div class="qf qs" style="justify-content:space-between"><b style="color:var(--text)">${ORD_TEXT[order.status||'Pending']||escapeHtml(order.status)}</b><span>${ORD_STEPS[ci+1]?'Next: '+ORD_TEXT[ORD_STEPS[ci+1]]:''}</span></div>`}
+      <div class="qs" style="margin-top:8px">Order #${escapeHtml(order.orderCode||order.id.slice(-8).toUpperCase())} · ${date}</div>${otpHtml}${riderHtml}</div>
+    <div class="ql">${itemsHtml}</div>
+    ${isRunning(order)?'':`<button class="qbtn" style="margin-bottom:12px" onclick="buyAgainOrder('${order.id}',this)">${_ico('refresh')}Buy again</button>`}
+    <div class="ql">${fold('addr','Delivery address',escapeHtml([order.customerName,line].filter(Boolean).join(', ')),`<b>${escapeHtml(order.customerName||'')} · ${escapeHtml(order.phone||'')}</b><div class="qs">${escapeHtml(line)}</div>`)}${fold('bill','Total ₹'+escapeHtml(order.total),'See price details',priceHtml)}</div>
+    <div class="qs" style="margin:0 4px">Payment: ${escapeHtml(pay)}</div>${order.refundDue>0?`<div class="qs" style="margin:4px;color:#9A6100;font-weight:700">₹${escapeHtml(order.refundDue)} refund will be sent by our team</div>`:''}
+    <div class="qsec">Need help with this order?</div><div class="ql">${help}</div>${closed}
+  </div>`;
 }
+let odOpen='';
+function toggleOd(k){ odOpen=odOpen===k?'':k; renderOrderDetail() }
 function downloadInvoice(id){
   const o=allOrdersCache.find(x=>x.id===id); if(!o) return;
   const esc=t=>String(t==null?'':t).replace(/[^\x20-\x7e]/g,'').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
@@ -5853,27 +5734,78 @@ function downloadInvoice(id){
 function openReviewForProduct(productId){ const p=categoriesCache.find(c=>c.id===productId); if(!p)return alert('Product not available'); currentDetailProduct=p; openReviewForm(); }
 
 let ordShow=10;
+const ORD_STEPS=['Pending','Processing','Shipped','Out for Delivery','Delivered'];
+const ORD_TEXT={Pending:'Order placed',Processing:'Packing your order',Shipped:'Shipped','Out for Delivery':'Out for delivery',Delivered:'Delivered'};
+const PRE_TEXT={Pending:'We are checking your request',Priced:'Your price is ready',Accepted:'Order confirmed',Processing:'We are getting it ready',Packed:'Packed',Shipped:'On the way','Out for Delivery':'Arriving today',Delivered:'Delivered',Cancelled:'Cancelled'};
+const isRunning=o=>!['Delivered','Cancelled'].includes(o.status||'Pending');
+const canTrack=o=>!!(o.deliveryBoy&&o.deliveryBoy.name)&&['Shipped','Out for Delivery'].includes(o.status);
+/** Sabse zaroori baat: saaman kab aayega */
+function ordHeadline(o){
+  if(o.status==='Cancelled') return ['Order cancelled','#CF3339'];
+  if(o.status==='Delivered') return [o.deliveredAt?.toMillis?'Delivered on '+new Date(o.deliveredAt.toMillis()).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}):'Delivered','var(--text)'];
+  if(o.status==='Out for Delivery') return ['Arriving today','var(--success)'];
+  const at=o.date?.toMillis?o.date.toMillis():0;
+  return [at&&at+deliveryDays*86400000>Date.now()?'Arriving '+expectedDate(at):'Arriving soon','var(--success)'];
+}
+const ordBars=o=>{ const n=ORD_STEPS.indexOf(o.status||'Pending'); return `<div class="qbars">${ORD_STEPS.map((x,i)=>`<i class="${i<=n?'d':''}"></i>`).join('')}</div>` };
+function preListCard(o){
+  const s=o.status||'Pending', c=s==='Cancelled'?'#CF3339':s==='Priced'?'var(--success)':'var(--text-dim)', ph=safeUrl(o.photoUrl||'');
+  return `<div role="button" tabindex="0" class="qc" style="cursor:pointer" onclick="openPreOrder('${jsSafe(o.id)}')"><div class="qf">${ph?`<img alt="" loading="lazy" decoding="async" class="qimg" src="${optImg(ph,160)}">`:`<div class="qimg">${_ico('clock')}</div>`}<div class="qg"><span class="qtag">PRE-ORDER</span><div class="q1" style="font-weight:800;font-size:15px;margin-top:5px">${escapeHtml(o.description||'Your request')}</div><div class="qs" style="color:${c};${s==='Priced'?'font-weight:800':''}">${escapeHtml(PRE_TEXT[s]||s)}${o.totalPrice?' · ₹'+escapeHtml(o.totalPrice):''}</div></div><span class="qa">›</span></div>${s==='Priced'?'<div class="qbtn" style="margin-top:12px">See price and order</div>':''}</div>`;
+}
+function ordListCard(o){
+  const it=(o.items||[])[0]||{}, more=(o.items||[]).length-1, [t,c]=ordHeadline(o), id=jsSafe(o.id), st=o.status||'Pending';
+  const foot=isRunning(o)?`${ordBars(o)}<div class="qs" style="margin-bottom:12px">${ORD_TEXT[st]||escapeHtml(st)}</div><button class="qbtn" onclick="event.stopPropagation();${canTrack(o)?`openLiveMap('orders','${id}')`:`openOrderDetail('${id}')`}">${canTrack(o)?'Track live':'View order'}</button>`
+    :`<div class="qf" style="margin-top:12px;gap:10px"><button class="qout" onclick="event.stopPropagation();buyAgainOrder('${id}',this)">Buy again</button>${st==='Delivered'?`<button class="qout" onclick="event.stopPropagation();openOrderDetail('${id}')">Write review</button>`:''}</div>`;
+  return `<div role="button" tabindex="0" class="qc" style="cursor:pointer" onclick="openOrderDetail('${id}')"><div class="qf"><img alt="" loading="lazy" decoding="async" class="qimg" src="${optImg(it.img||'',160)}"><div class="qg"><div style="font-weight:800;font-size:15px;color:${c}">${t}</div><div class="qs q1">${escapeHtml(it.name||'Item')}${it.size?' · Size '+escapeHtml(it.size):''}${more>0?` + ${more} more`:''}</div><div class="qs">₹${escapeHtml(o.total)} · #${escapeHtml(o.orderCode||o.id.slice(-8).toUpperCase())}</div>${o.returnStatus?`<div class="qs" style="color:#1B66C9;font-weight:700">Return: ${escapeHtml(o.returnStatus)}</div>`:''}</div></div>${foot}</div>`;
+}
 function renderCustomerOrders(){
-  const list=document.getElementById('ordersList');
-  let filtered=allOrdersCache.filter(o=>o.deletedByCustomer!==true);
-  if(orderFilter==='active')filtered=filtered.filter(o=>['Pending','Processing','Shipped','Out for Delivery'].includes(o.status));
-  else if(orderFilter==='delivered')filtered=filtered.filter(o=>o.status==='Delivered');
-  else if(orderFilter==='cancelled')filtered=filtered.filter(o=>o.status==='Cancelled');
-  if(ordSearch)filtered=filtered.filter(ordMatch);
-  if(filtered.length===0){list.innerHTML='<div class="loading-row">'+(ordSearch?'No matching orders':'No orders')+'</div>';return}
-  const moreN=filtered.length-ordShow; filtered=filtered.slice(0,ordShow);
-  list.innerHTML=filtered.map(o=>{
-    const firstItem=o.items[0]||{}; const img=firstItem.img||'';
-    const variant=[firstItem.size?`Size: ${firstItem.size}`:'',firstItem.color?`Color: ${firstItem.color}`:''].filter(Boolean).join(' | ');
-    let deliveryDate='';
-    if(o.status==='Delivered'&&o.deliveredAt){deliveryDate='Delivered on '+new Date(o.deliveredAt.toMillis()).toLocaleDateString();}
-    else if(o.status==='Cancelled'){deliveryDate='Order cancelled';}
-    else if(o.date){deliveryDate='Expected delivery: '+expectedDate(o.date.toMillis());}
-    let reviewBtn='';
-    if(o.status==='Delivered'){reviewBtn=`<button class="btn-small" style="flex:0;padding:6px 12px;background:var(--grad-fk);color:#fff;font-weight:800;font-size:11px;cursor:pointer" onclick="event.stopPropagation();openOrderDetail('${o.id}')">✍️ Write Review</button>`;}
-    const itemCount=o.items.length; const moreItems=itemCount>1?`<div style="font-size:11px;color:var(--text-dim);margin-top:4px">+ ${itemCount-1} more item(s)</div>`:'';
-    return `<div role="button" tabindex="0" class="order-card" style="cursor:pointer;padding:12px" onclick="openOrderDetail('${o.id}')"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="display:inline-block;background:var(--card2);color:var(--text);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:800;border:1px solid var(--border)">#${o.orderCode||o.id.slice(-8).toUpperCase()}</div><span class="order-status status-${o.status||'Pending'}" style="margin:0;padding:4px 10px;font-size:10px">${o.status||'Pending'}</span></div><div style="display:flex;gap:10px;align-items:center"><img alt="" loading="lazy" decoding="async" src="${optImg(img,160)}" style="width:80px;height:80px;object-fit:cover;border-radius:10px;flex-shrink:0"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:3px">${escapeHtml(firstItem.name||'Item')}</div><div style="font-size:10px;color:var(--text-dim);margin-bottom:3px">${variant}</div><div style="font-size:11px;color:var(--success);font-weight:700">📅 ${deliveryDate}</div>${moreItems}</div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)"><div style="font-size:13px;font-weight:800;color:var(--text)">₹${o.total}</div>${reviewBtn}</div></div>`;
-  }).join('')+(moreN>0?`<button class="show-more" onclick="moreOrders()">Show more (${moreN})</button>`:'');
+  const list=document.getElementById('ordersList'); if(!list||!ordLoaded) return;
+  const at=o=>o.date?.toMillis?o.date.toMillis():Date.now();
+  let a=[...allOrdersCache.filter(o=>o.deletedByCustomer!==true),...allMyPreOrdersCache.map(o=>({...o,_pre:true}))].sort((x,y)=>at(y)-at(x));
+  if(orderFilter==='active')a=a.filter(isRunning);
+  else if(orderFilter==='delivered')a=a.filter(o=>o.status==='Delivered');
+  else if(orderFilter==='cancelled')a=a.filter(o=>o.status==='Cancelled');
+  else if(orderFilter==='pre')a=a.filter(o=>o._pre);
+  if(ordSearch)a=a.filter(ordMatch);
+  const note=ordPreBad?'<button class="qc qlink" style="width:100%;color:#CF3339;font-size:13px" onclick="loadCustomerOrders()">Could not load your pre-orders. Tap to try again.</button>':'';
+  if(!a.length){list.innerHTML=note+'<div class="loading-row">'+(ordSearch?'No matching orders':orderFilter==='pre'?'No pre-orders yet':'No orders yet')+'</div>';return}
+  const moreN=a.length-ordShow;
+  list.innerHTML=note+a.slice(0,ordShow).map(o=>o._pre?preListCard(o):ordListCard(o)).join('')+(moreN>0?`<button class="show-more" onclick="moreOrders()">Show more (${moreN})</button>`:'');
+}
+let preOnly='',unsubOrdPre=null,ordLoaded=false,ordPreBad=false;
+function openPreOrder(id){ preOnly=id; showScreen('my-preorders') }
+
+/** Purane order ka saaman aaj ke daam aur stock par cart me (app jaisa hi) */
+let buyLock=false;
+async function buyAgainOrder(id,btn){
+  const o=allOrdersCache.find(x=>x.id===id); if(!o||buyLock) return;
+  if(!isShopOpen) return alert('🛑 Shop closed');
+  buyLock=true; if(btn) btn.disabled=true; showLoading();
+  const missed=[]; let ok=0, pick='';
+  try{
+    const gone=o.status==='Delivered'&&Array.isArray(o.cancelledItems)?o.cancelledItems:[], want=new Map();
+    const items=(o.items||[]).filter((_,i)=>!gone.includes(i));
+    items.forEach(i=>{ if(!i.productId){ missed.push((i.name||'Item')+': no longer sold'); return } const k=[i.productId,i.size||'',i.color||''].join('|'),h=want.get(k); want.set(k,{...i,size:i.size||'',color:i.color||'',qty:(h?h.qty:0)+(Number(i.qty)||1)}) });
+    const ids=[...new Set([...want.values()].map(i=>i.productId))], now={}, left={};
+    (await Promise.all(ids.map(x=>getDoc(doc(db,'categories',x))))).forEach(d=>{ if(!d.exists()) return; now[d.id]={id:d.id,...d.data()}; const n=categoriesCache.findIndex(c=>c.id===d.id); if(n<0) categoriesCache.push(now[d.id]); else categoriesCache[n]=now[d.id] });
+    ids.forEach(x=>left[x]=(Number(now[x]?.times)||0)-cartItems.filter(c=>c.productId===x).reduce((a,c)=>a+(c.qty||1),0));
+    for(const i of want.values()){
+      const p=now[i.productId], nm=p?.name||i.name||'Item';
+      if(!p){ missed.push(nm+': no longer sold'); continue }
+      if(!(Number(p.times)>0)){ missed.push(nm+': out of stock'); continue }
+      if((p.sizes||[]).length?!p.sizes.includes(i.size):!!i.size){ missed.push(`${nm}: size ${i.size} is not available`); pick=p.id; continue }
+      if((p.colors||[]).length?!p.colors.includes(i.color):!!i.color){ missed.push(`${nm}: color ${i.color} is not available`); pick=p.id; continue }
+      if(cartItems.some(c=>c.productId===p.id&&(c.size||'')===i.size&&(c.color||'')===i.color)){ ok++; continue }
+      const q=Math.min(50,i.qty,left[p.id]); if(q<1){ missed.push(nm+': no more stock'); continue }
+      await addDoc(collection(db,'users',currentUid,'cart'),{productId:p.id,size:i.size,color:i.color,price:Number(p.sizePrices?.[i.size]??getEffectivePrice(p)),qty:q,addedAt:serverTimestamp()});
+      left[p.id]-=q; ok++; trackCartAdd(p.id); if(q<i.qty) missed.push(`${nm}: only ${q} left, so ${q} added`);
+    }
+    hideLoading();
+    if(ok){ if(missed.length) alert('Added to cart\n\n'+missed.join('\n')); else showToast('✅ Added to cart!'); showScreen('cart') }
+    else if(items.length===1&&pick) openProductDetails(pick);
+    else alert('Could not add\n\n'+(missed.join('\n')||'These items are not available now.'));
+  }catch(e){ hideLoading(); alert('Could not add. Check your internet connection and try again.') }
+  if(btn) btn.disabled=false; setTimeout(()=>{buyLock=false},1200);
 }
 function moreOrders(){ ordShow+=10; renderCustomerOrders() }
 
@@ -5900,7 +5832,14 @@ async function confirmCancelOrder(){
   }catch(e){alert('Error: '+friendlyErr(e))}
   hideLoading();
 }
-function loadCustomerOrders(){ordShow=10;const list=document.getElementById('ordersList');if(!list)return;list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubOrders)unsubOrders();unsubOrders=onSnapshot(query(collection(db,'orders'),where('userId','==',currentUid)),snap=>{if(snap.empty){list.innerHTML='<div class="loading-row">No orders yet</div>';return}allOrdersCache=snap.docs.map(d=>({id:d.id,...d.data()}));allOrdersCache.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));renderCustomerOrders();if(document.getElementById('screen-order-detail').classList.contains('active')&&currentOrderDetailId){renderOrderDetail()}},loadErr('ordersList','loadCustomerOrders()'))}
+function loadCustomerOrders(){
+  ordShow=10; ordLoaded=false; ordPreBad=false; const list=document.getElementById('ordersList'); if(!list) return;
+  list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';
+  if(unsubOrders)unsubOrders(); if(unsubOrdPre)unsubOrdPre();
+  const mine=c=>query(collection(db,c),where('userId','==',currentUid)), all=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));
+  unsubOrders=onSnapshot(mine('orders'),s=>{ allOrdersCache=all(s); ordLoaded=true; renderCustomerOrders(); if(document.getElementById('screen-order-detail').classList.contains('active')&&currentOrderDetailId) renderOrderDetail() },loadErr('ordersList','loadCustomerOrders()'));
+  unsubOrdPre=onSnapshot(mine('pre_orders'),s=>{ allMyPreOrdersCache=all(s); ordPreBad=false; renderCustomerOrders() },()=>{ ordPreBad=true; renderCustomerOrders() });
+}
 
 function loadReviews(pid){const list=document.getElementById('reviewList');list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubReviews)unsubReviews();unsubReviews=onSnapshot(query(collection(db,'reviews'),where('productId','==',pid),where('approved','==',true)),snap=>{if(snap.empty){list.innerHTML='<div style="color:var(--text-dim);font-size:13px">No reviews yet</div>';return}let revs=snap.docs.map(d=>d.data());revs.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=foldList(revs,5,r=>{let stars='';for(let i=0;i<5;i++)stars+=i<r.rating?'★':'☆';const photosHtml=(r.photos&&r.photos.length>0)?`<div class="review-photos">${r.photos.map(safeUrl).filter(Boolean).map(p=>`<img alt="" role="button" tabindex="0" src="${p}" onclick="window.open('${p}','_blank')">`).join('')}</div>`:'';return`<div class="review-card"><div class="review-stars">${stars}</div><div class="review-text">${escapeHtml(r.text)}</div>${photosHtml}<div class="review-name">- ${escapeHtml(r.name)}</div></div>`})},loadErr('reviewList',`loadReviews('${jsArg(pid)}')`))}
 // Pehle thode dikhao, baaki button dabane par (page halka rehta hai)
@@ -5965,7 +5904,9 @@ async function submitReview(){
 }
 function loadRelatedProducts(cat,cid){const cur=categoriesCache.find(x=>x.id===cid);if(!cur)return;const scored=categoriesCache.filter(c=>c.id!==cid).map(c=>{let s=0;if(c.mainCategory===cat)s+=3;return{c,score:s}}).filter(x=>x.score>0).slice(0,10).map(x=>x.c);const grid=document.getElementById('relatedProducts');if(scored.length===0){grid.innerHTML='<div style="color:var(--text-dim);font-size:12px">No related</div>';return}grid.innerHTML=scored.map(c=>{const img=(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:c.photoUrl;const pr=getEffectivePrice(c),off=getDiscountPercent(c.originalPrice,pr);return`<div role="button" tabindex="0" class="related-card" onclick="openProductDetails('${c.id}')"><img alt="" src="${optImg(img,300)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;padding-top:0">₹${pr}${c.originalPrice>pr?` <s style="color:var(--text-dim);font-weight:500;font-size:11px">₹${c.originalPrice}</s> <span style="color:var(--success);font-size:11px">${off}% off</span>`:''}</p></div>`}).join('')}
 
-function previewPrePhoto(e){const f=e.target.files[0];if(!f)return;currentPrePhotoFile=f;document.getElementById('prePhotoPreview').src=URL.createObjectURL(f);document.getElementById('prePhotoPreview').style.display='block';document.getElementById('prePhotoPlaceholder').style.display='none'}
+function previewPrePhoto(e){const f=e.target.files[0];if(!f)return;currentPrePhotoFile=f;document.getElementById('prePhotoPreview').src=URL.createObjectURL(f);document.getElementById('prePhotoWrap').style.display='block';document.getElementById('prePhotoPlaceholder').textContent='Change photo'}
+function clearPrePhoto(){currentPrePhotoFile=null;document.getElementById('prePhoto').value='';document.getElementById('prePhotoWrap').style.display='none';document.getElementById('prePhotoPlaceholder').textContent='Add photo'}
+function clearVoice(){audioBlob=null;const p=document.getElementById('voicePlayback');p.pause();p.removeAttribute('src');document.getElementById('voiceWrap').style.display='none'}
 let recTimer=null,recSecs=0;
 function stopVoiceRecord(auto){
   const btn=document.getElementById('voiceRecordBtn');
@@ -5982,55 +5923,30 @@ async function toggleVoiceRecord(){
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
     mediaRecorder=new MediaRecorder(stream); audioChunks=[];
     mediaRecorder.ondataavailable=e=>{audioChunks.push(e.data)};
-    mediaRecorder.onstop=()=>{ audioBlob=new Blob(audioChunks,{type:'audio/webm'}); const url=URL.createObjectURL(audioBlob); const pb=document.getElementById('voicePlayback'); pb.src=url; pb.style.display='block'; };
+    mediaRecorder.onstop=()=>{ audioBlob=new Blob(audioChunks,{type:'audio/webm'}); const url=URL.createObjectURL(audioBlob); const pb=document.getElementById('voicePlayback'); pb.src=url; document.getElementById('voiceWrap').style.display='flex'; };
     mediaRecorder.start(); recSecs=0;
     const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
     btn.textContent='⏹️ Stop ('+fmt(0)+' / 3:00)'; btn.classList.add('recording');
     recTimer=setInterval(()=>{ recSecs++; btn.textContent='⏹️ Stop ('+fmt(recSecs)+' / 3:00)'; if(recSecs>=MAX_REC_SEC) stopVoiceRecord(true); },1000);
   }catch(e){ alert('Microphone is not allowed') }
 }
-async function requestPreOrderLocation(){
-  if(!ensureLocationOn())return;
-  const el=document.getElementById('preLocStatus');el.textContent='Fetching...';
-  try{
-    const pos=await getAppPosition({timeout:10000,enableHighAccuracy:true});
-    window.preOrderLat=pos.coords.latitude; window.preOrderLng=pos.coords.longitude;
-    el.textContent='✅ Shared!';el.style.color='var(--success)';
-  }catch(e){el.textContent='❌ Failed';el.style.color='var(--danger)'}
-}
-
 async function submitPreOrder(btn){
   if(guestGate()) return;
   if(await restrictedGuard(true)) return;
   const desc=document.getElementById('preDesc').value.trim();
   const budget=parseFloat(document.getElementById('preBudget').value)||0;
-  const name=document.getElementById('preName').value.trim();
-  const phone=document.getElementById('prePhone').value.trim();
-  const building=document.getElementById('preBuilding').value.trim();
-  const address=document.getElementById('preAddress').value.trim();
-  const pincode=document.getElementById('prePincode').value.trim();
-  const landmark=document.getElementById('preLandmark').value.trim();
-  const saveAddr=document.getElementById('preSaveAddress').checked;
+  if(!desc) return alert('Please write a few words about what you need.');
+  // Chuna hua address hi jata hai (checkout jaisa)
+  const a=selectedAddress();
+  if(!a){ openAddrSheet(); return }
+  const name=String(a.name||'').trim(), phone=String(a.phone||'').trim(), building=String(a.building||'').trim(), address=String(a.address||'').trim(), landmark=String(a.landmark||'').trim(), pincode=String(a.pincode||'').trim();
+  if(!addrUsable(a)||!name||!/^\d{10}$/.test(phone)){ alert('Some address details are missing. Edit the address or choose another one.'); openAddrSheet(); return }
+  const geo=addrHasGeo(a)&&permAllowed('location'), preLat=geo?a.latitude:null, preLng=geo?a.longitude:null;
 
-  if(!desc||!name||!phone||!address){alert('Required fields missing');return}
-  if(!/^\d{6}$/.test(pincode)||!window.preOrderLat){alert('Fill the address from your current location');return}
-  if(!/^\d{10}$/.test(phone)){alert('10 digit phone');return}
-
-  btn.disabled=true;btn.textContent='Submitting...';showLoading();
-  
-  let preLat=window.preOrderLat||null, preLng=window.preOrderLng||null;
-  if(!permAllowed('location')){preLat=null;preLng=null}
-  else if(!preLat){
-    try{const pos=await getAppPosition({timeout:8000,enableHighAccuracy:true});preLat=pos.coords.latitude;preLng=pos.coords.longitude}catch(e){}
-  }
-  
+  btn.disabled=true;btn.textContent='Sending...';showLoading();
   try{
     const [photoUrl,audioUrl]=await Promise.all([currentPrePhotoFile?uploadToCloudinary(currentPrePhotoFile,'image'):'', audioBlob?uploadToCloudinary(audioBlob,'video'):'']);
     
-    if(saveAddr) {
-        await setDoc(doc(db,'users',currentUid,'addresses',Date.now().toString()),{name,phone,building,address,landmark,pincode,latitude:preLat,longitude:preLng});
-    }
-
     const preId=await addDaily('pre_orders',10,{
         userId:currentUid, description:desc, budget, name, phone, building, address, landmark, pincode,
         photoUrl, audioUrl, latitude:preLat, longitude:preLng,
@@ -6039,13 +5955,10 @@ async function submitPreOrder(btn){
     
     workerPost('/notify',{type:'preorder',id:preId});
     showOrderSuccess({kind:'pre',title:'Pre-order sent!',note:'The admin will share the price soon. Delivery takes 1 day after you confirm.'});
-    ['preDesc','prePhone','preAddress','preBudget','preName','preBuilding','prePincode','preLandmark'].forEach(id=>{if(document.getElementById(id))document.getElementById(id).value=''});
-    document.getElementById('prePhotoPreview').style.display='none';
-    document.getElementById('prePhotoPlaceholder').style.display='block';
-    document.getElementById('voicePlayback').style.display='none';
-    audioBlob=null;currentPrePhotoFile=null;
+    ['preDesc','preBudget'].forEach(id=>document.getElementById(id).value='');
+    clearPrePhoto(); clearVoice();
     showScreen('my-preorders');
-  }catch(e){alert('Error: '+friendlyErr(e))}finally{hideLoading();btn.disabled=false;btn.textContent='Submit Pre-Order'}
+  }catch(e){alert('Error: '+friendlyErr(e))}finally{hideLoading();btn.disabled=false;btn.textContent='Send request'}
 }
 
 
@@ -6245,7 +6158,10 @@ async function confirmUpiPaid() {
 }
   
 
-function contactEmail(){window.open('mailto:qumosite@gmail.com','_blank')}
+function contactEmail(){location.href='mailto:qumosite@gmail.com'}
+function contactCall(){location.href='tel:+'+whatsappNumber}
+function contactWa(){window.open('https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent('Hello QUMO'),'_blank','noopener')}
+function profLogout(){ const u=auth.currentUser; if(u&&u.isAnonymous) signOut(auth); else handleLogout() }
 
 let spinTimer=null;
 function checkSpinWheel(){
@@ -6534,14 +6450,11 @@ selectDetailColor,
 renderAccountUPI,
 closeUpiModal,
 confirmUpiPaid,
-requestPreOrderLocation,
 selectPrePayMethod,
 closePrePayModal,
 confirmPreOrderPayment,
 lookupPincode,
 selectPincode,
-fillPreSavedAddress,
-loadPreSavedAddresses,
 handleCustomerLogin,
 handleCustomerSignup,
 handleCustomerForgot,
