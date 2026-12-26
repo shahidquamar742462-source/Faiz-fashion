@@ -1557,6 +1557,7 @@ button:active,[role=button]:active{opacity:.72}
 .pr{margin:0 -15px 22px}.pr-h{display:flex;align-items:center;gap:10px;padding:0 15px;margin-bottom:12px;font-size:18px;font-weight:900;color:var(--text)}.pr-h button{margin-left:auto;background:none;border:none;color:var(--pt);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;padding:6px 0}
 .pr-t{display:inline-flex;align-items:center;gap:4px;color:#A84E07;font-size:13px;font-weight:800}.pr-t .ico{width:14px;height:14px}
 .gh{flex:none;border-radius:16px;background:var(--card2);width:116px;height:116px}.gh.rc{width:80px;height:80px;border-radius:12px}.gh.fb{width:140px;height:120px;border-radius:8px}.more-err{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;font-weight:700;color:var(--pt);cursor:pointer}
+#anaBox{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;z-index:900;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 12px 34px rgba(0,0,0,.18)}#anaBox b{font-size:15.5px}#anaBox p{font-size:13.5px;line-height:1.45;color:var(--text-dim);margin:6px 0 12px}#anaBox div{display:flex;gap:10px}#anaBox button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:14px;cursor:pointer}#anaBox .y{background:#14653A;border-color:#14653A;color:#fff}
 .pr-r{display:flex;gap:11px;overflow-x:auto;padding:0 15px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pr-r::-webkit-scrollbar{display:none}
 .mc{width:116px;flex:none;cursor:pointer;color:var(--text)}.mc-i{position:relative;margin-bottom:16px}.mc-i img{width:116px;height:116px;border-radius:16px;object-fit:cover;background:var(--card2);display:block}.mc.out img{opacity:.45}
 .mc-o{position:absolute;top:0;left:10px;background:#F2B61F;color:#3D2C00;font-size:10.5px;font-weight:800;border-radius:0 0 7px 7px;padding:3px 6px}
@@ -1579,7 +1580,7 @@ button:active,[role=button]:active{opacity:.72}
 @media (min-width:700px){#shopBar{left:50%;right:auto;width:520px;margin-left:-260px}}
 </style>
 </head>
-<body class="light">
+<body class="light" data-clarity-mask="true">
 <div id="__stubs" hidden><div id="adminThemeIcon"></div><div id="shopStatusBtn"></div><div id="adminPushBtn"></div><div id="wlNameIn"></div><div id="odAddr"></div><div id="odArrow"></div><div id="liveStatus"></div><div id="liveGmap"></div></div>
 <div id="statusStrip" aria-hidden="true"></div>
 <div id="offlineScreen" role="alert">
@@ -1929,6 +1930,7 @@ button:active,[role=button]:active{opacity:.72}
 <div id="screen-customer-chat" class="screen">
   <div class="header"><button class="back-btn" onclick="goBack('help')">←</button><h2>💬 Support Chat</h2></div>
   <div class="chat-container">
+    <p style="font-size:12px;color:var(--text-dim);text-align:center;margin:0;padding:8px 12px">Messages are deleted after 30 days.</p>
     <div class="chat-messages" id="customerChatMessages"></div>
     <div class="chat-input-row">
       <input type="text" id="customerChatInput" maxlength="1000" placeholder="Type message..." onkeypress="if(event.key==='Enter')sendCustomerChatMsg()">
@@ -2088,7 +2090,7 @@ button:active,[role=button]:active{opacity:.72}
     <div class="input-group" id="exchangeSizeGroup" style="display:none"><label>New Size</label><select id="retNewSize"></select></div>
     <div class="input-group" id="exchangeColorGroup" style="display:none"><label>New Color</label><select id="retNewColor"></select></div>
     <div class="input-group"><label>Issue</label><select id="retCondition"><option value="Size Issue">Size Issue</option><option value="Color Issue">Color Issue</option><option value="Product Defect">Defect</option><option value="Wrong Item">Wrong Item</option><option value="Other">Other</option></select></div>
-    <div class="input-group"><label>Reason (Compulsory)</label><textarea id="retReason" rows="4" placeholder="Please add some detail..."></textarea></div>
+    <div class="input-group"><label>Reason (Compulsory)</label><textarea id="retReason" rows="4" maxlength="500" placeholder="Please add some detail..."></textarea></div>
     <div style="display:flex;gap:10px"><button class="btn-small" onclick="closeReturnModal()">Cancel</button><button class="btn-primary" style="flex:1;padding:10px;background:var(--grad-fk);color:#fff" onclick="submitReturnRequest()">Submit</button></div>
   </div>
 </div>
@@ -2213,6 +2215,7 @@ button:active,[role=button]:active{opacity:.72}
   <div class="header"><button class="back-btn" onclick="goBack('customer-settings')">←</button><h2>Privacy &amp; security</h2></div>
   <div class="form-container">
     <div class="ql"><button class="qrow " onclick="showScreen('permissions')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="qt"><b>Permissions</b><small>Notifications, location, gallery</small></span><span class="qa">›</span></button><button class="qrow " onclick="showScreen('devices')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span><span class="qt"><b>Manage devices</b><small id="devRowSub">Where your account is logged in</small></span><span class="qa">›</span></button></div>
+    <div class="ql"><button class="qrow" onclick="setAna(askAna()==='1'?0:1)"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg></span><span class="qg"><b>Usage data</b><small id="anaState" style="display:block;color:var(--text-dim)"></small></span></button></div>
     <div class="ql"><a class="qrow "  href="privacy.html" target="_blank" rel="noopener"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="qt"><b>Privacy Policy</b></span><span class="qa">›</span></a><a class="qrow "  href="terms.html" target="_blank" rel="noopener"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span><span class="qt"><b>Terms &amp; Conditions</b></span><span class="qa">›</span></a><button class="qrow red" onclick="openDeleteSheet()" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span class="qt"><b>Delete account</b><small>Your profile, cart, wishlist and addresses will be removed</small></span><span class="qa">›</span></button></div>
   </div>
 </div>
@@ -2492,12 +2495,24 @@ const GA_MEASUREMENT_ID='G-ZJG8C0NEN2';
 let _ga=null;
 function track(name,params){ try{ if(_ga) _ga.then(a=>a&&a.fn(a.an,name,params||{})).catch(()=>{}) }catch(e){} }
 window.track=track;
-(function(){
+// Clarity / Google Analytics sirf customer ki ijazat ke baad. Har text chhupa kar jata hai (body par data-clarity-mask).
+const askAna=()=>{ try{ return localStorage.getItem('anaOk')||'' }catch(e){ return '0' } }; let anaOn=false;
+function startAna(){ if(anaOn||askAna()!=='1') return; anaOn=true;
   try{
     if(CLARITY_ID){ (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",CLARITY_ID) }
     if(GA_MEASUREMENT_ID){ setTimeout(()=>{ _ga=import("https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js").then(m=>({fn:m.logEvent,an:m.getAnalytics(app)})).catch(()=>null) },3000) }
   }catch(e){}
-})();
+}
+function setAna(v){ try{ localStorage.setItem('anaOk',v?'1':'0') }catch(e){} const b=document.getElementById('anaBox'); if(b) b.remove(); drawAna(); if(v) startAna(); else if(anaOn) setTimeout(()=>location.reload(),300) }
+function drawAna(){ const e=document.getElementById('anaState'); if(e) e.textContent=askAna()==='1'?'On. Tap to turn off':'Off. Tap to turn on' }
+function maybeAskAna(){
+  if(askAna()||document.getElementById('anaBox')) return;
+  // koi aur sheet khuli ho to baad me
+  if(!document.getElementById('screen-shop').classList.contains('active')||[...document.querySelectorAll('#permSheet,#spinModal,#spinWheelModal,.sheet-wrap')].some(e=>e.offsetParent!==null||getComputedStyle(e).display!=='none')) return void setTimeout(maybeAskAna,20000);
+  const d=document.createElement('div'); d.id='anaBox'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Help us improve');
+  d.innerHTML='<b>Help us improve QUMO?</b><p>We would like to see which pages and buttons are used. Your name, phone, address and all text stay hidden.</p><div><button onclick="setAna(0)">No thanks</button><button class="y" onclick="setAna(1)">Allow</button></div>'; document.body.appendChild(d);
+}
+startAna(); setTimeout(maybeAskAna,25000);
 let _errN=0; const _errSeen=new Set();
 // Error se pehle kaunsa button daba tha: sirf function ka naam, koi text ya number nahi
 let lastTap=''; document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[onclick]'); if(b) lastTap=((b.getAttribute('onclick')||'').match(/[A-Za-z_]\w*(?=\()/)||[''])[0].slice(0,40) },true);
@@ -3052,7 +3067,7 @@ function resetBack(){ const n=backStack.length; backStack.length=0; if(n){ navIg
 function goBack(fb){ if(backStack.length) history.back(); else noPush(()=>showScreen(fb)) }
 function navTab(name){ resetBack(); noPush(()=>showScreen(name)) }
 function navSwap(name){ noPush(()=>showScreen(name)) }
-function showScreen(name){
+function showScreen(name){ if(name==='privacy-centre') setTimeout(drawAna,0);
   { const was=document.querySelector('.screen.active'); if(was) scrollAt[was.id.replace('screen-','')]=window.scrollY }
   document.body.classList.toggle('cart-on', name==='cart' && cartItems.length>0);
   if(name==='cart') setTimeout(placeCartBar,60);
@@ -4119,7 +4134,7 @@ function openDeleteSheet(){
 }
 function closeDeleteSheet(){document.getElementById('deleteSheet').style.display='none'}
 
-Object.assign(window,{retryMore,loadCustomerOrders,loadReviews,listenCategories,moreOrders,openBannerSlide,addrSheetBack,addOtherAddress,openGroup,miniAdd,miniQty,renderNotes,noteOrder,helpFrom,toggleHelpQr,contactCall,contactWa,profLogout,toggleOrdFind,openPreOrder,buyAgainOrder,toggleOd,toggleChkSave,toggleChkBill,toggleChkLoc,applyChkCoupon,clearPrePhoto,clearVoice,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
+Object.assign(window,{setAna,askAna,retryMore,loadCustomerOrders,loadReviews,listenCategories,moreOrders,openBannerSlide,addrSheetBack,addOtherAddress,openGroup,miniAdd,miniQty,renderNotes,noteOrder,helpFrom,toggleHelpQr,contactCall,contactWa,profLogout,toggleOrdFind,openPreOrder,buyAgainOrder,toggleOd,toggleChkSave,toggleChkBill,toggleChkLoc,applyChkCoupon,clearPrePhoto,clearVoice,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
 
 let frontBannerInterval = null;
 
@@ -4283,7 +4298,7 @@ function searchPool(){ if(sMode!=='ok') return categoriesCache; const have=new S
 // Sirf dikhne wale products poore mangwao
 async function fillSearch(items){
   const ids=items.filter(c=>c._ix&&!sAsk.has(c.id)).map(c=>c.id); if(!ids.length||sBad) return; ids.forEach(i=>sAsk.add(i));
-  try{ for(let i=0;i<ids.length;i+=30){ const part=ids.slice(i,i+30), s=await getDocs(query(collection(db,'categories'),where(documentId(),'in',part))); if(s.metadata&&s.metadata.fromCache&&s.docs.length<part.length) throw new Error('offline'); putProducts(s.docs); const got=new Set(s.docs.map(d=>d.id)); part.forEach(x=>{ if(!got.has(x)) sGone.add(x) }) } }
+  try{ for(let i=0;i<ids.length;i+=30){ const part=ids.slice(i,i+30), s=await getDocs(query(collection(db,'categories'),where(documentId(),'in',part),limit(30))); if(s.metadata&&s.metadata.fromCache&&s.docs.length<part.length) throw new Error('offline'); putProducts(s.docs); const got=new Set(s.docs.map(d=>d.id)); part.forEach(x=>{ if(!got.has(x)) sGone.add(x) }) } }
   catch(e){ console.log('search',e); sBad=true }
   ids.forEach(i=>sAsk.delete(i)); if(searchQuery) renderShop();
 }
@@ -6360,10 +6375,12 @@ async function loadFullCatalog(){
   catalogJob = catalogJob || (async()=>{
     try{
       moreStarted=true;
-      const snap=await getDocs(query(collection(db,'categories'),orderBy('createdAt','desc'),startAfter(lastVisibleProduct)));
-      const have=new Set(categoriesCache.map(p=>p.id));
-      categoriesCache=[...categoriesCache,...snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!have.has(p.id))]; snap.docs.forEach(d=>offFeed.delete(d.id));
-      lastVisibleProduct=null;
+      for(let i=0;i<30&&lastVisibleProduct;i++){ // ek baar me 100 tak (rules ki seema)
+        const snap=await getDocs(query(collection(db,'categories'),orderBy('createdAt','desc'),startAfter(lastVisibleProduct),limit(100)));
+        const have=new Set(categoriesCache.map(p=>p.id));
+        categoriesCache=[...categoriesCache,...snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!have.has(p.id))]; snap.docs.forEach(d=>offFeed.delete(d.id));
+        lastVisibleProduct=snap.docs.length===100?snap.docs[99]:null;
+      }
     }catch(e){console.log(e); moreBad=true}
     catalogJob=null;
   })();
