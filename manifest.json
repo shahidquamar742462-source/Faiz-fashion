@@ -1,16 +1,20 @@
 {
-  "name": "QUMO - Wear Your Style",
-  "short_name": "QUMO",
-  "description": "Premium Fashion Store for Men, Women, and Kids.",
-  "start_url": "./",
-  "scope": "./",
+  "name": "QUMO Delivery",
+  "short_name": "QUMO Delivery",
+  "start_url": "./delivery.html",
   "display": "standalone",
-  "background_color": "#EF82AA",
-  "theme_color": "#EF82AA",
-  "orientation": "portrait",
-  "lang": "hi",
+  "background_color": "#ffffff",
+  "theme_color": "#D5EDC6",
   "icons": [
-    { "src": "logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
