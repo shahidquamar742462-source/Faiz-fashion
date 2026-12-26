@@ -87,7 +87,7 @@ body.cart-on #cartBar{display:block}
 .input-group{margin-bottom:20px}
 .input-group label{display:block;font-size:13px;font-weight:700;color:var(--text-dim);margin-bottom:8px;text-transform:uppercase}
 .input-group input,.input-group textarea,.input-group select{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--text);font-size:15px;outline:none;box-shadow:0 2px 5px rgba(0,0,0,0.02)}
-.input-group input:focus{border-color:var(--text);box-shadow:0 0 0 3px rgba(0,0,0,0.1)}
+.input-group input:focus{border-color:#3E9A62;box-shadow:0 0 0 3px rgba(62,154,98,.15)}
 .btn-primary{width:100%;background:var(--grad-fk);color:#fff;border:none;border-radius:12px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 15px rgba(62,154,98,0.4);transition:transform 0.2s}
 .btn-primary:active{transform:scale(0.98)}
 .btn-link{display:block;width:100%;background:transparent;border:none;color:var(--text);font-size:14px;font-weight:700;padding:16px 0;cursor:pointer;text-decoration:underline}
@@ -1524,6 +1524,8 @@ html body #screen-shop .banner-slide{min-width:100%;border-radius:18px;box-shado
 /* Keyboard se chalne par saaf ghera dikhe (touch/mouse par nahi) */
 :focus-visible{outline:3px solid #1B66C9!important;outline-offset:2px}
 input:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none}
+/* Likhne wale box: chaukor neeli line nahi, box ki apni gol border hari hoti hai */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):focus-visible,textarea:focus-visible,select:focus-visible{outline:none!important;border-color:#3E9A62}.search-input-wrap:focus-within{box-shadow:0 0 0 2px rgba(62,154,98,.55)}
 button:active,[role=button]:active{opacity:.72}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
@@ -1826,13 +1828,13 @@ button:active,[role=button]:active{opacity:.72}
       <div class="qg"><div class="q1" style="font-size:19px;font-weight:900" id="profileGreeting"></div><div class="qs q1" id="custLoginId" style="margin-top:1px"></div><div style="font-size:12px;font-weight:700" id="custLoginType"></div></div>
       <span class="qlink">Edit</span>
     </div>
-    <div class="qtiles"><button class="qtile" onclick="showScreen('orders')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>My Orders</span></button><button class="qtile" onclick="showScreen('watchlist')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg><span>Watchlist</span></button><button class="qtile" onclick="showScreen('addresses')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Addresses</span></button><button class="qtile" onclick="showScreen('help')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg><span>Help</span></button></div>
     <div class="qc" style="background:linear-gradient(rgba(62,154,98,.08),rgba(62,154,98,.08)),var(--card);border-color:rgba(62,154,98,.35)">
       <div class="qf"><div class="qg"><div class="qs">Wallet</div><b style="font-size:18px">₹<span id="userWalletDisplay">0</span></b></div><div class="qg"><div class="qs">Points</div><b style="font-size:18px" id="userPointsDisplay">0</b></div><button class="qbtn" style="width:auto;padding:11px 14px;font-size:13px" onclick="shareReferralCode()"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>Refer &amp; earn</button></div>
       <div class="qs" style="margin-top:8px">Your referral code: <b style="color:var(--text)" id="userRefCodeDisplay">------</b></div>
       <div id="refRewardNote" class="qs" style="display:none;font-size:12px"></div>
       <div class="qf" style="margin-top:8px"><div class="qg" id="tierBadgeDisplay"></div><button class="qlink" style="font-size:13px" onclick="showTierInfo()">Benefits</button></div>
     </div>
+    <div class="qtiles"><button class="qtile" onclick="showScreen('orders')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>My Orders</span></button><button class="qtile" onclick="showScreen('watchlist')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg><span>Watchlist</span></button><button class="qtile" onclick="showScreen('addresses')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Addresses</span></button><button class="qtile" onclick="showScreen('help')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg><span>Help</span></button></div>
     <div id="recentBox" style="margin-bottom:6px"><div class="qsec" style="margin-top:4px">Recently viewed</div><div id="settingsRecentGrid" class="recent-grid" style="margin-bottom:4px"></div></div>
     <div class="ql"><button class="qrow " onclick="showScreen('privacy-centre')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="qt"><b>Privacy &amp; security</b><small>Permissions, devices, delete account</small></span><span class="qa">›</span></button><button class="qrow " onclick="showScreen('about')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span><span class="qt"><b>About &amp; policies</b><small>About us, terms, privacy, cookies</small></span><span class="qa">›</span></button><button class="qrow" onclick="profLogout()"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="qt"><b id="profLogoutText">Logout</b></span><span class="qa">›</span></button></div>
     <div class="follow-box" id="followBox" style="display:none"><h4>Follow us</h4><span id="followLinks"></span></div>
@@ -2138,12 +2140,12 @@ button:active,[role=button]:active{opacity:.72}
   <div class="header"><button class="back-btn" onclick="goBack('shop')">←</button><h2>Pre-Order</h2></div>
   <div class="form-container">
     <div class="qs" style="font-size:15px;margin:0 0 16px">Can't find something? Tell us, we will find it.</div>
-    <label class="qlab" for="preDesc">What do you need?</label>
+    <label class="qlab" for="preDesc" style="margin-bottom:2px">What do you need?</label><div class="qs" style="margin-bottom:8px">Write it or record your voice. One is enough. You can add a photo too.</div>
     <textarea id="preDesc" class="qin" rows="4" maxlength="1000" placeholder="Example: blue shirt, size L"></textarea>
     <div class="qf" style="margin:12px 0"><button class="qout" id="prePhotoBtn" onclick="document.getElementById('prePhoto').click()"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><span id="prePhotoPlaceholder">Add photo</span></button><button class="qout" id="voiceRecordBtn" onclick="toggleVoiceRecord()">🎤 Speak</button></div>
     <input type="file" id="prePhoto" accept="image/*" hidden onchange="previewPrePhoto(event)">
     <div id="prePhotoWrap" style="display:none;position:relative;width:110px;margin-bottom:12px"><img alt="Your photo" id="prePhotoPreview" style="width:110px;height:110px;object-fit:cover;border-radius:12px;display:block"><button onclick="clearPrePhoto()" aria-label="Remove photo" style="position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:none;background:#CF3339;color:#fff;font-weight:900;cursor:pointer">✕</button></div>
-    <div id="voiceWrap" style="display:none;margin-bottom:12px" class="qf"><audio id="voicePlayback" controls class="qg" style="height:44px"></audio><button class="qlink" onclick="clearVoice()">Remove</button></div>
+    <div id="voiceWrap" style="display:none;margin-bottom:12px;gap:12px;border:1px solid rgba(62,154,98,.45);border-radius:14px;padding:12px;background:rgba(62,154,98,.08)" class="qf"><button id="voicePlayBtn" onclick="playVoice()" aria-label="Play your voice note" style="flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#14653A;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer"></button><div class="qg"><b style="display:block;font-size:14.5px;color:var(--text)" id="voiceT">Voice note recorded</b><div class="qs" id="voiceS">Tap play to listen</div></div><button class="qlink" onclick="clearVoice()">Remove</button><audio id="voicePlayback" preload="auto" hidden></audio></div>
     <label class="qlab" for="preBudget" style="margin-top:18px">Your budget (₹)</label>
     <input type="number" id="preBudget" class="qin" min="0" inputmode="numeric" placeholder="Example: 800" style="margin-bottom:18px">
     <div class="qlab">Deliver to</div>
@@ -2732,8 +2734,7 @@ async function renderNotes(){
 }
 // Notification se order: orders ki list pehle load ho, phir wahi order khule
 function noteOrder(id){
-  if(allOrdersCache.some(x=>x.id===id)) return openOrderDetail(id);
-  loadCustomerOrders(); currentOrderDetailId=id; odOpen=''; showScreen('order-detail'); document.getElementById('orderDetailContent').innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';
+  openOrderDetail(id);
 }
 
 function stopTrackBar(){ if(unsubTrack){unsubTrack();unsubTrack=null} trackOrders=[]; const b=document.getElementById('trackBar'); if(b)b.style.display='none' }
@@ -5730,13 +5731,13 @@ function onOrdSearch(v){ ordSearch=String(v||'').trim().toLowerCase(); clearTime
 function toggleOrdFind(){ const b=document.getElementById('ordFind'),i=document.getElementById('ordSearchN'); b.hidden=!b.hidden; if(b.hidden){ i.value=''; onOrdSearch('') } else i.focus() }
 function ordMatch(o){ if(!ordSearch) return true; const parts=[o.orderCode,o.status,o.id,o.description,o.paymentMethod,(o.items||[]).map(i=>i.name).join(' ')]; return parts.join(' ').toLowerCase().includes(ordSearch); }
 function setOrderFilter(f){ordShow=10;orderFilter=f;['all','active','delivered','pre','cancelled'].forEach(k=>{const el=document.getElementById('filter'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.classList.toggle('active',k===f)});renderCustomerOrders()}
-function openOrderDetail(orderId){currentOrderDetailId=orderId;odOpen='';showScreen('order-detail');renderOrderDetail()}
+function openOrderDetail(orderId){ currentOrderDetailId=orderId; odOpen=''; if(!allOrdersCache.some(x=>x.id===orderId)) loadCustomerOrders(); showScreen('order-detail'); renderOrderDetail() }
 
 const odTried=new Set();
 function renderOrderDetail(){
-  const order=allOrdersCache.find(o=>o.id===currentOrderDetailId);
+  const order=allOrdersCache.find(o=>o.id===currentOrderDetailId)||(!ordLoaded&&trackOrders.find(o=>o.id===currentOrderDetailId));
   const cont=document.getElementById('orderDetailContent');
- if(!order){cont.innerHTML='<div class="loading-row">Order not found</div>';return}
+ if(!order){cont.innerHTML=ordLoaded?'<div class="loading-row">Order not found</div>':'<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';return}
   const date=order.date?new Date(order.date.toMillis()).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   const itemsHtml=order.items.map((i,idx)=>{
     const v=[i.size?`Size ${i.size}`:'',i.color||'',`Qty ${i.qty||1}`].filter(Boolean).join(' · ');
@@ -5946,12 +5947,13 @@ async function confirmCancelOrder(){
   }catch(e){alert('Error: '+friendlyErr(e))}
   hideLoading();
 }
+const ordBad=()=>{ loadErr('ordersList','loadCustomerOrders()')(); if(document.getElementById('screen-order-detail').classList.contains('active')&&!allOrdersCache.length&&!trackOrders.some(o=>o.id===currentOrderDetailId)) document.getElementById('orderDetailContent').innerHTML=loadErrHtml('openOrderDetail(currentOrderDetailId)') }; ordBad.box=1;
 function loadCustomerOrders(){
   ordShow=10; ordLoaded=false; ordPreBad=false; const list=document.getElementById('ordersList'); if(!list) return;
   list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';
   if(unsubOrders)unsubOrders(); if(unsubOrdPre)unsubOrdPre();
   const mine=c=>query(collection(db,c),where('userId','==',currentUid)), all=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));
-  unsubOrders=onSnapshot(mine('orders'),s=>{ allOrdersCache=all(s); ordLoaded=true; renderCustomerOrders(); if(document.getElementById('screen-order-detail').classList.contains('active')&&currentOrderDetailId) renderOrderDetail() },loadErr('ordersList','loadCustomerOrders()'));
+  unsubOrders=onSnapshot(mine('orders'),s=>{ allOrdersCache=all(s); ordLoaded=true; renderCustomerOrders(); if(document.getElementById('screen-order-detail').classList.contains('active')&&currentOrderDetailId) renderOrderDetail() },ordBad);
   unsubOrdPre=onSnapshot(mine('pre_orders'),s=>{ allMyPreOrdersCache=all(s); ordPreBad=false; renderCustomerOrders() },()=>{ ordPreBad=true; renderCustomerOrders() });
 }
 
@@ -6030,36 +6032,49 @@ function loadRelatedProducts(cat,cid){
 
 function previewPrePhoto(e){const f=e.target.files[0];if(!f)return;currentPrePhotoFile=f;document.getElementById('prePhotoPreview').src=URL.createObjectURL(f);document.getElementById('prePhotoWrap').style.display='block';document.getElementById('prePhotoPlaceholder').textContent='Change photo'}
 function clearPrePhoto(){currentPrePhotoFile=null;document.getElementById('prePhoto').value='';document.getElementById('prePhotoWrap').style.display='none';document.getElementById('prePhotoPlaceholder').textContent='Add photo'}
-function clearVoice(){audioBlob=null;const p=document.getElementById('voicePlayback');p.pause();p.removeAttribute('src');document.getElementById('voiceWrap').style.display='none'}
-let recTimer=null,recSecs=0;
+const VPLAY='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', VPAUSE='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+let recTimer=null,recSecs=0,recDone=null,recLen=0,voiceUrl='';
+const recFmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+const recBtn=()=>{ const b=document.getElementById('voiceRecordBtn'); b.textContent=audioBlob?'🎤 Record again':'🎤 Speak'; b.classList.remove('recording') };
+function clearVoice(){ audioBlob=null; const p=document.getElementById('voicePlayback'); p.pause(); p.removeAttribute('src'); if(voiceUrl) URL.revokeObjectURL(voiceUrl); voiceUrl=''; document.getElementById('voiceWrap').style.display='none'; recBtn() }
+function voiceReady(){
+  const p=document.getElementById('voicePlayback'), b=document.getElementById('voicePlayBtn'), n=document.getElementById('voiceS'), idle=()=>{ b.innerHTML=VPLAY; b.setAttribute('aria-label','Play your voice note'); n.textContent='Tap play to listen' };
+  if(voiceUrl) URL.revokeObjectURL(voiceUrl); voiceUrl=URL.createObjectURL(audioBlob);
+  p.onplay=()=>{ b.innerHTML=VPAUSE; b.setAttribute('aria-label','Pause'); n.textContent='Playing...' }; p.onpause=p.onended=idle;
+  p.onerror=()=>{ if(!audioBlob) return; idle(); n.textContent='It is saved and will be sent. This phone cannot play it here.' };
+  idle(); p.src=voiceUrl; document.getElementById('voiceT').textContent='Voice note recorded ('+recFmt(recLen)+')'; document.getElementById('voiceWrap').style.display='flex';
+}
+function playVoice(){ const p=document.getElementById('voicePlayback'); if(!p.paused) return p.pause(); if(p.ended||p.currentTime) try{ p.currentTime=0 }catch(e){} const r=p.play(); if(r&&r.catch) r.catch(()=>{ if(p.onerror&&p.error) p.onerror() }) }
 function stopVoiceRecord(auto){
-  const btn=document.getElementById('voiceRecordBtn');
-  clearInterval(recTimer); recTimer=null;
+  clearInterval(recTimer); recTimer=null; const done=recDone||Promise.resolve();
   try{ if(mediaRecorder&&mediaRecorder.state==='recording') mediaRecorder.stop(); }catch(e){}
   try{ if(mediaRecorder&&mediaRecorder.stream) mediaRecorder.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
-  if(btn){ btn.textContent='🎤 Start Recording'; btn.classList.remove('recording'); }
-  if(auto) alert('⏱️ Recording limit reached! The maximum is 3 minutes. Recording has stopped.');
+  if(auto) alert('⏱️ Recording stopped. The limit is 3 minutes.');
+  return done;
 }
 async function toggleVoiceRecord(){
   const btn=document.getElementById('voiceRecordBtn');
   if(mediaRecorder&&mediaRecorder.state==='recording'){ stopVoiceRecord(false); return; }
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    mediaRecorder=new MediaRecorder(stream); audioChunks=[];
-    mediaRecorder.ondataavailable=e=>{audioChunks.push(e.data)};
-    mediaRecorder.onstop=()=>{ audioBlob=new Blob(audioChunks,{type:'audio/webm'}); const url=URL.createObjectURL(audioBlob); const pb=document.getElementById('voicePlayback'); pb.src=url; document.getElementById('voiceWrap').style.display='flex'; };
-    mediaRecorder.start(); recSecs=0;
-    const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-    btn.textContent='⏹️ Stop ('+fmt(0)+' / 3:00)'; btn.classList.add('recording');
-    recTimer=setInterval(()=>{ recSecs++; btn.textContent='⏹️ Stop ('+fmt(recSecs)+' / 3:00)'; if(recSecs>=MAX_REC_SEC) stopVoiceRecord(true); },1000);
-  }catch(e){ alert('Microphone is not allowed') }
+    document.getElementById('voicePlayback').pause();
+    const mr=mediaRecorder=new MediaRecorder(stream), parts=audioChunks=[], t0=Date.now();
+    mr.ondataavailable=e=>{ if(e.data&&e.data.size) parts.push(e.data) };
+    // iPhone mp4 me aur Android webm me record karta hai: jo asli kism hai wahi likhni hai, warna player "Error" dikhata hai
+    recDone=new Promise(ok=>{ mr.onstop=()=>{ const ms=Date.now()-t0, b=new Blob(parts,{type:String(mr.mimeType||(parts[0]&&parts[0].type)||'audio/mp4').split(';')[0]});
+      if(ms>=800&&b.size){ audioBlob=b; recLen=Math.max(1,Math.min(MAX_REC_SEC,Math.round(ms/1000))); voiceReady() } else alert('The recording was too short. Please try again.');
+      recBtn(); ok() } });
+    mr.start(); recSecs=0; btn.textContent='⏹️ Stop ('+recFmt(0)+' / 3:00)'; btn.classList.add('recording');
+    recTimer=setInterval(()=>{ recSecs++; btn.textContent='⏹️ Stop ('+recFmt(recSecs)+' / 3:00)'; if(recSecs>=MAX_REC_SEC) stopVoiceRecord(true); },1000);
+  }catch(e){ recBtn(); alert('Allow the microphone in your browser settings to record.') }
 }
 async function submitPreOrder(btn){
   if(guestGate()) return;
   if(await restrictedGuard(true)) return;
+  if(mediaRecorder&&mediaRecorder.state==='recording') await stopVoiceRecord(false); // stop dabana bhool gaye to bhi recording jaye
   const desc=document.getElementById('preDesc').value.trim();
   const budget=parseFloat(document.getElementById('preBudget').value)||0;
-  if(!desc) return alert('Please write a few words about what you need.');
+  if(!desc&&!audioBlob) return alert('Tell us what you need. Write a few words or record your voice.');
   // Chuna hua address hi jata hai (checkout jaisa)
   const a=selectedAddress();
   if(!a){ openAddrSheet(); return }
@@ -6072,7 +6087,7 @@ async function submitPreOrder(btn){
     const [photoUrl,audioUrl]=await Promise.all([currentPrePhotoFile?uploadToCloudinary(currentPrePhotoFile,'image'):'', audioBlob?uploadToCloudinary(audioBlob,'video'):'']);
     
     const preId=await addDaily('pre_orders',10,{
-        userId:currentUid, description:desc, budget, name, phone, building, address, landmark, pincode,
+        userId:currentUid, description:desc||'Voice note', budget, name, phone, building, address, landmark, pincode,
         photoUrl, audioUrl, latitude:preLat, longitude:preLng,
         status:'Pending', date:serverTimestamp()
     },'You can send up to 10 pre-orders a day. Please try again tomorrow.');
@@ -6208,21 +6223,26 @@ async function openLiveMap(col, orderId){
   const session=liveSession;
   const m=document.createElement('div'); m.id='liveMapModal';
   m.style.cssText='position:fixed;inset:0;z-index:100000;background:var(--bg);display:flex;flex-direction:column';
-  m.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;color:var(--text);font-weight:900">🛵 Delivery Boy Live<button onclick="closeLiveMap()" style="background:var(--card2);color:var(--text);border:none;border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer">✕ Close</button></div><div id="liveStatus" style="padding:0 14px 10px;font-size:12px;color:var(--text-dim);font-weight:700">Getting location...</div><div id="liveMapBox" style="flex:1;min-height:0"></div><a id="liveGmap" target="_blank" style="display:none;margin:10px 14px calc(10px + env(safe-area-inset-bottom));padding:13px;text-align:center;border-radius:10px;background:var(--success);color:#fff;font-weight:800;text-decoration:none">Open in Google Maps</a>`;
+  m.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;color:var(--text);font-weight:900">🛵 Delivery Boy Live<button onclick="closeLiveMap()" style="background:var(--card2);color:var(--text);border:none;border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer">✕ Close</button></div><div id="liveStatus" style="padding:0 14px 10px;font-size:12px;color:var(--text-dim);font-weight:700">Getting location...</div><div id="liveWait" style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:var(--text)"><span style="font-size:44px">🛵</span><b style="font-size:16px">Waiting for the location</b><span style="font-size:13.5px;color:var(--text-dim);max-width:280px;line-height:1.5">The map opens here as soon as the delivery partner shares their location.</span></div><div id="liveMapBox" style="flex:1;min-height:0;display:none"></div><a id="liveGmap" target="_blank" style="display:none;margin:10px 14px calc(10px + env(safe-area-inset-bottom));padding:13px;text-align:center;border-radius:10px;background:var(--success);color:#fff;font-weight:800;text-decoration:none">Open in Google Maps</a>`;
   document.body.appendChild(m);
   let order=null;
   try{ const d=await getDoc(doc(db,col,orderId)); if(d.exists()) order=d.data(); }catch(e){}
   let mapOk=true; try{ await loadLeaflet(); }catch(e){ mapOk=false; }
   if(session!==liveSession) return;
-  const home=(order&&order.latitude&&order.longitude)?[order.latitude,order.longitude]:null;
-  if(order&&!['Shipped','Out for Delivery'].includes(order.status)){ const el0=document.getElementById('liveStatus'); if(el0) el0.textContent='This order is not out for delivery, so live location is not available.'; return }
+  const inIndia=p=>p[0]>6&&p[0]<38&&p[1]>68&&p[1]<98, home=order&&order.latitude&&order.longitude&&inIndia([+order.latitude,+order.longitude])?[+order.latitude,+order.longitude]:null;
+  if(order&&!['Shipped','Out for Delivery'].includes(order.status)){ const el0=document.getElementById('liveStatus'); if(el0) el0.textContent='This order is not out for delivery, so live location is not available.'; document.getElementById('liveWait').style.display='none'; return }
   let riderMarker=null, last=null, failed=false, ended=false; const liveT0=Date.now();
   const icon=e=>window.L.divIcon({html:`<div style="font-size:30px;line-height:32px">${e}</div>`,className:'',iconSize:[32,32],iconAnchor:[16,28]});
-  if(mapOk){
-    liveMap=window.L.map('liveMapBox').setView(home||[22.97,78.65],home?15:5);
+  // Map sirf delivery ke ilake ka: na poora desh dikhta hai, na desh ki border
+  const area=(...pts)=>{ const b=window.L.latLngBounds(pts); return window.L.latLngBounds([b.getSouth()-.2,b.getWest()-.2],[b.getNorth()+.2,b.getEast()+.2]) };
+  const showMap=p=>{
+    if(!mapOk||liveMap) return; const box=document.getElementById('liveMapBox'); if(!box) return;
+    document.getElementById('liveWait').style.display='none'; box.style.display='block';
+    liveMap=window.L.map('liveMapBox',{minZoom:12,maxZoom:19,maxBounds:area(p),maxBoundsViscosity:1}).setView(p,15); liveMap.attributionControl.setPrefix(false);
     window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(liveMap);
     if(home) window.L.marker(home,{icon:icon('🏠')}).addTo(liveMap);
-  }
+  };
+  if(home) showMap(home);
   const status=()=>{
     const el=document.getElementById('liveStatus'); if(!el||failed)return;
     if(ended){el.textContent=last?'Live tracking has stopped (timed out or delivered). Close and reopen this screen to see it again.':'The delivery is complete or location is off.';return}
@@ -6237,8 +6257,9 @@ async function openLiveMap(col, orderId){
     if(!snap.exists()){const was=!!last;last=null;g.style.display='none';if(riderMarker){riderMarker.remove();riderMarker=null}if(was){ended=true;stopSub()}status();return}
     const d=snap.data(); const p=[Number(d.lat),Number(d.lng)];
     last={time:d.at&&d.at.toMillis?d.at.toMillis():Date.now()};
-    g.href=`https://www.google.com/maps?q=${p[0]},${p[1]}`; g.style.display='block';
-    if(mapOk&&liveMap){
+    g.href=`https://www.google.com/maps?q=${p[0]},${p[1]}`; g.style.display='block'; if(!mapOk) document.getElementById('liveWait').style.display='none';
+    if(mapOk&&inIndia(p)){
+      showMap(p); if(!liveMap) return status(); liveMap.setMaxBounds(home?area(p,home):area(p));
       if(!riderMarker){riderMarker=window.L.marker(p,{icon:icon('🛵')}).addTo(liveMap); if(home)liveMap.fitBounds([p,home],{padding:[50,50],maxZoom:16});else liveMap.setView(p,16)}
       else{riderMarker.setLatLng(p); if(!liveMap.getBounds().contains(p))liveMap.panTo(p)}
     }
@@ -6536,6 +6557,7 @@ requestStockAlert,
 contactEmail,
 onOrdSearch,
 stopVoiceRecord,
+playVoice,
 goBack,
 navTab,
 navSwap,
