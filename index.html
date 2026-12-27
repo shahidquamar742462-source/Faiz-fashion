@@ -5587,7 +5587,7 @@ async function submitOrder(){
   if(allowedAreas.length>0){
     const pin=document.getElementById('chkPincode').value.trim().toLowerCase();
     if(!pin)return alert('Enter pincode');
-    const ok=allowedAreas.some(a=>pin.includes(a)||a.includes(pin));
+    const ok=/^\d{6}$/.test(pin)&&allowedAreas.includes(pin);
     if(!ok)return alert('❌ We do not deliver here');
   }
   { const _sa=selectedAddress(); if(!_sa||!addrUsable(_sa)){ alert('Add a delivery address'); openAddrSheet(); return } }
