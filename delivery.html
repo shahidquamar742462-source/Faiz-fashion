@@ -338,9 +338,13 @@ function logoutRider() {
 
 const PUSH_URL = "https://fragrant-violet-e6f9.shahidquamar742462.workers.dev/push";
 const VAPID_KEY = "BODY90YXYHo0t81vkp1EiJw9-SHy9rPMrvE29X-gSqfVb1h9OTEPNpPeB6LjJnCCzrj6zpauqdF8du4REDxhfi0";
+// Kamzor internet par page atka na rahe: itni der me jawab na aaye to ruk jao
+const SLOW = 'slow';
+function within(p, ms){ let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error(SLOW)), ms); })]).finally(() => clearTimeout(t)); }
+async function fetchT(url, opts, ms){ const c = new AbortController(); try{ return await within(fetch(url, {...opts, signal: c.signal}).then(async r => ({ ok: r.ok, j: await r.json().catch(() => ({})) })), ms); }catch(e){ c.abort(); throw e; } }
 async function pushNotify(payload){
-    try{ if(!auth.currentUser) return; const t = await auth.currentUser.getIdToken();
-        await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(payload)});
+    try{ if(!auth.currentUser) return; const t = await within(auth.currentUser.getIdToken(), 10000);
+        await fetchT(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(payload)}, 15000);
     }catch(e){ console.log('push',e); }
 }
 async function enableRiderPush(){
@@ -539,16 +543,16 @@ window.verifyAndDeliver = async function(orderId, type, btn) {
     const otp = enteredOtp.trim();
     if (!/^\d{4}$/.test(otp)) return alert("The OTP has 4 digits");
     if (!confirm("Have you handed the items to the customer?")) return;
-    if (btn) btn.disabled = true;
+    const label = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
     try {
-        const t = await auth.currentUser.getIdToken();
-        const r = await fetch(PUSH_URL.replace(/\/push$/, '/deliver'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
-            body: JSON.stringify({ id: orderId, col: type === 'pre' ? 'pre_orders' : 'orders', otp }) });
-        const j = await r.json().catch(() => ({}));
-        if (r.ok && j.ok) { removeLive(orderId); alert("✅ Order Delivered!"); }
+        const t = await within(auth.currentUser.getIdToken(), 10000);
+        const { ok, j } = await fetchT(PUSH_URL.replace(/\/push$/, '/deliver'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+            body: JSON.stringify({ id: orderId, col: type === 'pre' ? 'pre_orders' : 'orders', otp }) }, 20000);
+        if (ok && j.ok) { removeLive(orderId); alert("✅ Order Delivered!"); }
         else alert(j.error || "Could not mark it delivered. Please try again.");
-    } catch (e) { alert("❌ Internet problem. Please try again."); }
-    if (btn) btn.disabled = false;
+    } catch (e) { alert(e && e.message === SLOW ? "⏳ Internet is slow. Please try again. It is safe to press it again." : "❌ Internet problem. Please try again."); }
+    if (btn) { btn.disabled = false; btn.textContent = label; }
 }
 
 window.completeExchange = async function(orderId) {
@@ -557,7 +561,7 @@ window.completeExchange = async function(orderId) {
     
     try {
         const orderRef = doc(db, 'orders', orderId);
-        const orderSnap = await getDoc(orderRef);
+        const orderSnap = await within(getDoc(orderRef), 20000);
         if(!orderSnap.exists()) return;
         
         const orderData = orderSnap.data();
@@ -565,13 +569,13 @@ window.completeExchange = async function(orderId) {
         currentTimeline.push({ status: 'Completed', date: new Date().toISOString() });
 
         // Status ko Completed karo, jisse ye order admin aur delivery panel dono se hat jaye
-        await updateDoc(orderRef, { 
+        await within(updateDoc(orderRef, { 
             returnStatus: 'Completed',
             returnTimeline: currentTimeline
-        });
+        }), 20000);
         alert("✅ Exchange Completed Successfully!");
     } catch (e) {
-        alert("Error: " + e.message);
+        alert(e && e.message === SLOW ? "⏳ Internet is slow. Keep this page open and check the list again in a minute." : "Error: " + e.message);
     }
 }
 
