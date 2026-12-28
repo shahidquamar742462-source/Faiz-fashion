@@ -130,7 +130,7 @@ window.splashTimer = setTimeout(function() { splashProblem('The internet is slow
     <!-- TABS -->
     <div class="tabs">
         <div role="button" tabindex="0" class="tab active" id="tab-deliveries" onclick="switchTab('deliveries')">🛵 Deliveries</div>
-        <div role="button" tabindex="0" class="tab exchange-tab" id="tab-exchanges" onclick="switchTab('exchanges')">🔄 Exchanges <span class="exchange-badge" id="exBadge">0</span></div>
+        <div role="button" tabindex="0" class="tab exchange-tab" id="tab-exchanges" onclick="switchTab('exchanges')">🔄 Returns / Exchanges <span class="exchange-badge" id="exBadge">0</span></div>
     </div>
 
     <div id="locStatus" style="display:none;padding:10px 14px;font-size:12px;font-weight:700;text-align:center;background:#e8f5e9;color:#1b5e20"></div>
@@ -371,7 +371,7 @@ window.requestNotificationPermission = async function() {
 
 function showNewOrderNotification(order, isExchange = false) {
     if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(isExchange ? "🔄 New Exchange Assigned!" : "🚨 New Order Assigned!", {
+        new Notification(isExchange ? (isEx(order) ? "🔄 New Exchange Assigned!" : "↩️ New Return Pickup Assigned!") : "🚨 New Order Assigned!", {
             body: `Order #${order.orderCode || ''} for ${order.customerName || order.name || 'Customer'}`,
             icon: "logo.png", 
             vibrate: [200, 100, 200]
@@ -400,7 +400,10 @@ function listenMany(col, field, stField, statuses, cb) {
     }, loadErr('ordersContainer', 'location.reload()')));
     return () => off.forEach(u => u());
 }
-function tell(d, ex) { const k = (ex ? 'x' : '') + d.id; if (!told.has(k)) { told.add(k); showNewOrderNotification(d.data(), ex); } }
+// Return: saman lena hai. Exchange: pehle purana lena, phir (Exchange Shipped par) naya dena
+const isEx = o => !!o.returnDetails && o.returnDetails.type === 'Exchange';
+const retTask = o => ['Approved', 'Pickup Scheduled'].includes(o.returnStatus) ? 'pick' : o.returnStatus === 'Exchange Shipped' && isEx(o) ? 'give' : '';
+function tell(d, ex) { const k = (ex ? (retTask(d.data()) === 'give' ? 'y' : 'x') : '') + d.id; if (!told.has(k)) { told.add(k); showNewOrderNotification(d.data(), ex); } }
 function listenOrders() {
     if (unsubscribeOrders) unsubscribeOrders();
     if (unsubscribePreOrders) unsubscribePreOrders();
@@ -420,6 +423,7 @@ function listenOrders() {
 function listenExchanges() {
     if (unsubscribeExchanges) unsubscribeExchanges();
     unsubscribeExchanges = listenMany('orders', 'returnDeliveryBoy.phone', 'returnStatus', RET_ACTIVE, docs => {
+        docs = docs.filter(d => retTask(d.data())); // uthane ke baad order yahan se hat jata hai
         docs.forEach(d => tell(d, true));
         exchangesArr = docs.map(d => ({ id: d.id, type: 'exchange', ...clean(d.data()) }));
         const badge = document.getElementById('exBadge');
@@ -495,7 +499,7 @@ function renderCombinedOrders() {
     else {
         // EXCHANGES TAB
         if (exchangesArr.length === 0) {
-            container.innerHTML = '<div class="empty"><div style="font-size:40px;margin-bottom:10px">🔄</div>No exchange requests right now.</div>';
+            container.innerHTML = '<div class="empty"><div style="font-size:40px;margin-bottom:10px">🔄</div>No returns or exchanges right now.</div>';
             return;
         }
 
@@ -503,33 +507,26 @@ function renderCombinedOrders() {
             const mapBtn = (o.latitude && o.longitude) ? `<a href="https://www.google.com/maps?q=${o.latitude},${o.longitude}" target="_blank" class="btn btn-map">📍 Map</a>` : `<div class="btn btn-map" style="opacity:0.5;">📍 No Loc</div>`;
             const callBtn = `<a href="tel:${o.phone}" class="btn btn-call">📞 Call</a>`;
             
-            // Original Item Find karo
-            const item = o.items.find(i => i.productId === o.returnDetails.productId) || o.items[0];
-            
-            let exDetails = `
-                <div style="font-weight:900; color:#A84E07; margin-bottom:8px;">Return Item:</div>
-                <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
-                    <img alt="" src="${item.img}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;">
-                    <div>
-                        <div style="font-weight:bold; font-size:14px;">${item.name}</div>
-                        <div style="font-size:12px; color:var(--text-dim);">Size: ${item.size || '-'} | Color: ${item.color || '-'}</div>
-                    </div>
+            const d = o.returnDetails || {}, ex = isEx(o), give = retTask(o) === 'give';
+            const item = (o.items || []).find(i => i.productId === d.productId) || (o.items || [])[0] || {};
+            const to = [d.newSize ? 'Size: ' + d.newSize : '', d.newColor ? 'Color: ' + d.newColor : ''].filter(Boolean).join('<br>') || 'Same item';
+            const tag = ex ? '<span style="background:#A84E07;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">EXCHANGE</span>' : '<span style="background:#B42318;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">RETURN</span>';
+            const details = give
+                ? `<div style="font-weight:900; color:var(--success); margin-bottom:8px;">Give this new item:</div><div style="font-size:14px; font-weight:bold; background:#e8f5e9; color:#14532d; padding:10px; border-radius:8px;">${d.productName || item.name || 'Item'}<br>${to}</div>`
+                : `<div style="font-weight:900; color:#A84E07; margin-bottom:8px;">Collect this item:</div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    ${item.img ? `<img alt="" src="${item.img}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;">` : ''}
+                    <div><div style="font-weight:bold; font-size:14px;">${d.productName || item.name || 'Item'}</div>${String(d.productName || '').includes(', ') ? '' : `<div style="font-size:12px; color:var(--text-dim);">Size: ${item.size || '-'} | Color: ${item.color || '-'}</div>`}</div>
                 </div>
-                <div style="font-weight:900; color:var(--success); margin-bottom:8px; border-top:1px dashed #ccc; padding-top:8px;">Exchange To:</div>
-                <div style="font-size:13px; font-weight:bold; background:#e8f5e9; padding:10px; border-radius:8px;">
-                    Size: ${o.returnDetails.newSize || 'Same'} <br>
-                    Color: ${o.returnDetails.newColor || 'Same'}
-                </div>
-            `;
-
+                <div style="font-size:13px; font-weight:bold; margin-top:10px; background:#FFF1DC; color:#6B3A00; padding:10px; border-radius:8px;">${ex ? 'Only collect the old item now. The shop will send the new one later.' : 'Only collect the item. Do not give a new item or money.'}</div>`;
             return `
             <div class="order-card exchange-card">
-                <div class="order-head"><div class="order-id">#${o.orderCode || o.id.slice(-8).toUpperCase()} <span style="background:#A84E07;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">EXCHANGE</span></div></div>
+                <div class="order-head"><div class="order-id">#${o.orderCode || o.id.slice(-8).toUpperCase()} ${tag}</div></div>
                 <div class="cust-name">${o.customerName || 'Customer'}</div>
                 <div class="cust-address">${o.building ? o.building + ', ' : ''}${o.address}${o.landmark ? `<br><b>Landmark:</b> ${o.landmark}` : ''}</div>
-                <div class="items-list">${exDetails}</div>
+                <div class="items-list">${details}</div>
                 <div class="btn-group">${callBtn}${mapBtn}</div>
-                <button class="btn btn-exchange" onclick="completeExchange('${o.id}')">🔄 Mark Exchange Completed</button>
+                ${give ? '<div style="font-size:13px;font-weight:700;margin-top:10px;text-align:center">After giving it, tell the shop. The shop will mark it completed.</div>' : `<button class="btn btn-exchange" onclick="itemPicked('${o.id}', this)">📦 Item picked up</button>`}
             </div>`;
         }).join('');
     }
@@ -555,28 +552,20 @@ window.verifyAndDeliver = async function(orderId, type, btn) {
     if (btn) { btn.disabled = false; btn.textContent = label; }
 }
 
-window.completeExchange = async function(orderId) {
+// Partner sirf "saman le liya" batata hai. Jaanch, refund aur Completed dukan karti hai.
+window.itemPicked = async function(orderId, btn) {
     if (!myPos) return showGate('Turn on location first.');
-    if(!confirm("Have you safely picked up the exchange item?")) return;
-    
+    if (!confirm("Have you collected the item from the customer?")) return;
+    const label = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
     try {
-        const orderRef = doc(db, 'orders', orderId);
-        const orderSnap = await within(getDoc(orderRef), 20000);
-        if(!orderSnap.exists()) return;
-        
-        const orderData = orderSnap.data();
-        const currentTimeline = orderData.returnTimeline || [];
-        currentTimeline.push({ status: 'Completed', date: new Date().toISOString() });
-
-        // Status ko Completed karo, jisse ye order admin aur delivery panel dono se hat jaye
-        await within(updateDoc(orderRef, { 
-            returnStatus: 'Completed',
-            returnTimeline: currentTimeline
-        }), 20000);
-        alert("✅ Exchange Completed Successfully!");
+        const orderRef = doc(db, 'orders', orderId), snap = await within(getDoc(orderRef), 20000);
+        if (!snap.exists() || retTask(snap.data()) !== 'pick') return alert("This order has changed. Please check the list again.");
+        await within(updateDoc(orderRef, { returnStatus: 'Item Picked Up', returnTimeline: [...(snap.data().returnTimeline || []), { status: 'Item Picked Up', date: new Date().toISOString() }] }), 20000);
+        pushNotify({ type: 'return_status', id: orderId, col: 'orders' });
+        alert("✅ Saved. Now bring the item to the shop.");
     } catch (e) {
-        alert(e && e.message === SLOW ? "⏳ Internet is slow. Keep this page open and check the list again in a minute." : "Error: " + e.message);
-    }
+        alert(e && e.message === SLOW ? "⏳ Internet is slow. Keep this page open and check the list again in a minute." : "❌ Could not save. Please try again.");
+    } finally { if (btn) { btn.disabled = false; btn.textContent = label; } }
 }
 
 window.loginRider = loginRider;
