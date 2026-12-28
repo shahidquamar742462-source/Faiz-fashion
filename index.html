@@ -2096,6 +2096,7 @@ button:active,[role=button]:active{opacity:.72}
   <div id="retItemsList" style="max-height: 150px; overflow-y: auto; background: var(--card2); padding: 10px; border-radius: 8px;"></div>
 </div>
     <div class="input-group"><label>Request Type</label><select id="retType" onchange="toggleExchangeFields()"><option value="Return">Return</option><option value="Exchange">Exchange</option></select></div>
+    <div id="retSame" class="qs" style="display:none;margin-bottom:14px"></div>
     <div class="input-group" id="exchangeSizeGroup" style="display:none"><label>New Size</label><select id="retNewSize"></select></div>
     <div class="input-group" id="exchangeColorGroup" style="display:none"><label>New Color</label><select id="retNewColor"></select></div>
     <div class="input-group"><label>Issue</label><select id="retCondition"><option value="Size Issue">Size Issue</option><option value="Color Issue">Color Issue</option><option value="Product Defect">Defect</option><option value="Wrong Item">Wrong Item</option><option value="Other">Other</option></select></div>
@@ -5809,7 +5810,7 @@ function renderOrderDetail(){
   if(order.status==='Delivered'&&!retHas(order)){
     const at=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()), days=(Date.now()-at)/86400000;
     if(days>7) closed='<div class="qs" style="text-align:center">The return / exchange window has closed (7 days)</div>';
-    else if(order.items.some(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'})) help+=hrow('refresh','Return or exchange',Math.max(0,Math.ceil(7-days))+' days left',`openReturnModal('${order.id}')`);
+    else { const l=retItems(order); if(!l) retLoad(order).then(()=>{ if(document.getElementById('screen-order-detail').classList.contains('active')) renderOrderDetail() }).catch(e=>console.log('return',e)); else if(l.length) help+=hrow('refresh',l.some(i=>retP.get(i.productId).pol==='all')?'Return or exchange':'Exchange',Math.max(0,Math.ceil(7-days))+' days left',`openReturnModal('${order.id}')`) }
   }
   if(retHas(order)) help+=hrow('refresh','Return / exchange','Status: '+escapeHtml(order.returnStatus),'');
   if(order.returnRefund){ const r=order.returnRefund, n=v=>Math.round(Number(v)||0), to=rfPaidLine(order.id); help+=hrow('card','Refund complete',[n(r.cash)?`₹${n(r.cash)} sent${to?' to '+to:' to you'}`:'',n(r.wallet)?`₹${n(r.wallet)} in your wallet`:'',n(r.points)?`${n(r.points)} points returned`:''].filter(Boolean).join('<br>'),'') }
@@ -6210,52 +6211,37 @@ async function drawRetRefund(change){
   el.innerHTML='<div style="font-weight:800;color:var(--text);margin-bottom:8px">Where should we send your refund?</div>'+(rrForm?rfForm('rr'):`<div style="display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:12px;margin-bottom:14px"><span style="flex:1;font-size:14px;font-weight:700;color:var(--text);overflow-wrap:anywhere">${escapeHtml(rfLine(x))}</span><button type="button" class="btn-small" onclick="drawRetRefund(1)">Change</button></div>`);
 }
 let currentReturnOrderId=null;
-function openReturnModal(orderId){
-  const order = allOrdersCache.find(o => o.id === orderId);
-  if(!order) return;
-  currentReturnOrderId = orderId;
-  const items = order.items.map((i,k)=>({...i,_k:k})).filter(i => {
-      if((order.cancelledItems||[]).includes(i._k)) return false;
-      const p = categoriesCache.find(c => c.id === i.productId);
-      return p && p.returnPolicy !== 'No Return Policy';
-  });
-  const list = document.getElementById('retItemsList');
-  list.innerHTML = items.map((i, idx) => `
-    <label style="display:flex; align-items:center; gap:10px; margin-bottom:8px; background:var(--card); padding:8px; border-radius:6px; cursor:pointer;">
-      <input type="checkbox" class="ret-item-cb" value="${idx}" onchange="updateReturnItemDetails()" style="width:18px; height:18px; accent-color:var(--primary)">
-      <div style="flex:1;">
-        <div style="font-weight:700; font-size:13px;">${escapeHtml(i.name)}</div>
-        <div style="font-size:11px; color:var(--text-dim);">Size: ${i.size || '-'} | Qty: ${i.qty || 1}</div>
-      </div>
-    </label>
-  `).join('');
-  list.dataset.items = JSON.stringify(items);
-  document.getElementById('retReason').value = '';
-  document.getElementById('retType').value='Return'; updateReturnItemDetails(); drawRetRefund();
-  document.getElementById('returnRequestModal').style.display = 'flex';
+// Product ki return policy: '' = kuch nahi, 'ex' = sirf exchange, 'all' = return aur exchange
+const retPol=v=>{ const s=String(v||'').trim(); return /only exchange|exchange only/i.test(s)?'ex':!s||/^no\b/i.test(s)?'':/no return/i.test(s)?'ex':'all' };
+// Policy, size aur color hamesha taaza product se: dukaan ki list me har product load nahi hota
+const retP=new Map();
+async function retLoad(order){ const now=Date.now(), ids=[...new Set((order.items||[]).map(i=>i.productId).filter(Boolean))].filter(i=>!(now-(retP.get(i)||{t:0}).t<300000)); await Promise.all(ids.map(async i=>{ const d=await getDoc(doc(db,'categories',i)), p=d.exists()?d.data():{}; retP.set(i,{t:Date.now(),pol:retPol(p.returnPolicy),sizes:(p.sizes||[]).map(String),colors:(p.colors||[]).map(String)}) })) }
+// null = abhi load nahi hua
+function retItems(order){ const a=(order.items||[]).map((i,k)=>({...i,_k:k})).filter(i=>i.productId&&!(order.cancelledItems||[]).includes(i._k)); return a.some(i=>!retP.has(i.productId))?null:a.filter(i=>retP.get(i.productId).pol) }
+let retList=[];
+async function openReturnModal(orderId){
+  const order=allOrdersCache.find(o=>o.id===orderId); if(!order) return;
+  showLoading(); try{ await retLoad(order) }catch(e){ console.log('return',e) } hideLoading();
+  const l=retItems(order); if(!l) return alert('Could not load the return options. Check your internet connection and try again.');
+  if(!l.length) return alert('These items cannot be returned or exchanged.');
+  retList=l; currentReturnOrderId=orderId; const can=l.some(i=>retP.get(i.productId).pol==='all'), t=document.getElementById('retType');
+  t.innerHTML=(can?'<option value="Return">Return</option>':'')+'<option value="Exchange">Exchange</option>'; t.value=can?'Return':'Exchange';
+  document.getElementById('retReason').value=''; toggleExchangeFields();
+  document.getElementById('returnRequestModal').style.display='flex';
 }
-  function updateReturnItemDetails(){
-  const cbs = document.querySelectorAll('.ret-item-cb:checked');
-  const type = document.getElementById('retType').value;
-  if (type === 'Exchange' && cbs.length > 1) {
-    alert('⚠️ You can select only 1 item at a time for exchange.');
-    cbs[cbs.length - 1].checked = false;
-    return;
-  }
-  const ex = type === 'Exchange';
-  document.getElementById('exchangeSizeGroup').style.display = ex ? 'block' : 'none';
-  document.getElementById('exchangeColorGroup').style.display = ex ? 'block' : 'none';
-  if (ex && cbs.length === 1) {
-    const items = JSON.parse(document.getElementById('retItemsList').dataset.items || '[]');
-    const selectedItem = items[parseInt(cbs[0].value)];
-    const product = categoriesCache.find(c => c.id === selectedItem.productId);
-    if (product) {
-      document.getElementById('retNewSize').innerHTML = '<option value="">-- Size --</option>' + (product.sizes || []).map(s => `<option value="${s}">${s}</option>`).join('');
-      document.getElementById('retNewColor').innerHTML = '<option value="">-- Color --</option>' + (product.colors || []).map(c => `<option value="${c}">${c}</option>`).join('');
-    }
-  }
+// Return me sirf wahi item jinka return hota hai, Exchange me sab. Tick jahan tak ho sake bacha rahe.
+function toggleExchangeFields(){
+  const ex=document.getElementById('retType').value==='Exchange', box=document.getElementById('retItemsList'), was=[...box.querySelectorAll('.ret-item-cb:checked')].map(c=>Number(c.dataset.k));
+  const l=retList.filter(i=>ex||retP.get(i.productId).pol==='all'), hid=retList.length-l.length; let on=l.filter(i=>was.includes(i._k)).map(i=>i._k); if(ex) on=on.slice(0,1); if(l.length===1) on=[l[0]._k];
+  box.innerHTML=l.map((i,n)=>`<label style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:var(--card);padding:8px;border-radius:6px;cursor:pointer"><input type="checkbox" class="ret-item-cb" value="${n}" data-k="${i._k}" ${on.includes(i._k)?'checked':''} onchange="updateReturnItemDetails(this)" style="width:18px;height:18px;accent-color:var(--primary)"><div style="flex:1"><div style="font-weight:700;font-size:13px">${escapeHtml(i.name)}</div><div style="font-size:11px;color:var(--text-dim)">Size: ${escapeHtml(i.size||'-')} | Qty: ${i.qty||1}${retP.get(i.productId).pol==='ex'?' | Exchange only':''}</div></div></label>`).join('')+(hid?`<div class="qs">${hid} item${hid>1?'s':''} can only be exchanged. Choose Exchange to see ${hid>1?'them':'it'}.</div>`:'');
+  box.dataset.items=JSON.stringify(l); updateReturnItemDetails(); drawRetRefund();
 }
-function toggleExchangeFields(){drawRetRefund();const ex=document.getElementById('retType').value==='Exchange';document.getElementById('exchangeSizeGroup').style.display=ex?'block':'none';document.getElementById('exchangeColorGroup').style.display=ex?'block':'none'}
+function updateReturnItemDetails(el){
+  const ex=document.getElementById('retType').value==='Exchange'; if(ex&&el&&el.checked) document.querySelectorAll('.ret-item-cb').forEach(c=>{ if(c!==el) c.checked=false }); // exchange me ek hi item
+  const cb=ex?document.querySelector('.ret-item-cb:checked'):null, it=cb&&retList.find(i=>i._k===Number(cb.dataset.k)), p=it?retP.get(it.productId):{sizes:[],colors:[]};
+  [['Size',p.sizes],['Color',p.colors]].forEach(([n,a])=>{ const s=document.getElementById('retNew'+n), v=s.value; s.innerHTML=`<option value="">-- ${n} --</option>`+a.map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join(''); s.value=a.includes(v)?v:''; document.getElementById(`exchange${n}Group`).style.display=a.length?'block':'none' });
+  const note=document.getElementById('retSame'); note.style.display=ex?'block':'none'; note.textContent=!it?'Select an item to see its sizes and colors.':p.sizes.length||p.colors.length?'':'This item has no other size or color. You will get the same item again.'; if(!note.textContent) note.style.display='none';
+}
 function closeReturnModal(){document.getElementById('returnRequestModal').style.display='none';document.getElementById('retReason').value=''}
 async function submitReturnRequest(){
   const reason = document.getElementById('retReason').value.trim();
@@ -6270,7 +6256,7 @@ async function submitReturnRequest(){
   const newColor = document.getElementById('retNewColor').value;
   if(type === 'Exchange') {
       if(selectedItems.length > 1) return alert('Select only 1 item for exchange.');
-      if(!newSize && !newColor) return alert('Select a new size or color.');
+      const p=retP.get(selectedItems[0].productId); if((p.sizes.length||p.colors.length) && !newSize && !newColor) return alert('Select a new size or color.');
   }
   // refund kahan jayega: pehle ye save ho, tabhi request jaye
   let put=null;
@@ -6289,7 +6275,7 @@ async function submitReturnRequest(){
       returnTimeline: [{ status: 'Requested' }], returnRequestDate: serverTimestamp()
     });
     workerPost('/notify',{type:'return',id:currentReturnOrderId}); // admin ko khabar
-    alert('✅ Return/Exchange request submitted!');
+    alert(type==='Return'?'✅ Return request sent':'✅ Exchange request sent');
     closeReturnModal();
   } catch(e) { alert('Error: ' + friendlyErr(e)); }
   hideLoading();
