@@ -148,6 +148,8 @@ window.splashTimer = setTimeout(function() { splashProblem('The internet is slow
 </div>
 
 <script type="module">
+// Chhoti khabar: OK dabane ki zaroorat nahi
+function say(m){ let t=document.getElementById('say'); if(!t){ t=document.createElement('div'); t.id='say'; t.setAttribute('role','status'); t.style.cssText='position:fixed;left:50%;bottom:40px;transform:translateX(-50%);width:max-content;max-width:88vw;background:#1F2A24;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:700;text-align:center;z-index:99999;pointer-events:none'; document.body.appendChild(t) } t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>{ t.style.display='none' },3500) }
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, query, where, onSnapshot as fsSnap, doc, updateDoc, serverTimestamp, arrayUnion, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -365,7 +367,7 @@ window.requestNotificationPermission = async function() {
     if(!("Notification" in window)) return alert("This device does not support notifications.");
     if(Notification.permission === 'denied') return alert("Notifications are blocked. Allow them in Phone Settings > App > Notifications.");
     const ok = await enableRiderPush();
-    if(ok){ document.getElementById('notifBanner').style.display = 'none'; alert("Notifications are on!"); }
+    if(ok){ document.getElementById('notifBanner').style.display = 'none'; say("Notifications are on"); }
     else alert("Could not turn on notifications. Please try again.");
 }
 
@@ -409,7 +411,7 @@ function listenOrders() {
     if (unsubscribePreOrders) unsubscribePreOrders();
     unsubscribeOrders = listenMany('orders', 'deliveryBoy.phone', 'status', ACTIVE, docs => {
         docs.forEach(d => tell(d));
-        normalOrdersArr = docs.map(d => ({ id: d.id, type: 'normal', ...clean(d.data()) })).filter(o => !o.returnStatus || o.returnStatus === 'Rejected');
+        normalOrdersArr = docs.map(d => ({ id: d.id, type: 'normal', ...clean(d.data()) })).filter(o => !o.returnStatus || ['Rejected', 'Cancelled'].includes(o.returnStatus));
         renderCombinedOrders();
     });
     unsubscribePreOrders = listenMany('pre_orders', 'deliveryBoy.phone', 'status', ACTIVE, docs => {
@@ -538,7 +540,7 @@ window.verifyAndDeliver = async function(orderId, type, btn) {
     const enteredOtp = prompt("Ask the customer for the OTP and enter it here:");
     if (enteredOtp === null) return;
     const otp = enteredOtp.trim();
-    if (!/^\d{4}$/.test(otp)) return alert("The OTP has 4 digits");
+    if (!/^\d{4}$/.test(otp)) return say("The OTP has 4 digits");
     if (!confirm("Have you handed the items to the customer?")) return;
     const label = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
@@ -546,7 +548,7 @@ window.verifyAndDeliver = async function(orderId, type, btn) {
         const t = await within(auth.currentUser.getIdToken(), 10000);
         const { ok, j } = await fetchT(PUSH_URL.replace(/\/push$/, '/deliver'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
             body: JSON.stringify({ id: orderId, col: type === 'pre' ? 'pre_orders' : 'orders', otp }) }, 20000);
-        if (ok && j.ok) { removeLive(orderId); alert("✅ Order Delivered!"); }
+        if (ok && j.ok) { removeLive(orderId); say("✅ Order delivered"); }
         else alert(j.error || "Could not mark it delivered. Please try again.");
     } catch (e) { alert(e && e.message === SLOW ? "⏳ Internet is slow. Please try again. It is safe to press it again." : "❌ Internet problem. Please try again."); }
     if (btn) { btn.disabled = false; btn.textContent = label; }
@@ -562,7 +564,7 @@ window.itemPicked = async function(orderId, btn) {
         if (!snap.exists() || retTask(snap.data()) !== 'pick') return alert("This order has changed. Please check the list again.");
         await within(updateDoc(orderRef, { returnStatus: 'Item Picked Up', returnTimeline: [...(snap.data().returnTimeline || []), { status: 'Item Picked Up', date: new Date().toISOString() }] }), 20000);
         pushNotify({ type: 'return_status', id: orderId, col: 'orders' });
-        alert("✅ Saved. Now bring the item to the shop.");
+        say("✅ Saved. Now bring the item to the shop.");
     } catch (e) {
         alert(e && e.message === SLOW ? "⏳ Internet is slow. Keep this page open and check the list again in a minute." : "❌ Could not save. Please try again.");
     } finally { if (btn) { btn.disabled = false; btn.textContent = label; } }
