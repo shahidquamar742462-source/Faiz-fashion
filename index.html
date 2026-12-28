@@ -3932,10 +3932,15 @@ async function openAddrSheet(){
   renderAddrSheet(); await loadAddressBook(); renderAddrSheet();
 }
 let addrProfileMode=false, editAddrId=null, shManual=false;
+// Bhara hua address / pre-order galti se na kho jaye
+let addrDirty=false; const DIRTY_ASK='Your changes are not saved. Leave without saving?';
+document.addEventListener('input',e=>{ if(e.isTrusted&&e.target.closest&&e.target.closest('#sheetAddrForm')) addrDirty=true },true);
+const addrMayLeave=()=>{ if(addrDirty&&!confirm(DIRTY_ASK)) return false; addrDirty=false; return true };
+addEventListener('beforeunload',e=>{ if((addrDirty&&document.getElementById('addrSheet').style.display==='flex')||(document.getElementById('screen-preorder').classList.contains('active')&&(document.getElementById('preDesc').value.trim()||audioBlob))){ e.preventDefault(); e.returnValue='' } });
 function addrListMode(){ editAddrId=null; document.querySelector('.sheet.as').classList.remove('form'); document.getElementById('addrSheetTitle').textContent='Delivery address'; document.getElementById('addrSheetPick').style.display='block'; document.getElementById('sheetAddrForm').style.display='none' }
-function addrSheetBack(){ if(addrProfileMode) closeAddrSheet(); else { addrListMode(); renderAddrSheet() } }
+function addrSheetBack(){ if(!addrMayLeave()) return; if(addrProfileMode) closeAddrSheet(); else { addrListMode(); renderAddrSheet() } }
 function addOtherAddress(){ editAddrId=null; showSheetAddrForm({manual:true}) }
-function closeAddrSheet(){ document.getElementById('addrSheet').style.display='none'; editAddrId=null; addrProfileMode=false; }
+function closeAddrSheet(){ if(!addrMayLeave()) return; document.getElementById('addrSheet').style.display='none'; editAddrId=null; addrProfileMode=false; }
 function afterAddrChange(){ const act=document.querySelector('.screen.active'); const id=act?act.id:''; if(id==='screen-addresses') renderAddressesScreen(true); else if(id==='screen-checkout') useSelectedAddress('chk'); else if(id==='screen-preorder') useSelectedAddress('pre'); }
 function addrFromProfile(mode){
   if(!currentUid) return alert('Please log in first');
@@ -4009,7 +4014,7 @@ async function saveSheetAddress(){
   try{
     if(editAddrId){ const id=editAddrId; await setDoc(doc(db,'users',currentUid,'addresses',id),a); await loadAddressBook(); rememberAddress(id) }
     else await saveAddressOnce(a);
-    closeAddrSheet(); afterAddrChange(); showToast('✅ Address saved')
+    addrDirty=false; closeAddrSheet(); afterAddrChange(); showToast('✅ Address saved')
   }catch(e){alert('Error: '+friendlyErr(e))}
 }
 async function useSelectedAddress(prefix){
@@ -6097,7 +6102,7 @@ async function submitPreOrder(btn){
     ['preDesc','preBudget'].forEach(id=>document.getElementById(id).value='');
     clearPrePhoto(); clearVoice();
     showScreen('my-preorders');
-  }catch(e){alert('Error: '+friendlyErr(e))}finally{hideLoading();btn.disabled=false;btn.textContent='Send request'}
+  }catch(e){alert(e&&e.code==='permission-denied'?'This request could not be sent. Orders with this phone number may be stopped. Help: qumosite@gmail.com':'Error: '+friendlyErr(e))}finally{hideLoading();btn.disabled=false;btn.textContent='Send request'}
 }
 
 
