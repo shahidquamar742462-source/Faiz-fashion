@@ -2329,6 +2329,7 @@ button:active,[role=button]:active{opacity:.72}
     <div class="input-group" style="margin-bottom: 20px;">
       <label style="font-size: 12px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Final Amount</label>
       <div style="font-size:28px;font-weight:900;color:#14653A;" id="prePayAmount">₹0</div>
+      <div id="prePayPolicy" style="font-size:14px;font-weight:700;color:var(--text);margin-top:6px"></div>
       <div class="deliver-to" id="prePayAddress" style="margin-top:8px"></div>
     </div>
     
@@ -3175,12 +3176,14 @@ const nav = document.getElementById('bottomNav');
 
 
 function getEffectivePrice(p){if(p.flashPrice>0 && p.flashEnd && new Date(p.flashEnd.seconds?p.flashEnd.seconds*1000:p.flashEnd).getTime()>Date.now()){return p.flashPrice}return p.discountPrice}
+// Size ka alag daam ho to flash sale us par bhi utna hi % lagti hai (Worker ka lineUnit bhi yahi)
+function unitPrice(p,size){ const sp=p.sizePrices?.[size], e=getEffectivePrice(p); if(sp===undefined||sp===null||sp==='') return e; return isFlashActive(p)&&Number(p.discountPrice)>e?Math.max(1,Math.round(sp*e/p.discountPrice)):sp }
 function isFlashActive(p){return p.flashPrice>0 && p.flashEnd && new Date(p.flashEnd.seconds?p.flashEnd.seconds*1000:p.flashEnd).getTime()>Date.now()}
 
 function calculateItemPrice(item, product){
   const qty = item.qty || 1;
   
-  const basePrice = product.sizePrices?.[item.size] ?? getEffectivePrice(product);
+  const basePrice = unitPrice(product,item.size);
   
   if(product.wholesalePrice > 0 && product.wholesaleMinQty > 0 && qty >= product.wholesaleMinQty){
       return qty * product.wholesalePrice;
@@ -3385,8 +3388,8 @@ function selectPincode(name, district, state){
 
 
 const viewedThisSession=new Set();
-async function trackProductView(productId){ if(isAdminUser||viewedThisSession.has(productId))return; viewedThisSession.add(productId); try{ await updateDoc(doc(db,'categories',productId), { views: increment(1) }); }catch(e){} }
-async function trackCartAdd(productId){ try{ await updateDoc(doc(db,'categories',productId), { cartAdds: increment(1) }); }catch(e){} }
+async function trackProductView(productId){ if(isAdminUser||viewedThisSession.has(productId))return; viewedThisSession.add(productId); if(Math.random()>=.1) return; try{ await updateDoc(doc(db,'categories',productId), { views: increment(10) }); }catch(e){} }
+async function trackCartAdd(productId){ if(Math.random()>=.1) return; try{ await updateDoc(doc(db,'categories',productId), { cartAdds: increment(10) }); }catch(e){} }
 
 
 
@@ -4027,7 +4030,7 @@ async function useCurrentLocationAddress(){
 
 async function saveAddressOnce(a){
   const same=addrBook.find(x=>['name','phone','building','address','landmark','pincode','latitude','longitude','manual'].every(k=>(x[k]||'')===(a[k]||'')));
-  const id=same?same.id:Date.now().toString();
+  const id=same?same.id:freeSlot('a',10,addrBook.map(x=>x.id),'You can save up to 10 addresses. Delete one first.');
   if(!same) await setDoc(doc(db,'users',currentUid,'addresses',id),a);
   await loadAddressBook(); rememberAddress(id);
 }
@@ -4488,7 +4491,7 @@ async function wlSubmit(){
   if(wlLists.some(l=>l.name.toLowerCase()===name.toLowerCase()&&l.id!==wlSheetLid)) return showToast('This name already exists');
   try{
     if(wlSheetMode==='rename'){ await setDoc(doc(db,'users',currentUid,'wlists',wlSheetLid),{name},{merge:true}); closeWlSheet(); return }
-    const ref=await addDoc(collection(db,'users',currentUid,'wlists'),{name,createdAt:serverTimestamp()});
+    const ref=doc(db,'users',currentUid,'wlists',freeSlot('l',20,wlLists.map(l=>l.id),'You can make up to 20 lists. Delete one first.')); await setDoc(ref,{name,createdAt:serverTimestamp()});
     if(wlSheetPid){ await setDoc(doc(db,'users',currentUid,'watchlist',wlSheetPid),{list:ref.id},{merge:true}) }
     wlActive=ref.id; closeWlSheet(); showToast('✅ List created')
   }catch(e){ showToast('❌ '+friendlyErr(e)) }
@@ -4831,11 +4834,12 @@ function loadMyPreOrders(){
       } else if (o.paymentMethod === 'cod') {
           payBadgeHtml = `<div style="background:rgba(243,156,18,0.15); color:#f39c12; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; display:inline-block; margin-top:5px;">💵 Cash on Delivery</div>`;
       }
-      return `<div class="qc">${headHtml}<div style="font-weight:700;font-size:15px">${escapeHtml(o.description)}</div>${o.budget?`<div class="qs">Your budget: ₹${escapeHtml(o.budget)}</div>`:''}${preSent(o)}${payBadgeHtml}${otpHtml}${deliveryBoyHtml}${priceHtml}${locHtml}${acceptBtn}</div>`;
+      return `<div class="qc">${headHtml}<div style="font-weight:700;font-size:15px">${escapeHtml(o.description)}</div>${o.budget?`<div class="qs">Your budget: ₹${escapeHtml(o.budget)}</div>`:''}${preSent(o)}${payBadgeHtml}${otpHtml}${deliveryBoyHtml}${priceHtml}${o.totalPrice?`<div class="qs" style="margin-top:10px;font-weight:700;color:var(--text)">${prePolText(o)}</div>`:''}${locHtml}${acceptBtn}${(r=>(r.help?`<div class="ql" style="margin:12px 0 0">${r.help}</div>`:'')+r.closed)(retRows(o,hrow))}</div>`;
     }).join('');
   });
 }
   
+const prePolText=o=>({'':'No return and no exchange on this order',ex:'Exchange only, within 7 days of delivery',all:'Return or exchange within 7 days of delivery'})[retPol(o.returnPolicy)];
 let pendingPreOrderId = null;
 let selectedPrePayMethod = 'cod';
 
@@ -4860,6 +4864,7 @@ async function acceptPreOrderPrice(id){
   
   if(!RAZORPAY_ENABLED) rpOpt.style.display = 'none';
   selectPrePayMethod('cod'); 
+  document.getElementById('prePayPolicy').textContent=prePolText(o);
   showPayAddress('prePayAddress', o);
   document.getElementById('preOrderPayModal').style.display = 'flex';
 }
@@ -4927,16 +4932,20 @@ let finalAmount = o.totalPrice + ((selectedPrePayMethod === 'cod') ? codFee : 0)
 
 
 
-async function loadProductQA(pid){const list=document.getElementById('qaList');if(!list)return;if(unsubQA)unsubQA();unsubQA=onSnapshot(query(collection(db,'product_questions'),where('productId','==',pid)),snap=>{if(snap.empty){list.innerHTML='<div style="color:var(--text-dim);font-size:13px">No questions yet. Ask one!</div>';return}let arr=snap.docs.map(d=>({id:d.id,...d.data()}));arr.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=foldList(arr,5,q=>`<div class="qa-item"><div class="qa-question">Q: ${escapeHtml(q.question)}</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">by ${escapeHtml(q.name)}</div>${q.answer?`<div class="qa-answer">A: ${escapeHtml(q.answer)}</div>`:`<div class="qa-pending">⏳ Awaiting answer from admin</div>`}</div>`)})}
+const qaRow=q=>`<div class="qa-item"><div class="qa-question">Q: ${escapeHtml(q.question)}</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">by ${escapeHtml(q.name)}</div>${q.answer?`<div class="qa-answer">A: ${escapeHtml(q.answer)}</div>`:'<div class="qa-pending">⏳ Awaiting answer from admin</div>'}</div>`;
+function loadProductQA(pid){
+  const list=document.getElementById('qaList'); if(!list) return; if(unsubQA) unsubQA();
+  unsubQA=pageList(list,query(collection(db,'product_questions'),where('productId','==',pid)),5,qaRow,'No questions yet. Ask one!',`loadProductQA('${jsArg(pid)}')`);
+}
 function openQAForm(){document.getElementById('qaModal').style.display='flex'}
 function closeQAForm(){document.getElementById('qaModal').style.display='none'}
-async function submitQA(){if(guestGate())return;const name=document.getElementById('qaName').value.trim();const text=document.getElementById('qaText').value.trim();if(!name||!text){alert('Name and question required');return}showLoading();try{await addDaily('product_questions',20,{productId:currentDetailProduct.id,userId:currentUid,name,question:text,answer:'',date:serverTimestamp()},'You can ask up to 20 questions a day. Please try again tomorrow.');alert('✅ Question submitted! Admin will answer soon.');closeQAForm();document.getElementById('qaName').value='';document.getElementById('qaText').value=''}catch(e){alert('Error: '+friendlyErr(e))}hideLoading()}
+async function submitQA(){if(guestGate())return;const name=document.getElementById('qaName').value.trim();const text=document.getElementById('qaText').value.trim();if(!name||!text){alert('Name and question required');return}showLoading();try{await addDaily('product_questions',20,{productId:currentDetailProduct.id,userId:currentUid,name,question:text,answer:'',date:serverTimestamp()},'You can ask up to 20 questions a day. Please try again tomorrow.');alert('✅ Question submitted! Admin will answer soon.');closeQAForm();{ const l=document.getElementById('qaList'); if(!l.querySelector('.qa-item')) l.innerHTML=''; l.insertAdjacentHTML('afterbegin',qaRow({question:text,name})) }document.getElementById('qaName').value='';document.getElementById('qaText').value=''}catch(e){alert('Error: '+friendlyErr(e))}hideLoading()}
 
 
 
 
 async function openCustomerChat(){if(guestGate())return;showScreen('customer-chat');const messagesEl=document.getElementById('customerChatMessages');messagesEl.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubChat)unsubChat();const chatRef=doc(db,'support_chats',currentUid);const chatSnap=await getDoc(chatRef);if(!chatSnap.exists()){await setDoc(chatRef,{userId:currentUid,userName:userRefCode||'Customer',lastMessage:'',lastMessageAt:serverTimestamp(),unreadAdmin:0,unreadCustomer:0})}await updateDoc(chatRef,{unreadCustomer:0});unsubChat=onSnapshot(query(collection(db,'support_chats',currentUid,'messages'),orderBy('date','asc')),snap=>{if(snap.empty){messagesEl.innerHTML='<div style="text-align:center;color:var(--text-dim);padding:20px;font-size:13px">No messages yet. Say hi!</div>';return}messagesEl.innerHTML=snap.docs.map(d=>{const m=d.data();const time=m.date?new Date(m.date.seconds*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';return`<div class="chat-msg ${m.sender}">${escapeHtml(m.text)}<div class="chat-msg-time">${time}</div></div>`}).join('');messagesEl.scrollTop=messagesEl.scrollHeight})}
-async function sendCustomerChatMsg(){if(guestGate())return;const inp=document.getElementById('customerChatInput');const text=inp.value.trim();if(!text)return;inp.value='';try{await addDoc(collection(db,'support_chats',currentUid,'messages'),{sender:'customer',text,date:serverTimestamp()});await updateDoc(doc(db,'support_chats',currentUid),{lastMessage:text,lastMessageAt:serverTimestamp(),unreadAdmin:increment(1)})}catch(e){alert('Error: '+friendlyErr(e))}}
+async function sendCustomerChatMsg(){if(guestGate())return;const inp=document.getElementById('customerChatInput');const text=inp.value.trim();if(!text)return;inp.value='';try{await addDaily('support_chats/'+currentUid+'/messages',100,{sender:'customer',text,date:serverTimestamp()},'You have sent 100 messages today. Please write again tomorrow, or email qumosite@gmail.com.');await updateDoc(doc(db,'support_chats',currentUid),{lastMessage:text,lastMessageAt:serverTimestamp(),unreadAdmin:increment(1)})}catch(e){alert('Error: '+friendlyErr(e))}}
 
 
 
@@ -5281,7 +5290,7 @@ function openProductDetails(id){
       sizeSection.style.display = 'block';
       sizeContainer.innerHTML = sizesArr.map(sz => {
           let priceText = '';
-          if(c.sizePrices && c.sizePrices[sz]) priceText = `<br><span style="font-size:11px;color:var(--text-dim)">₹${c.sizePrices[sz]}</span>`;
+          if(c.sizePrices && c.sizePrices[sz]) priceText = `<br><span style="font-size:11px;color:var(--text-dim)">₹${unitPrice(c,sz)}</span>`;
           return `<div role="button" tabindex="0" class="variant-box" data-size="${escapeHtml(sz)}" onclick="selectDetailSize('${jsArg(sz)}')">${escapeHtml(sz)}${priceText}</div>`;
       }).join('');
   } else { sizeSection.style.display = 'none'; }
@@ -5320,7 +5329,7 @@ function selectDetailSize(size) {
         let displayOrig = c.originalPrice;
         
         if (c.sizePrices && c.sizePrices[size]) {
-            displayPrice = c.sizePrices[size];
+            displayPrice = unitPrice(c,size);
         }
         if (c.sizeOrigPrices && c.sizeOrigPrices[size]) {
             displayOrig = c.sizeOrigPrices[size];
@@ -5359,6 +5368,10 @@ async function quickAddToCart(pid){if(!isShopOpen)return alert('🛑 Shop closed
 
 function openSizeGuide(){const url=document.getElementById('sizeGuideBtn').dataset.url;if(!url)return;document.getElementById('sizeGuideImg').src=url;document.getElementById('sizeGuideModal').style.display='flex'}
 function closeSizeGuide(){document.getElementById('sizeGuideModal').style.display='none'}
+// Khaali jagah ka naam (c0..c49, a0..a9, l0..l19): isse zyada server ke rules banne nahi dete
+const _held=new Map();
+function freeSlot(p,max,ids,full){ const have=new Set(ids), now=Date.now(); for(let i=0;i<max;i++){ const k=p+i, h=currentUid+k; if(!have.has(k)&&!(now-(_held.get(h)||0)<8000)&&have.size<max){ _held.set(h,now); return k } } throw safeErr(full) }
+const cartSlot=()=>freeSlot('c',50,cartItems.map(i=>i.cartId),'Your cart is full. Remove an item first.');
  async function addProductToCart(pid,size,color){
   const ex=cartItems.find(i=>i.productId===pid&&(i.size||'')===(size||'')&&(i.color||'')===(color||''));
   if(ex){
@@ -5366,9 +5379,9 @@ function closeSizeGuide(){document.getElementById('sizeGuideModal').style.displa
   }else{
     const p = categoriesCache.find(c => c.id === pid);
     let itemPrice = p ? getEffectivePrice(p) : 0; 
-    if (p && p.sizePrices && p.sizePrices[size]) { itemPrice = p.sizePrices[size]; }
+    if (p && p.sizePrices && p.sizePrices[size]) { itemPrice = unitPrice(p,size); }
     
-    await addDoc(collection(db,'users',currentUid,'cart'),{
+    await setDoc(doc(db,'users',currentUid,'cart',cartSlot()),{
       productId:pid, 
       size:size||'', 
       color:color||'', 
@@ -5532,7 +5545,15 @@ function toggleChkBill(){ const b=document.getElementById('chkBill'); b.hidden=!
 async function applyChkCoupon(){ document.getElementById('couponInput').value=document.getElementById('chkCoupon').value; await applyCoupon() }
 function toggleChkLoc(){ if(window.skipOrderLocation) requestCheckoutLocation(); else removeCheckoutLocation() }
 function useMaxWallet(){let subtotal=cartItems.reduce((s,item)=>{const c=categoriesCache.find(x=>x.id===item.productId);return s+(c?calculateItemPrice(item,c):0)},0);const cd=discountPercent>0?Math.round(subtotal*discountPercent/100):0;const ac=subtotal-cd;let del=(ac>0&&ac<freeDeliveryAbove)?deliveryCharge:0;let pf=ac>0?platformFee:0,hc=ac>0?handlingCharge:0;const rEl=document.getElementById('chkRedeemPoints');let rp=rEl?(parseInt(rEl.value)||0):0;const maxR=Math.min(userPoints,Math.floor(ac*0.5));if(rp>maxR)rp=maxR;const afterPoints=Math.max(0,ac+del+pf+hc-rp);const maxW=Math.min(userWallet,afterPoints);document.getElementById('chkWalletAmount').value=Math.floor(maxW);calculateTotal()}
-async function applyCoupon(){const code=document.getElementById('couponInput').value.trim().toUpperCase();const f=couponsCache.find(c=>c.code===code);if(f&&f.isWelcome){const p=await getDocs(query(collection(db,'orders'),where('userId','==',currentUid),limit(1)));if(!p.empty)return alert('This coupon is for the first order only')}if(f){discountPercent=f.discountPercent;appliedCoupon=f.code;alert(`✅ ${discountPercent}% Off!`)}else{discountPercent=0;appliedCoupon='';alert('❌ Invalid')}calculateTotal()}
+async function applyCoupon(){
+  const code=document.getElementById('couponInput').value.trim().toUpperCase(); if(!code) return; let f=couponsCache.find(c=>c.code===code);
+  if(f&&f.isWelcome){ const p=await getDocs(query(collection(db,'orders'),where('userId','==',currentUid),limit(1))); if(!p.empty) return alert('This coupon is for the first order only') }
+  if(!f&&cartItems.length&&/^[A-Z0-9_-]{2,30}$/.test(code)&&!(auth.currentUser||{}).isAnonymous){
+    showLoading(); try{ const j=await orderApi({dryRun:true,items:cartItems.map(i=>({productId:i.productId,size:i.size||'',color:i.color||'',qty:i.qty||1})),name:'Customer',phone:'9999999999',building:'',address:'x',landmark:'',pincode:'',couponCode:code,pointsRedeem:0,walletUse:0,paymentMethod:'cod'}), q=j.quote||{}; if(q.couponUsed&&q.subtotal>0) f={code:q.couponUsed,discountPercent:Math.round(q.couponDiscount*100/q.subtotal)} }
+    catch(e){ if(!/coupon/i.test(e.message||'')){ hideLoading(); return alert(e.message) } } hideLoading();
+  }
+  if(f){ discountPercent=f.discountPercent; appliedCoupon=f.code; alert(`✅ ${discountPercent}% Off!`) } else { discountPercent=0; appliedCoupon=''; alert('❌ This coupon is not valid') } calculateTotal();
+}
 
 function cartPayRestriction(){
   const sets=[];
@@ -5596,11 +5617,11 @@ function pendingIds(sig){
 }
 // Roz ki seema wala add: id = uid_din_number, ginti server ke rules karte hain
 async function addDaily(col,max,data,full){
-  const day=Math.floor(Date.now()/86400000), k='slot_'+col+'_'+currentUid; let n=0;
+  const day=Math.floor(Date.now()/86400000), k='slot_'+col.split('/').pop()+'_'+currentUid; let n=0;
   const save=x=>{ try{ localStorage.setItem(k,JSON.stringify({day,n:x})) }catch(e){} };
   try{ const x=JSON.parse(localStorage.getItem(k)||'{}'); if(x.day===day) n=Number(x.n)||0 }catch(e){}
   for(;n<max;n++){
-    const id=currentUid+'_'+day+'_'+n, ref=doc(db,col,id);
+    const id=currentUid+'_'+day+'_'+n, ref=doc(db,...col.split('/'),id);
     try{ await setDoc(ref,data); save(n+1); return id }
     catch(e){ if(e.code!=='permission-denied') throw e; const taken=await getDoc(ref).then(d=>d.exists()).catch(()=>false); if(!taken) throw e }
   }
@@ -5636,7 +5657,7 @@ async function submitOrder(){
   const items=cartItems.map(item=>{
     const c=categoriesCache.find(x=>x.id===item.productId);
     if(!c)return null;
-    return{productId:item.productId,name:c.name,price:c.sizePrices?.[item.size]??getEffectivePrice(c),img:(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:(c.photoUrl||''),size:item.size||'',color:item.color||'',qty:item.qty||1}
+    return{productId:item.productId,name:c.name,price:unitPrice(c,item.size),img:(c.photoUrls&&c.photoUrls.length>0)?c.photoUrls[0]:(c.photoUrl||''),size:item.size||'',color:item.color||'',qty:item.qty||1}
   }).filter(Boolean);
   
   if(items.length===0)return alert('Cart empty');
@@ -5773,6 +5794,7 @@ function setOrderFilter(f){ordShow=10;orderFilter=f;['all','active','delivered',
 function openOrderDetail(orderId){ currentOrderDetailId=orderId; odOpen=''; if(!allOrdersCache.some(x=>x.id===orderId)) loadCustomerOrders(); showScreen('order-detail'); renderOrderDetail() }
 
 const odTried=new Set();
+const hrow=(i,t,sub,act,cls)=>`<button class="qrow ${cls||''}" ${act?`onclick="${act}"`:'disabled'}><span class="qi">${_ico(i)}</span><span class="qt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${act?'<span class="qa">›</span>':''}</button>`;
 function renderOrderDetail(){
   const order=allOrdersCache.find(o=>o.id===currentOrderDetailId)||(!ordLoaded&&trackOrders.find(o=>o.id===currentOrderDetailId));
   const cont=document.getElementById('orderDetailContent');
@@ -5804,18 +5826,8 @@ function renderOrderDetail(){
     const r=order.deliveryBoy, ph=String(r.phone||'').replace(/\D/g,'');
     riderHtml=`<button class="qbtn" style="margin-top:12px" onclick="openLiveMap('orders','${order.id}')">${_ico('pin')}Track live</button><div class="qf" style="margin-top:12px;gap:10px"><div class="qg"><div class="qs">Delivery partner</div><b class="q1" style="display:block">${escapeHtml(r.name)}</b></div>${ph?`<a class="qdot" href="tel:${ph}" aria-label="Call delivery partner">${_ico('phone')}</a><a class="qdot" href="https://wa.me/${ph}" target="_blank" rel="noopener" aria-label="WhatsApp delivery partner">${_ico('chat')}</a>`:''}</div>`;
   }
-  const hrow=(i,t,sub,act,cls)=>`<button class="qrow ${cls||''}" ${act?`onclick="${act}"`:'disabled'}><span class="qi">${_ico(i)}</span><span class="qt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${act?'<span class="qa">›</span>':''}</button>`;
   const returnActive=order.returnStatus&&!['Completed','Rejected','Cancelled'].includes(order.returnStatus);
-  let help='', closed='';
-  if(order.status==='Delivered'&&!retHas(order)){
-    const at=order.deliveredAt?order.deliveredAt.toMillis():(order.date?order.date.toMillis():Date.now()), days=(Date.now()-at)/86400000;
-    if(days>7) closed='<div class="qs" style="text-align:center">The return / exchange window has closed (7 days)</div>';
-    else { const l=retItems(order); if(!l) retLoad(order).then(()=>{ if(document.getElementById('screen-order-detail').classList.contains('active')) renderOrderDetail() }).catch(e=>console.log('return',e)); else if(l.length) help+=hrow('refresh',l.some(i=>retP.get(i.productId).pol==='all')?'Return or exchange':'Exchange',Math.max(0,Math.ceil(7-days))+' days left',`openReturnModal('${order.id}')`) }
-  }
-  if(retHas(order)) help+=hrow('refresh','Return / exchange','Status: '+escapeHtml(order.returnStatus),'');
-  if(order.returnRefund){ const r=order.returnRefund, n=v=>Math.round(Number(v)||0), to=rfPaidLine(order.id); help+=hrow('card','Refund complete',[n(r.cash)?`₹${n(r.cash)} sent${to?' to '+to:' to you'}`:'',n(r.wallet)?`₹${n(r.wallet)} in your wallet`:'',n(r.points)?`${n(r.points)} points returned`:''].filter(Boolean).join('<br>'),'') }
-  if(returnActive&&!(order.returnDetails&&order.returnDetails.type==='Exchange')){ help+=hrow('card','Refund details',rfFor!==currentUid?'Where we send your refund':rf?escapeHtml(rfLine(rf)):'Add your UPI ID or bank account','openRefund()'); if(rfFor!==currentUid) rfLoad().then(()=>{ if(rfFor===currentUid&&document.getElementById('screen-order-detail').classList.contains('active')) renderOrderDetail() }).catch(()=>{}) }
-  if(RET_CAN.includes(order.returnStatus)){ const x=order.returnDetails&&order.returnDetails.type==='Exchange'?'exchange':'return'; help+=hrow('no','Cancel '+x,'Before the item is collected',`cancelReturn('${order.id}')`,'red') }
+  const {help:h0,closed}=retRows(order,hrow); let help=h0;
   if(isRunning(order)||returnActive){ const has=order.latitude&&order.longitude; help+=hrow('pin',has?'Location shared':'Share my location',has?'Tap to update':'Helps the rider find you',`shareOrderLocation('orders','${order.id}')`) }
   if(order.status!=='Cancelled') help+=hrow('file','Download invoice','',`downloadInvoice('${order.id}')`);
   help+=hrow('chat','Get help','Quick answers, chat or call',"showScreen('help')");
@@ -5829,7 +5841,7 @@ function renderOrderDetail(){
     <div class="ql">${itemsHtml}</div>
     ${isRunning(order)?'':`<button class="qbtn" style="margin-bottom:12px" onclick="buyAgainOrder('${order.id}',this)">${_ico('refresh')}Buy again</button>`}
     <div class="ql">${fold('addr','Delivery address',escapeHtml([order.customerName,line].filter(Boolean).join(', ')),`<b>${escapeHtml(order.customerName||'')} · ${escapeHtml(order.phone||'')}</b><div class="qs">${escapeHtml(line)}</div>`)}${fold('bill','Total ₹'+escapeHtml(order.total),'See price details',priceHtml)}</div>
-    <div class="qs" style="margin:0 4px">Payment: ${escapeHtml(pay)}</div>${order.refundDue>0?`<div class="qs" style="margin:4px;color:#9A6100;font-weight:700">₹${escapeHtml(order.refundDue)} refund will be sent by our team</div>`:''}
+    <div class="qs" style="margin:0 4px">Payment: ${escapeHtml(pay)}</div>
     <div class="qsec">Need help with this order?</div><div class="ql">${help}</div>${closed}
   </div>`;
 }
@@ -5954,7 +5966,7 @@ async function buyAgainOrder(id,btn){
       if((p.colors||[]).length?!p.colors.includes(i.color):!!i.color){ missed.push(`${nm}: color ${i.color} is not available`); pick=p.id; continue }
       if(cartItems.some(c=>c.productId===p.id&&(c.size||'')===i.size&&(c.color||'')===i.color)){ ok++; continue }
       const q=Math.min(50,i.qty,left[p.id]); if(q<1){ missed.push(nm+': no more stock'); continue }
-      await addDoc(collection(db,'users',currentUid,'cart'),{productId:p.id,size:i.size,color:i.color,price:Number(p.sizePrices?.[i.size]??getEffectivePrice(p)),qty:q,addedAt:serverTimestamp()});
+      await setDoc(doc(db,'users',currentUid,'cart',cartSlot()),{productId:p.id,size:i.size,color:i.color,price:Number(unitPrice(p,i.size)),qty:q,addedAt:serverTimestamp()});
       left[p.id]-=q; ok++; trackCartAdd(p.id); if(q<i.qty) missed.push(`${nm}: only ${q} left, so ${q} added`);
     }
     hideLoading();
@@ -5984,8 +5996,10 @@ async function confirmCancelOrder(){
     if(isFullCancel){ updateData.status = 'Cancelled'; if(order.stockReserved) updateData.restockPending = true; }
     await updateDoc(doc(db,'orders',pendingCancelOrderId),updateData);
     if(updateData.restockPending) workerPost('/settle',{id:pendingCancelOrderId});
-    alert(isFullCancel ? '✅ Order cancelled. Your wallet amount and points will come back. If you paid by UPI, the admin will refund you.' : '✅ Item cancel request sent. The admin will update the total and refund.');
-    closeCancelModal();
+    else if(!isFullCancel) workerPost('/notify',{type:'items',id:pendingCancelOrderId});
+    closeCancelModal(); const upiPaid=['Paid','Pending Verification'].includes(order.paymentStatus); if(upiPaid) await rfLoad().catch(()=>{});
+    if(upiPaid&&rfFor===currentUid&&!rf){ openRefund(); showToast(isFullCancel?'Order cancelled. Add where to send your refund':'Item cancelled. Add where to send your refund') }
+    else showToast(isFullCancel?(upiPaid?'✅ Order cancelled. We will send your refund':'✅ Order cancelled'):'✅ Item cancelled. The shop will update the total');
   }catch(e){alert('Error: '+friendlyErr(e))}
   hideLoading();
 }
@@ -5999,7 +6013,22 @@ function loadCustomerOrders(){
   unsubOrdPre=onSnapshot(mine('pre_orders'),s=>{ allMyPreOrdersCache=all(s); ordPreBad=false; renderCustomerOrders() },()=>{ ordPreBad=true; renderCustomerOrders() });
 }
 
-function loadReviews(pid){const list=document.getElementById('reviewList');list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubReviews)unsubReviews();unsubReviews=onSnapshot(query(collection(db,'reviews'),where('productId','==',pid),where('approved','==',true)),snap=>{if(snap.empty){list.innerHTML='<div style="color:var(--text-dim);font-size:13px">No reviews yet</div>';return}let revs=snap.docs.map(d=>d.data());revs.sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));list.innerHTML=foldList(revs,5,r=>{let stars='';for(let i=0;i<5;i++)stars+=i<r.rating?'★':'☆';const photosHtml=(r.photos&&r.photos.length>0)?`<div class="review-photos">${r.photos.map(safeUrl).filter(Boolean).map(p=>`<img alt="" role="button" tabindex="0" src="${p}" onclick="window.open('${p}','_blank')">`).join('')}</div>`:'';return`<div class="review-card"><div class="review-stars">${stars}</div><div class="review-text">${escapeHtml(r.text)}</div>${photosHtml}<div class="review-name">- ${escapeHtml(r.name)}</div></div>`})},loadErr('reviewList',`loadReviews('${jsArg(pid)}')`))}
+// Pehle 5, phir "Show more" par 10-10: 400 review wala page bhi turant khulta hai aur Firebase ke read bachte hain
+function pageList(box,q,first,row,none,again){
+  let last=null, on=true; box.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';
+  const more=async n=>{
+    try{ const s=await getDocs(query(q,orderBy(documentId()),...(last?[startAfter(last)]:[]),limit(n+1))); if(!on) return; if(!s.docs.length&&s.metadata&&s.metadata.fromCache) throw new Error('offline');
+      const d=s.docs.slice(0,n), b=box.querySelector('.show-more'); if(!last) box.innerHTML=''; else if(b) b.remove(); if(!last&&!d.length){ box.innerHTML=`<div style="color:var(--text-dim);font-size:13px">${none}</div>`; return }
+      last=d[d.length-1]||last; box.insertAdjacentHTML('beforeend',d.map(x=>x.data()).sort((a,b)=>(b.date?.toMillis?.()||0)-(a.date?.toMillis?.()||0)).map(row).join(''));
+      if(s.docs.length>n){ box.insertAdjacentHTML('beforeend','<button class="show-more">Show more</button>'); box.lastElementChild.onclick=e=>{ e.target.disabled=true; e.target.textContent='Loading...'; more(10) } }
+    }catch(e){ if(!on) return; console.log('list',e); const b=box.querySelector('.show-more'); if(b){ b.disabled=false; b.textContent='Could not load. Try again' } else box.innerHTML=loadErrHtml(again) }
+  };
+  more(first); return ()=>{ on=false };
+}
+function loadReviews(pid){
+  if(unsubReviews) unsubReviews();
+  unsubReviews=pageList(document.getElementById('reviewList'),query(collection(db,'reviews'),where('productId','==',pid),where('approved','==',true)),5,r=>{ let stars=''; for(let i=0;i<5;i++) stars+=i<r.rating?'★':'☆'; const photosHtml=(r.photos&&r.photos.length>0)?`<div class="review-photos">${r.photos.map(safeUrl).filter(Boolean).map(p=>`<img alt="" role="button" tabindex="0" loading="lazy" src="${p}" onclick="window.open('${p}','_blank')">`).join('')}</div>`:''; return `<div class="review-card"><div class="review-stars">${stars}</div><div class="review-text">${escapeHtml(r.text)}</div>${photosHtml}<div class="review-name">- ${escapeHtml(r.name)}</div></div>` },'No reviews yet',`loadReviews('${jsArg(pid)}')`);
+}
 // Pehle thode dikhao, baaki button dabane par (page halka rehta hai)
 function foldList(a,n,fn){ const h=a.map(fn); return h.slice(0,n).join('')+(h.length>n?`<div hidden>${h.slice(n).join('')}</div><button class="show-more" onclick="this.previousElementSibling.hidden=false;this.remove()">Show all (${h.length})</button>`:'') }
 function openReviewForm(){document.getElementById('reviewModal').style.display='flex'}
@@ -6193,13 +6222,13 @@ async function rfSave(){ const r=rfRead('rp'); if(r.err) return alert(r.err); if
 async function rfRemove(){ if(!await qAsk('Remove your refund details?','<p>We cannot send a refund to your UPI ID or bank account without them.</p>','Remove','Keep',true)) return; try{ await rfPut({use:'none',upi:'',accName:'',accNo:'',ifsc:'',bank:''}); showToast('Refund details removed'); drawRefund() }catch(e){ alert('Error: '+friendlyErr(e)) } }
 // Poore ho chuke refund me paisa kahan gaya (30 din tak)
 const rfPaid=new Map();
-function rfPaidLine(id){ if(rfPaid.has(id)){ const x=rfPaid.get(id); return x&&(x.use==='upi'||x.use==='bank')?escapeHtml(rfLine(x)):'' } rfPaid.set(id,null); getDoc(doc(db,'refunds',id)).then(d=>{ if(d.exists()){ rfPaid.set(id,d.data()); if(document.getElementById('screen-order-detail').classList.contains('active')) renderOrderDetail() } }).catch(e=>{ rfPaid.delete(id); console.log('refund',e) }); return '' }
+function rfPaidLine(id){ if(rfPaid.has(id)){ const x=rfPaid.get(id); return x&&(x.use==='upi'||x.use==='bank')?escapeHtml(rfLine(x)):'' } rfPaid.set(id,null); getDoc(doc(db,'refunds',id)).then(d=>{ if(d.exists()){ rfPaid.set(id,d.data()); retRedraw() } }).catch(e=>{ rfPaid.delete(id); console.log('refund',e) }); return '' }
 // Item le jaane se pehle customer return cancel kar sakta hai
 const RET_CAN=['Requested','Approved','Pickup Scheduled'], retHas=o=>!!o.returnStatus&&o.returnStatus!=='Cancelled';
 async function cancelReturn(id){
-  const o=allOrdersCache.find(x=>x.id===id); if(!o||!RET_CAN.includes(o.returnStatus)) return; const w=o.returnDetails&&o.returnDetails.type==='Exchange'?'exchange':'return';
+  const o=custDoc(id); if(!o||!RET_CAN.includes(o.returnStatus)) return; const col=custCol(o); const w=o.returnDetails&&o.returnDetails.type==='Exchange'?'exchange':'return';
   if(!await qAsk('Cancel this '+w+'?',`<p>We will not collect the item${w==='return'?' or send a refund':''}. You can ask again while the 7 day window is open.</p>`,'Cancel '+w,'Keep it',true)) return;
-  showLoading(); try{ await updateDoc(doc(db,'orders',id),{returnStatus:'Cancelled'}); workerPost('/notify',{type:'return',id}); showToast(w==='return'?'Return cancelled':'Exchange cancelled') }
+  showLoading(); try{ await updateDoc(doc(db,col,id),{returnStatus:'Cancelled'}); workerPost('/notify',{type:'return',id,col}); showToast(w==='return'?'Return cancelled':'Exchange cancelled') }
   catch(e){ alert(e&&e.code==='permission-denied'?'The item has already been collected, so it cannot be cancelled now.':'Error: '+friendlyErr(e)) } hideLoading();
 }
 // return form ke andar: save hai to dikhao, nahi to yahin bharwao
@@ -6213,18 +6242,45 @@ async function drawRetRefund(change){
 let currentReturnOrderId=null;
 // Product ki return policy: '' = kuch nahi, 'ex' = sirf exchange, 'all' = return aur exchange
 const retPol=v=>{ const s=String(v||'').trim(); return /only exchange|exchange only/i.test(s)?'ex':!s||/^no\b/i.test(s)?'':/no return/i.test(s)?'ex':'all' };
-// Policy, size aur color hamesha taaza product se: dukaan ki list me har product load nahi hota
-const retP=new Map();
-async function retLoad(order){ const now=Date.now(), ids=[...new Set((order.items||[]).map(i=>i.productId).filter(Boolean))].filter(i=>!(now-(retP.get(i)||{t:0}).t<300000)); await Promise.all(ids.map(async i=>{ const d=await getDoc(doc(db,'categories',i)), p=d.exists()?d.data():{}; retP.set(i,{t:Date.now(),pol:retPol(p.returnPolicy),sizes:(p.sizes||[]).map(String),colors:(p.colors||[]).map(String)}) })) }
-// null = abhi load nahi hua
-function retItems(order){ const a=(order.items||[]).map((i,k)=>({...i,_k:k})).filter(i=>i.productId&&!(order.cancelledItems||[]).includes(i._k)); return a.some(i=>!retP.has(i.productId))?null:a.filter(i=>retP.get(i.productId).pol) }
+// Policy, size aur color hamesha taaza product se: dukaan ki list me har product load nahi hota. Pre-order ki policy usi par likhi hoti hai.
+const isPre=o=>!o.items&&'description' in o;
+const preAsOrder=o=>({...o,_pre:true,items:[{productId:'',name:String(o.description||'Pre-order').slice(0,80),qty:1,price:o.productPrice||0,size:''}]});
+const retP=new Map(), NO_P={pol:'',sizes:[],colors:[]}, retOf=i=>i._pol!==undefined?{...NO_P,pol:i._pol}:retP.get(i.productId)||NO_P;
+async function retLoad(order){ if(isPre(order)) return; const now=Date.now(), ids=[...new Set((order.items||[]).map(i=>i.productId).filter(Boolean))].filter(i=>!(now-(retP.get(i)||{t:0}).t<300000)); await Promise.all(ids.map(async i=>{ const d=await getDoc(doc(db,'categories',i)), p=d.exists()?d.data():{}; retP.set(i,{t:Date.now(),pol:retPol(p.returnPolicy),sizes:(p.sizes||[]).map(String),colors:(p.colors||[]).map(String)}) })) }
+// null = abhi load nahi hua. Jo item wapas ho chuka wo dobara nahi.
+function retItems(order){
+  const back=order.returnedItems||[];
+  if(isPre(order)){ const p=retPol(order.returnPolicy); return p&&!back.includes(0)&&order.returnStatus!=='Completed'?preAsOrder(order).items.map(i=>({...i,_k:0,_pol:p})):[] }
+  if(order.returnStatus==='Completed'&&!order.returnedItems) return [];
+  const a=(order.items||[]).map((i,k)=>({...i,_k:k})).filter(i=>i.productId&&!(order.cancelledItems||[]).includes(i._k)&&!back.includes(i._k)); return a.some(i=>!retP.has(i.productId))?null:a.filter(i=>retP.get(i.productId).pol);
+}
+const msOf=x=>x&&x.toMillis?x.toMillis():0, retDays=o=>(Date.now()-(msOf(o.deliveredAt)||msOf(o.statusAt)||msOf(o.date)||Date.now()))/86400000;
+const custDoc=id=>allOrdersCache.find(o=>o.id===id)||allMyPreOrdersCache.find(o=>o.id===id), custCol=o=>isPre(o)?'pre_orders':'orders';
+const retRedraw=()=>{ if(document.getElementById('screen-order-detail').classList.contains('active')) renderOrderDetail(); if(document.getElementById('screen-my-preorders').classList.contains('active')) loadMyPreOrders() };
+// Return, refund aur cancel ki lines: order aur pre-order dono me yahi. {rows, closed}
+function retRows(o,hrow){
+  let help='', closed=''; const on=retHas(o)&&!['Completed','Rejected'].includes(o.returnStatus), w=o.returnDetails&&o.returnDetails.type==='Exchange'?'exchange':'return', n=v=>Math.round(Number(v)||0);
+  if(o.status==='Delivered'&&(!retHas(o)||o.returnStatus==='Completed')){
+    const d=retDays(o), l=retItems(o);
+    if(!l) retLoad(o).then(retRedraw).catch(e=>console.log('return',e));
+    else if(l.length){ if(d>=7) closed='<div class="qs" style="text-align:center">The return / exchange window has closed (7 days)</div>'; else help+=hrow('refresh',(l.some(i=>retOf(i).pol==='all')?'Return or exchange':'Exchange')+(o.returnStatus==='Completed'?' another item':''),Math.max(1,Math.ceil(7-d))+' days left',`openReturnModal('${jsSafe(o.id)}')`) }
+  }
+  if(retHas(o)) help+=hrow('refresh','Return / exchange','Status: '+escapeHtml(o.returnStatus),'');
+  (o.returnLog||(o.returnRefund?[{ref:o.id,...o.returnRefund}]:[])).forEach(r=>{ const to=rfPaidLine(r.ref||o.id); help+=hrow('card','Refund complete',[r.names&&(o.items||[]).length>1?escapeHtml(r.names):'',n(r.cash)?`₹${n(r.cash)} sent${to?' to '+to:' to you'}`:'',n(r.wallet)?`₹${n(r.wallet)} in your wallet`:'',n(r.points)?`${n(r.points)} points returned`:''].filter(Boolean).join('<br>'),'') });
+  if(Number(o.refundPaid)>0){ const to=o.refundRef?rfPaidLine(o.refundRef):''; help+=hrow('card','Refund sent',`₹${n(o.refundPaid)} sent${to?' to '+to:' to you'}`,'') }
+  const wait=Number(o.refundDue)>0||(o.status==='Cancelled'&&(o.refundCheck===true||(o.restockPending===true&&['Paid','Pending Verification'].includes(o.paymentStatus)))); // cancel hua, paisa wapas aana hai
+  if(wait) help+=hrow('clock',Number(o.refundDue)>0?`Refund of ₹${n(o.refundDue)}`:'Refund',Number(o.refundDue)>0?'Our team will send it soon':'We are checking your UPI payment','');
+  if(wait||on&&w==='return'){ help+=hrow('card','Refund details',rfFor!==currentUid?'Where we send your refund':rf?escapeHtml(rfLine(rf)):'Add your UPI ID or bank account','openRefund()'); if(rfFor!==currentUid) rfLoad().then(()=>{ if(rfFor===currentUid) retRedraw() }).catch(()=>{}) }
+  if(RET_CAN.includes(o.returnStatus)) help+=hrow('no','Cancel '+w,'Before the item is collected',`cancelReturn('${jsSafe(o.id)}')`,'red');
+  return {help,closed};
+}
 let retList=[];
 async function openReturnModal(orderId){
-  const order=allOrdersCache.find(o=>o.id===orderId); if(!order) return;
+  const order=custDoc(orderId); if(!order) return;
   showLoading(); try{ await retLoad(order) }catch(e){ console.log('return',e) } hideLoading();
   const l=retItems(order); if(!l) return alert('Could not load the return options. Check your internet connection and try again.');
   if(!l.length) return alert('These items cannot be returned or exchanged.');
-  retList=l; currentReturnOrderId=orderId; const can=l.some(i=>retP.get(i.productId).pol==='all'), t=document.getElementById('retType');
+  retList=l; currentReturnOrderId=orderId; const can=l.some(i=>retOf(i).pol==='all'), t=document.getElementById('retType');
   t.innerHTML=(can?'<option value="Return">Return</option>':'')+'<option value="Exchange">Exchange</option>'; t.value=can?'Return':'Exchange';
   document.getElementById('retReason').value=''; toggleExchangeFields();
   document.getElementById('returnRequestModal').style.display='flex';
@@ -6232,15 +6288,15 @@ async function openReturnModal(orderId){
 // Return me sirf wahi item jinka return hota hai, Exchange me sab. Tick jahan tak ho sake bacha rahe.
 function toggleExchangeFields(){
   const ex=document.getElementById('retType').value==='Exchange', box=document.getElementById('retItemsList'), was=[...box.querySelectorAll('.ret-item-cb:checked')].map(c=>Number(c.dataset.k));
-  const l=retList.filter(i=>ex||retP.get(i.productId).pol==='all'), hid=retList.length-l.length; let on=l.filter(i=>was.includes(i._k)).map(i=>i._k); if(ex) on=on.slice(0,1); if(l.length===1) on=[l[0]._k];
-  box.innerHTML=l.map((i,n)=>`<label style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:var(--card);padding:8px;border-radius:6px;cursor:pointer"><input type="checkbox" class="ret-item-cb" value="${n}" data-k="${i._k}" ${on.includes(i._k)?'checked':''} onchange="updateReturnItemDetails(this)" style="width:18px;height:18px;accent-color:var(--primary)"><div style="flex:1"><div style="font-weight:700;font-size:13px">${escapeHtml(i.name)}</div><div style="font-size:11px;color:var(--text-dim)">Size: ${escapeHtml(i.size||'-')} | Qty: ${i.qty||1}${retP.get(i.productId).pol==='ex'?' | Exchange only':''}</div></div></label>`).join('')+(hid?`<div class="qs">${hid} item${hid>1?'s':''} can only be exchanged. Choose Exchange to see ${hid>1?'them':'it'}.</div>`:'');
+  const l=retList.filter(i=>ex||retOf(i).pol==='all'), hid=retList.length-l.length; let on=l.filter(i=>was.includes(i._k)).map(i=>i._k); if(ex) on=on.slice(0,1); if(l.length===1) on=[l[0]._k];
+  box.innerHTML=l.map((i,n)=>`<label style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:var(--card);padding:8px;border-radius:6px;cursor:pointer"><input type="checkbox" class="ret-item-cb" value="${n}" data-k="${i._k}" ${on.includes(i._k)?'checked':''} onchange="updateReturnItemDetails(this)" style="width:18px;height:18px;accent-color:var(--primary)"><div style="flex:1"><div style="font-weight:700;font-size:13px">${escapeHtml(i.name)}</div><div style="font-size:11px;color:var(--text-dim)">Size: ${escapeHtml(i.size||'-')} | Qty: ${i.qty||1}${retOf(i).pol==='ex'?' | Exchange only':''}</div></div></label>`).join('')+(hid?`<div class="qs">${hid} item${hid>1?'s':''} can only be exchanged. Choose Exchange to see ${hid>1?'them':'it'}.</div>`:'');
   box.dataset.items=JSON.stringify(l); updateReturnItemDetails(); drawRetRefund();
 }
 function updateReturnItemDetails(el){
   const ex=document.getElementById('retType').value==='Exchange'; if(ex&&el&&el.checked) document.querySelectorAll('.ret-item-cb').forEach(c=>{ if(c!==el) c.checked=false }); // exchange me ek hi item
-  const cb=ex?document.querySelector('.ret-item-cb:checked'):null, it=cb&&retList.find(i=>i._k===Number(cb.dataset.k)), p=it?retP.get(it.productId):{sizes:[],colors:[]};
+  const cb=ex?document.querySelector('.ret-item-cb:checked'):null, it=cb&&retList.find(i=>i._k===Number(cb.dataset.k)), p=it?retOf(it):{sizes:[],colors:[]};
   [['Size',p.sizes],['Color',p.colors]].forEach(([n,a])=>{ const s=document.getElementById('retNew'+n), v=s.value; s.innerHTML=`<option value="">-- ${n} --</option>`+a.map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join(''); s.value=a.includes(v)?v:''; document.getElementById(`exchange${n}Group`).style.display=a.length?'block':'none' });
-  const note=document.getElementById('retSame'); note.style.display=ex?'block':'none'; note.textContent=!it?'Select an item to see its sizes and colors.':p.sizes.length||p.colors.length?'':'This item has no other size or color. You will get the same item again.'; if(!note.textContent) note.style.display='none';
+  const note=document.getElementById('retSame'); note.style.display=ex?'block':'none'; note.textContent=!it?'Select an item to see its sizes and colors.':p.sizes.length||p.colors.length?'':it._pol!==undefined?'Write below what you want instead.':'This item has no other size or color. You will get the same item again.'; if(!note.textContent) note.style.display='none';
 }
 function closeReturnModal(){document.getElementById('returnRequestModal').style.display='none';document.getElementById('retReason').value=''}
 async function submitReturnRequest(){
@@ -6256,7 +6312,7 @@ async function submitReturnRequest(){
   const newColor = document.getElementById('retNewColor').value;
   if(type === 'Exchange') {
       if(selectedItems.length > 1) return alert('Select only 1 item for exchange.');
-      const p=retP.get(selectedItems[0].productId); if((p.sizes.length||p.colors.length) && !newSize && !newColor) return alert('Select a new size or color.');
+      const p=retOf(selectedItems[0]); if((p.sizes.length||p.colors.length) && !newSize && !newColor) return alert('Select a new size or color.');
   }
   // refund kahan jayega: pehle ye save ho, tabhi request jaye
   let put=null;
@@ -6266,7 +6322,8 @@ async function submitReturnRequest(){
     if(put){ await rfPut(put); drawRetRefund() }
     const primaryItem = selectedItems[0];
     const itemNames = selectedItems.map(i => i.name).join(', ');
-    await updateDoc(doc(db, 'orders', currentReturnOrderId), {
+    const rc=custCol(custDoc(currentReturnOrderId)||{items:[]});
+    await updateDoc(doc(db, rc, currentReturnOrderId), {
       returnStatus: 'Requested',
       returnDetails: {
         productId: primaryItem.productId, productName: itemNames, type: type,
@@ -6274,7 +6331,7 @@ async function submitReturnRequest(){
       },
       returnTimeline: [{ status: 'Requested' }], returnRequestDate: serverTimestamp()
     });
-    workerPost('/notify',{type:'return',id:currentReturnOrderId}); // admin ko khabar
+    workerPost('/notify',{type:'return',id:currentReturnOrderId,col:rc}); // admin ko khabar
     alert(type==='Return'?'✅ Return request sent':'✅ Exchange request sent');
     closeReturnModal();
   } catch(e) { alert('Error: ' + friendlyErr(e)); }
@@ -6545,7 +6602,7 @@ async function verifyCartFresh(items){
     if(!d.exists()){ if(at>=0) categoriesCache.splice(at,1); problem='❌ A product in your cart is no longer available.'; return }
     const fresh={id,...d.data()}; if(at>=0) categoriesCache[at]=fresh; else categoriesCache.push(fresh);
     let need=0;
-    items.filter(i=>i.productId===id).forEach(i=>{ need+=i.qty; const now=fresh.sizePrices?.[i.size]??getEffectivePrice(fresh); if(Number(now)!==Number(i.price)) problem=`⚠️ "${fresh.name}" has a new price (now ₹${now}). Check the total again before ordering.` });
+    items.filter(i=>i.productId===id).forEach(i=>{ need+=i.qty; const now=unitPrice(fresh,i.size); if(Number(now)!==Number(i.price)) problem=`⚠️ "${fresh.name}" has a new price (now ₹${now}). Check the total again before ordering.` });
     if((fresh.times||0)<need) problem=`❌ "${fresh.name}" is low on stock (left: ${Math.max(0,fresh.times||0)}).`;
   });
   return problem;
