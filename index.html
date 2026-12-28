@@ -1583,7 +1583,7 @@ button:active,[role=button]:active{opacity:.72}
 </style>
 </head>
 <body class="light" data-clarity-mask="true">
-<div id="__stubs" hidden><div id="adminThemeIcon"></div><div id="shopStatusBtn"></div><div id="adminPushBtn"></div><div id="wlNameIn"></div><div id="odAddr"></div><div id="odArrow"></div><div id="liveStatus"></div><div id="liveGmap"></div></div>
+<div id="__stubs" hidden><div id="adminThemeIcon"></div><div id="shopStatusBtn"></div><div id="adminPushBtn"></div><div id="odAddr"></div><div id="odArrow"></div></div>
 <div id="statusStrip" aria-hidden="true"></div>
 <div id="offlineScreen" role="alert">
   <div class="big-ico">🛜</div>
@@ -1836,7 +1836,7 @@ button:active,[role=button]:active{opacity:.72}
     </div>
     <div class="qtiles"><button class="qtile" onclick="showScreen('orders')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>My Orders</span></button><button class="qtile" onclick="showScreen('watchlist')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg><span>Watchlist</span></button><button class="qtile" onclick="showScreen('addresses')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Addresses</span></button><button class="qtile" onclick="showScreen('help')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg><span>Help</span></button></div>
     <div id="recentBox" style="margin-bottom:6px"><div class="qsec" style="margin-top:4px">Recently viewed</div><div id="settingsRecentGrid" class="recent-grid" style="margin-bottom:4px"></div></div>
-    <div class="ql"><button class="qrow " onclick="showScreen('privacy-centre')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="qt"><b>Privacy &amp; security</b><small>Permissions, devices, delete account</small></span><span class="qa">›</span></button><button class="qrow " onclick="showScreen('about')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span><span class="qt"><b>About &amp; policies</b><small>About us, terms, privacy, cookies</small></span><span class="qa">›</span></button><button class="qrow" onclick="profLogout()"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="qt"><b id="profLogoutText">Logout</b></span><span class="qa">›</span></button></div>
+    <div class="ql"><button class="qrow " onclick="openRefund()" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="qt"><b>Refund details</b><small>UPI ID or bank account for refunds</small></span><span class="qa">›</span></button><button class="qrow " onclick="showScreen('privacy-centre')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="qt"><b>Privacy &amp; security</b><small>Permissions, devices, delete account</small></span><span class="qa">›</span></button><button class="qrow " onclick="showScreen('about')" ><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span><span class="qt"><b>About &amp; policies</b><small>About us, terms, privacy, cookies</small></span><span class="qa">›</span></button><button class="qrow" onclick="profLogout()"><span class="qi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="qt"><b id="profLogoutText">Logout</b></span><span class="qa">›</span></button></div>
     <div class="follow-box" id="followBox" style="display:none"><h4>Follow us</h4><span id="followLinks"></span></div>
 </div>
 </div>
@@ -2093,6 +2093,7 @@ button:active,[role=button]:active{opacity:.72}
     <div class="input-group" id="exchangeColorGroup" style="display:none"><label>New Color</label><select id="retNewColor"></select></div>
     <div class="input-group"><label>Issue</label><select id="retCondition"><option value="Size Issue">Size Issue</option><option value="Color Issue">Color Issue</option><option value="Product Defect">Defect</option><option value="Wrong Item">Wrong Item</option><option value="Other">Other</option></select></div>
     <div class="input-group"><label>Reason (Compulsory)</label><textarea id="retReason" rows="4" maxlength="500" placeholder="Please add some detail..."></textarea></div>
+    <div id="retRefund"></div>
     <div style="display:flex;gap:10px"><button class="btn-small" onclick="closeReturnModal()">Cancel</button><button class="btn-primary" style="flex:1;padding:10px;background:var(--grad-fk);color:#fff" onclick="submitReturnRequest()">Submit</button></div>
   </div>
 </div>
@@ -2190,6 +2191,11 @@ button:active,[role=button]:active{opacity:.72}
     <div class="cb-amt"><s id="cbMrp"></s><b id="cbTotal">₹0</b></div>
     <button onclick="openCheckout()">Continue</button>
   </div>
+</div>
+
+<div id="screen-refund" class="screen">
+  <div class="header"><button class="back-btn" aria-label="Back" onclick="goBack('customer-settings')">←</button><h2>Refund details</h2></div>
+  <div class="form-container" id="refundBox"></div>
 </div>
 
 <div id="screen-addresses" class="screen">
@@ -2722,7 +2728,7 @@ async function renderNotes(){
       const x=d.data(), s=String(x.status||'Pending'), n=NOTE[s]||[s,'','bell'], pre=col==='pre_orders'; if(x.deletedByCustomer===true) return;
       const code=x.orderCode?'#'+x.orderCode:pre?String(x.description||'').slice(0,40):'', id=jsSafe(d.id), go=pre?`openPreOrder('${id}')`:`noteOrder('${id}')`;
       a.push({i:n[2],t:pre&&s==='Pending'?'Pre-order sent':pre?n[0].replace(/^Order/,'Pre-order'):n[0],b:[code,pre&&s==='Priced'&&x.totalPrice?'₹'+x.totalPrice:'',pre&&s==='Pending'?'We will send you the price soon.':n[1]].filter(Boolean).join(' · '),at:ms(x.statusAt)||ms(x.deliveredAt)||ms(x.cancelledAt)||ms(x.date),go,n:fresh(col+'/'+d.id)});
-      if(x.returnStatus) a.push({i:'refresh',t:'Return: '+x.returnStatus,b:code,at:ms(x.statusAt)||ms(x.deliveredAt)||ms(x.date),go});
+      if(x.returnStatus) a.push({i:'refresh',t:(x.returnDetails&&x.returnDetails.type==='Exchange'?'Exchange: ':'Return: ')+x.returnStatus,b:code,at:ms(x.statusAt)||ms(x.deliveredAt)||ms(x.date),go});
     };
     if(o) o.docs.forEach(d=>add('orders',d)); if(p) p.docs.forEach(d=>add('pre_orders',d));
     const c=ch&&ch.exists()?ch.data():null; if(c&&Number(c.unreadCustomer)>0) a.push({i:'chat',t:'New message from our team',b:String(c.lastMessage||'').slice(0,80),at:ms(c.lastMessageAt),go:'openCustomerChat()',n:true});
@@ -3055,7 +3061,7 @@ function renderNewArrivalsAndHot(){
     else { hotSec.style.display = 'block'; hotGrid.innerHTML = hotItems.map(c => { const img = (c.photoUrls && c.photoUrls.length > 0) ? c.photoUrls[0] : c.photoUrl; return `<div role="button" tabindex="0" class="recent-card" onclick="openProductDetails('${c.id}')"><img alt="" src="${optImg(img,200)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;">₹${getEffectivePrice(c)} 🔥${c.views||0}</p></div>`; }).join(''); }
   }
 }
-const CN_SCREENS=new Set(['shop','filters','watchlist','customer-settings','profile-details','help','about','notifications','help-bot','customer-chat','product-details','order-detail','preorder','my-preorders','cart','addresses','checkout','orders','permissions','language','privacy-centre','devices']);
+const CN_SCREENS=new Set(['shop','filters','watchlist','customer-settings','profile-details','help','about','notifications','help-bot','customer-chat','product-details','order-detail','preorder','my-preorders','cart','addresses','refund','checkout','orders','permissions','language','privacy-centre','devices']);
 let navNoPush=false, navIgnore=0;
 // Peeche jaane par page wahin khulta hai jahan chhoda tha
 const scrollAt={}; let goingBack=false; try{ history.scrollRestoration='manual' }catch(e){}
@@ -3118,6 +3124,7 @@ const nav = document.getElementById('bottomNav');
   setTimeout(()=>{try{renderTrackBar()}catch(e){}},50);
   if(name==='my-preorders')loadMyPreOrders();
   if(name==='addresses')renderAddressesScreen();
+  if(name==='refund')drawRefund();
   if(name==='permissions'){renderPermissions();updateGlobalLocStatus()}
   if(name==='devices')renderDevices();
   if(name==='cart'&&!addrBook.length)loadAddressBook();
@@ -5779,6 +5786,7 @@ function renderOrderDetail(){
     else if(order.items.some(i=>{const p=categoriesCache.find(c=>c.id===i.productId);return p&&p.returnPolicy!=='No Return Policy'})) help+=hrow('refresh','Return or exchange',Math.max(0,Math.ceil(7-days))+' days left',`openReturnModal('${order.id}')`);
   }
   if(order.returnStatus) help+=hrow('refresh','Return / exchange','Status: '+escapeHtml(order.returnStatus),'');
+  if(returnActive&&!(order.returnDetails&&order.returnDetails.type==='Exchange')){ help+=hrow('card','Refund details',rfFor!==currentUid?'Where we send your refund':rf?escapeHtml(rfLine(rf)):'Add your UPI ID or bank account','openRefund()'); if(rfFor!==currentUid) rfLoad().then(()=>{ if(rfFor===currentUid&&document.getElementById('screen-order-detail').classList.contains('active')) renderOrderDetail() }).catch(()=>{}) }
   if(isRunning(order)||returnActive){ const has=order.latitude&&order.longitude; help+=hrow('pin',has?'Location shared':'Share my location',has?'Tap to update':'Helps the rider find you',`shareOrderLocation('orders','${order.id}')`) }
   if(order.status!=='Cancelled') help+=hrow('file','Download invoice','',`downloadInvoice('${order.id}')`);
   help+=hrow('chat','Get help','Quick answers, chat or call',"showScreen('help')");
@@ -6109,6 +6117,50 @@ async function submitPreOrder(btn){
 
 
 
+// ---------- REFUND DETAILS (UPI ya bank). Alag, band khaane me: sirf customer khud aur main admin padh sakta hai. Order me kabhi nahi likhte. ----------
+const RF_UPI=/^[A-Za-z0-9._-]{2,60}@[A-Za-z][A-Za-z0-9]{1,30}$/, RF_IFSC=/^[A-Z]{4}0[A-Z0-9]{6}$/, RF_ACC=/^[0-9]{9,18}$/;
+let rf=null, rfFor='', rfOpen=false;
+async function rfLoad(){ const uid=currentUid; if(!uid||rfFor===uid) return rf; const d=await getDoc(doc(db,'refund_details',uid)); if(uid!==currentUid) return null; rf=d.exists()?d.data():null; rfFor=uid; return rf }
+const rfMine=()=>rfFor===currentUid?rf:null;
+const rfLine=x=>x.use==='bank'?`${x.bank}, account ending ${String(x.accNo).slice(-4)}`:`UPI ID ${x.upi}`;
+function rfForm(p){
+  const x=rfMine()||{use:'upi'}, i=(k,l,v,a='')=>`<div class="input-group"><label for="${p}${k}">${l}</label><input id="${p}${k}" autocomplete="off" autocorrect="off" spellcheck="false" value="${escapeHtml(v||'')}" ${a}></div>`, bk=x.use==='bank', c=(k,l)=>`<button type="button" id="${p}Tab${k}" aria-pressed="${(k==='bank')===bk}" onclick="rfUse('${p}','${k}')" style="flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;border:1.5px solid ${(k==='bank')===bk?'#14653A':'var(--border)'};background:${(k==='bank')===bk?'#14653A':'var(--card)'};color:${(k==='bank')===bk?'#fff':'var(--text)'}">${l}</button>`;
+  return `<div data-use="${bk?'bank':'upi'}" id="${p}Box"><div style="display:flex;gap:8px;margin-bottom:14px">${c('upi','UPI ID')}${c('bank','Bank account')}</div>
+    <div id="${p}Upi" style="display:${bk?'none':'block'}">${i('upi','UPI ID',x.upi,'inputmode="email" autocapitalize="none" maxlength="91" placeholder="name@bank"')}</div>
+    <div id="${p}Bank" style="display:${bk?'block':'none'}">${i('accName','Name on the bank account',x.accName,'maxlength="80"')}${i('accNo','Account number',x.accNo,'inputmode="numeric" maxlength="18"')}${i('acc2','Type the account number again',x.accNo,'inputmode="numeric" maxlength="18" onpaste="return false"')}${i('ifsc','IFSC code',x.ifsc,'autocapitalize="characters" maxlength="11" placeholder="SBIN0001234" style="text-transform:uppercase"')}${i('bank','Bank name',x.bank,'maxlength="80" placeholder="State Bank of India"')}</div>
+    <div class="qs" style="margin:0 0 14px">Only you and the shop owner can see this. We never ask for your PIN, OTP, CVV or password.</div></div>`;
+}
+function rfUse(p,u){ const b=document.getElementById(p+'Box'); b.dataset.use=u; document.getElementById(p+'Upi').style.display=u==='upi'?'block':'none'; document.getElementById(p+'Bank').style.display=u==='bank'?'block':'none'; ['upi','bank'].forEach(k=>{ const t=document.getElementById(p+'Tab'+k), on=k===u; t.setAttribute('aria-pressed',on); t.style.background=on?'#14653A':'var(--card)'; t.style.color=on?'#fff':'var(--text)'; t.style.borderColor=on?'#14653A':'var(--border)' }) }
+// chuna hua tareeka sahi bhara ho; doosra tareeka jaisa pehle save tha waisa rahe
+function rfRead(p){
+  const v=k=>document.getElementById(p+k).value.trim(), use=document.getElementById(p+'Box').dataset.use, old=rfMine()||{}, d={use,upi:old.upi||'',accName:old.accName||'',accNo:old.accNo||'',ifsc:old.ifsc||'',bank:old.bank||''};
+  if(use==='upi'){ d.upi=v('upi'); if(!RF_UPI.test(d.upi)) return {err:'Enter a correct UPI ID, for example name@bank'}; return {d} }
+  d.accName=v('accName').replace(/[<>]/g,''); d.accNo=v('accNo').replace(/\s/g,''); d.ifsc=v('ifsc').toUpperCase(); d.bank=v('bank').replace(/[<>]/g,'');
+  if(d.accName.length<2) return {err:'Enter the name on the bank account'};
+  if(!RF_ACC.test(d.accNo)) return {err:'Account number must be 9 to 18 digits'};
+  if(d.accNo!==v('acc2').replace(/\s/g,'')) return {err:'The two account numbers do not match'};
+  if(!RF_IFSC.test(d.ifsc)) return {err:'Enter a correct 11 letter IFSC code, for example SBIN0001234'};
+  if(d.bank.length<2) return {err:'Enter the bank name'};
+  return {d};
+}
+async function rfPut(d){ const uid=currentUid; await setDoc(doc(db,'refund_details',uid),{...d,at:serverTimestamp()}); rf=d; rfFor=uid; rfOpen=false }
+function openRefund(){ const u=auth.currentUser; if(!u||u.isAnonymous) return alert('Please log in first'); rfOpen=false; showScreen('refund') }
+async function drawRefund(){
+  const el=document.getElementById('refundBox'); if(rfFor!==currentUid) el.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i></div>';
+  try{ await rfLoad() }catch(e){ el.innerHTML='<div class="qs" style="text-align:center;padding:30px 0">Could not load your details.</div><button class="qbtn" onclick="drawRefund()">Try again</button>'; return }
+  const x=rfMine(); el.innerHTML=x&&!rfOpen?`<div class="qc"><div class="qs">Your refund will be sent to</div><div style="font-size:17px;font-weight:800;margin:4px 0 2px;overflow-wrap:anywhere">${escapeHtml(rfLine(x))}</div>${x.use==='bank'?`<div class="qs">${escapeHtml(x.accName)}, IFSC ${escapeHtml(x.ifsc)}</div>`:''}<div style="display:flex;gap:10px;margin-top:14px"><button class="qbtn" onclick="rfEdit()">Change</button><button class="qbtn" style="background:none;border:1.5px solid var(--border);box-shadow:none;color:#B42318" onclick="rfRemove()">Remove</button></div></div><div class="qs" style="margin:10px 4px">When a return is approved, the shop uses these details to send your money back.</div>`:`${rfForm('rp')}<button class="btn-primary" id="rpSave" style="width:100%" onclick="rfSave()">Save</button>`;
+}
+function rfEdit(){ rfOpen=true; drawRefund() }
+async function rfSave(){ const r=rfRead('rp'); if(r.err) return alert(r.err); const b=document.getElementById('rpSave'); b.disabled=true; try{ await rfPut(r.d); showToast('✅ Refund details saved'); drawRefund() }catch(e){ alert('Error: '+friendlyErr(e)); b.disabled=false } }
+async function rfRemove(){ if(!confirm('Remove your refund details?')) return; try{ await deleteDoc(doc(db,'refund_details',currentUid)); rf=null; rfOpen=false; drawRefund() }catch(e){ alert('Error: '+friendlyErr(e)) } }
+// return form ke andar: save hai to dikhao, nahi to yahin bharwao
+let rrForm=false;
+async function drawRetRefund(change){
+  const el=document.getElementById('retRefund'); if(document.getElementById('retType').value!=='Return'){ el.innerHTML=''; rrForm=false; return }
+  if(!change&&rfFor!==currentUid){ el.innerHTML='<div class="qs" style="margin-bottom:14px">Loading refund details...</div>'; try{ await rfLoad() }catch(e){ console.log('refund',e) } if(document.getElementById('retType').value!=='Return') return }
+  const x=rfMine(); rrForm=!x||!!change;
+  el.innerHTML='<div style="font-weight:800;color:var(--text);margin-bottom:8px">Where should we send your refund?</div>'+(rrForm?rfForm('rr'):`<div style="display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:12px;margin-bottom:14px"><span style="flex:1;font-size:14px;font-weight:700;color:var(--text);overflow-wrap:anywhere">${escapeHtml(rfLine(x))}</span><button type="button" class="btn-small" onclick="drawRetRefund(1)">Change</button></div>`);
+}
 let currentReturnOrderId=null;
 function openReturnModal(orderId){
   const order = allOrdersCache.find(o => o.id === orderId);
@@ -6130,6 +6182,7 @@ function openReturnModal(orderId){
   `).join('');
   list.dataset.items = JSON.stringify(items);
   document.getElementById('retReason').value = '';
+  document.getElementById('retType').value='Return'; updateReturnItemDetails(); drawRetRefund();
   document.getElementById('returnRequestModal').style.display = 'flex';
 }
   function updateReturnItemDetails(){
@@ -6153,7 +6206,7 @@ function openReturnModal(orderId){
     }
   }
 }
-function toggleExchangeFields(){const ex=document.getElementById('retType').value==='Exchange';document.getElementById('exchangeSizeGroup').style.display=ex?'block':'none';document.getElementById('exchangeColorGroup').style.display=ex?'block':'none'}
+function toggleExchangeFields(){drawRetRefund();const ex=document.getElementById('retType').value==='Exchange';document.getElementById('exchangeSizeGroup').style.display=ex?'block':'none';document.getElementById('exchangeColorGroup').style.display=ex?'block':'none'}
 function closeReturnModal(){document.getElementById('returnRequestModal').style.display='none';document.getElementById('retReason').value=''}
 async function submitReturnRequest(){
   const reason = document.getElementById('retReason').value.trim();
@@ -6170,8 +6223,12 @@ async function submitReturnRequest(){
       if(selectedItems.length > 1) return alert('Select only 1 item for exchange.');
       if(!newSize && !newColor) return alert('Select a new size or color.');
   }
+  // refund kahan jayega: pehle ye save ho, tabhi request jaye
+  let put=null;
+  if(type==='Return'){ if(!document.getElementById('retRefund').childElementCount||document.getElementById('retRefund').textContent.startsWith('Loading')) return alert('Refund details are still loading. Please try again.'); if(rrForm){ const r=rfRead('rr'); if(r.err) return alert(r.err); put=r.d } }
   showLoading();
   try {
+    if(put){ await rfPut(put); drawRetRefund() }
     const primaryItem = selectedItems[0];
     const itemNames = selectedItems.map(i => i.name).join(', ');
     await updateDoc(doc(db, 'orders', currentReturnOrderId), {
@@ -6182,6 +6239,7 @@ async function submitReturnRequest(){
       },
       returnTimeline: [{ status: 'Requested' }]
     });
+    workerPost('/notify',{type:'return',id:currentReturnOrderId}); // admin ko khabar
     alert('✅ Return/Exchange request submitted!');
     closeReturnModal();
   } catch(e) { alert('Error: ' + friendlyErr(e)); }
@@ -6584,7 +6642,7 @@ confirmCancelOrder,
 openReturnModal,
 closeReturnModal,
 updateReturnItemDetails,
-submitReturnRequest,
+submitReturnRequest,openRefund,drawRefund,rfUse,rfEdit,rfSave,rfRemove,drawRetRefund,
 toggleExchangeFields,
 closeOtpModal,
 verifyDeliveryOtp,
