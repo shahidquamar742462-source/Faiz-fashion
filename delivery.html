@@ -424,14 +424,16 @@ function listenOrders() {
 // --- EXCHANGES / RETURNS ---
 function listenExchanges() {
     if (unsubscribeExchanges) unsubscribeExchanges();
-    unsubscribeExchanges = listenMany('orders', 'returnDeliveryBoy.phone', 'returnStatus', RET_ACTIVE, docs => {
+    const parts = {}, off = ['orders', 'pre_orders'].map(col => listenMany(col, 'returnDeliveryBoy.phone', 'returnStatus', RET_ACTIVE, docs => {
         docs = docs.filter(d => retTask(d.data())); // uthane ke baad order yahan se hat jata hai
         docs.forEach(d => tell(d, true));
-        exchangesArr = docs.map(d => ({ id: d.id, type: 'exchange', ...clean(d.data()) }));
+        parts[col] = docs.map(d => { const o = clean(d.data()); return { ...o, id: d.id, type: 'exchange', col, customerName: o.customerName || o.name }; });
+        exchangesArr = [...(parts.orders || []), ...(parts.pre_orders || [])];
         const badge = document.getElementById('exBadge');
         badge.style.display = exchangesArr.length ? 'inline-block' : 'none'; badge.innerText = exchangesArr.length;
         renderCombinedOrders();
-    });
+    }));
+    unsubscribeExchanges = () => off.forEach(u => u());
 }
 
 // Admin ne hata diya to turant bahar
@@ -528,7 +530,7 @@ function renderCombinedOrders() {
                 <div class="cust-address">${o.building ? o.building + ', ' : ''}${o.address}${o.landmark ? `<br><b>Landmark:</b> ${o.landmark}` : ''}</div>
                 <div class="items-list">${details}</div>
                 <div class="btn-group">${callBtn}${mapBtn}</div>
-                ${give ? '<div style="font-size:13px;font-weight:700;margin-top:10px;text-align:center">After giving it, tell the shop. The shop will mark it completed.</div>' : `<button class="btn btn-exchange" onclick="itemPicked('${o.id}', this)">📦 Item picked up</button>`}
+                ${give ? '<div style="font-size:13px;font-weight:700;margin-top:10px;text-align:center">After giving it, tell the shop. The shop will mark it completed.</div>' : `<button class="btn btn-exchange" onclick="itemPicked('${o.id}', this, '${o.col}')">📦 Item picked up</button>`}
             </div>`;
         }).join('');
     }
@@ -555,15 +557,15 @@ window.verifyAndDeliver = async function(orderId, type, btn) {
 }
 
 // Partner sirf "saman le liya" batata hai. Jaanch, refund aur Completed dukan karti hai.
-window.itemPicked = async function(orderId, btn) {
+window.itemPicked = async function(orderId, btn, col = 'orders') {
     if (!myPos) return showGate('Turn on location first.');
     if (!confirm("Have you collected the item from the customer?")) return;
     const label = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
     try {
-        const orderRef = doc(db, 'orders', orderId), snap = await within(getDoc(orderRef), 20000);
+        const orderRef = doc(db, col, orderId), snap = await within(getDoc(orderRef), 20000);
         if (!snap.exists() || retTask(snap.data()) !== 'pick') return alert("This order has changed. Please check the list again.");
         await within(updateDoc(orderRef, { returnStatus: 'Item Picked Up', returnTimeline: [...(snap.data().returnTimeline || []), { status: 'Item Picked Up', date: new Date().toISOString() }] }), 20000);
-        pushNotify({ type: 'return_status', id: orderId, col: 'orders' });
+        pushNotify({ type: 'return_status', id: orderId, col });
         say("✅ Saved. Now bring the item to the shop.");
     } catch (e) {
         alert(e && e.message === SLOW ? "⏳ Internet is slow. Keep this page open and check the list again in a minute." : "❌ Could not save. Please try again.");
