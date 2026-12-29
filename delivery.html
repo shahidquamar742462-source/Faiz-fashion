@@ -308,7 +308,9 @@ function pushLocation() {
     targets.forEach(o => {
         const last = sentMap.get(o.id), now = Date.now();
         // Firebase quota bachane ke liye: pehli baar turant. Uske baad 45 sec se pehle nahi, aur tabhi jab pichli bheji jagah se 100 m ya zyada hila ho
-        if (last && (now - last.sent < 45000 || metres(last, myPos) < 100)) return;
+        // Sirf "Shipped" (abhi raste me nahi): 5 minute aur 300 m. "Out for Delivery": pehle jaisa.
+        const far = o.status === 'Shipped';
+        if (last && (now - last.sent < (far ? 300000 : 45000) || metres(last, myPos) < (far ? 300 : 100))) return;
         const rec = { lat: myPos.lat, lng: myPos.lng, sent: now };
         sentMap.set(o.id, rec);
         setDoc(doc(db, 'live_locations', o.id), {
