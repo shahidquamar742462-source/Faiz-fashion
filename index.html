@@ -1182,6 +1182,10 @@ html body.light #screen-shop .top-bar .cat-icon-item::after{background:var(--hdr
 .addr-bar{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 8px;padding:8px 12px;border:none;border-radius:12px;background:rgba(255,255,255,.92);color:#1f2937;cursor:pointer;text-align:left;font-family:inherit}
 .addr-bar .t{flex:1;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.dark .addr-bar{background:var(--card);color:var(--text)}
+.lo-sheet{padding:8px 0 calc(16px + env(safe-area-inset-bottom))!important}
+.lo-sheet button{display:block;width:100%;padding:20px 18px;border:0;background:none;color:#14653A;font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
+.lo-sheet button+button{border-top:1px solid var(--border)}
+.lo-sheet button:disabled{opacity:.5}
 .sheet-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000000;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);color:var(--text);width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
 .sheet h3{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
@@ -1422,6 +1426,7 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
 .follow-box a{width:38px;height:38px;margin:0 0 0 8px}
 #screen-customer-settings{padding-bottom:140px}
 
+.chat-older{width:auto;flex:none;margin:0 auto 10px;padding:9px 18px}
 .show-more{display:block;width:100%;padding:12px;margin:8px 0;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:13px;cursor:pointer}
 /* ===== Shop page: glass header, tabs, banner, flash bar, address sheet ===== */
 .md{width:20px;height:20px;fill:currentColor;flex:none;display:block}
@@ -1907,6 +1912,10 @@ button:active,[role=button]:active{opacity:.72}
   <div id="wlSheetBody"></div>
 </div></div>
 
+<div class="sheet-bg" id="logoutSheet" onclick="if(event.target===this)logoutClose()"><div class="sheet lo-sheet" role="dialog" aria-modal="true" aria-label="Log out">
+  <button type="button" id="loOne" onclick="logoutOne()">Log out from this device</button>
+  <button type="button" id="loAll" onclick="logoutAll()">Log out from all devices</button>
+</div></div>
 <div class="sheet-bg" id="devSheet" onclick="if(event.target===this)this.style.display='none'"><div class="sheet">
   <h3><span>Device details</span><button class="x" onclick="document.getElementById('devSheet').style.display='none'">✕</button></h3>
   <div id="devSheetBody"></div>
@@ -2737,7 +2746,7 @@ function stopNotes(){ noteSubs.forEach(u=>u()); noteSubs=[]; noteChat=0; noteK=n
 function startNotes(){
   stopNotes(); const u=auth.currentUser; if(!currentUid||!u||u.isAnonymous) return drawBell();
   noteSubs=Object.keys(NOTE_ON).map(c=>onSnapshot(query(collection(db,c),where('userId','==',currentUid),where('status','in',NOTE_ON[c])),s=>noteTrack(c,s.docs.map(d=>({id:d.id,status:d.data().status}))),e=>console.warn(e)));
-  noteSubs.push(onSnapshot(doc(db,'support_chats',currentUid),d=>{ noteChat=d.exists()&&Number(d.data().unreadCustomer)>0?1:0; drawBell() },e=>console.warn(e)));
+  noteSubs.push(onSnapshot(doc(db,'support_chats',currentUid),d=>{ noteChat=d.exists()&&Number(d.data().unreadCustomer)>0?1:0; if(noteChat&&!document.hidden&&document.getElementById('screen-customer-chat').classList.contains('active')) chatSeen(); drawBell() },e=>console.warn(e)));
 }
 function noteWhen(t){ if(!t) return ''; const m=Math.floor((Date.now()-t)/60000); return m<1?'Just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':m<2880?'Yesterday':new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) }
 async function renderNotes(){
@@ -3136,7 +3145,7 @@ const nav = document.getElementById('bottomNav');
   if(name==='customer-signup'){const r=document.getElementById('custSignupRef');if(!r.value)r.value=storedRef()}
   if(name==='shop'){[renderShop,renderRecentlyViewed,renderNewArrivalsAndHot,renderDealsAndSuggested,checkSpinWheel,checkFirstOrderBonus].forEach(x=>part(x))}
   if(name==='cart'){renderCart();}
-  if(name==='orders'){loadCustomerOrders();updateRewardsDisplay();renderAdsCarousel()}
+  if(name==='orders'){if(!adsOn){adsOn=true;listenAds()}loadCustomerOrders();updateRewardsDisplay();renderAdsCarousel()}
   if(name==='preorder') useSelectedAddress('pre');
   if(name==='help'){ document.getElementById('helpAsk').value=''; document.getElementById('helpQrBox').style.display=upiId?'block':'none' }
   if(name==='notifications')renderNotes();
@@ -3432,6 +3441,7 @@ onAuthStateChanged(auth,async(user)=>{
   [unsubOrdPre,unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
   unsubSettle.forEach(u=>u());unsubSettle=[];
   try{ if(unsubDev){unsubDev();unsubDev=null} devWatchUid='' }catch(e){}
+  devOff(); clearTimeout(cartMarkT); adsOn=false; ordUid='';
   try{stopTrackBar()}catch(e){}
   try{ if(unsubWlLists){unsubWlLists();unsubWlLists=null} wlLists=[];wlOf={};wlActive='all' }catch(e){}
   watchlistIds=new Set();cartItems=[];cartProductIds=new Set();couponsCache=[];unlockedOtps=[];myStockAlerts=new Set();
@@ -3449,7 +3459,7 @@ onAuthStateChanged(auth,async(user)=>{
     if(myBlock&&myBlock.type==='ban'){ const m=blockMsg(myBlock); await signOut(auth); alert(m); return }
     if(myBlock) setTimeout(()=>alert(blockMsg(myBlock)),900);
   }
-  listenCategories();listenConfig();listenCoupons();listenAds();
+  listenCategories();listenConfig();listenCoupons();
   {listenCart();listenWatchlist();showScreen('shop');try{ if(!user.isAnonymous) await Promise.all([initUserRewards().then(checkFirstOrderBonus),loadMyStockAlerts()]) }catch(e){console.log(e)}
     setTimeout(()=>{ if(user.isAnonymous) return; maybeAskPermissions(); syncPush(); registerDevice()},1200);
     }
@@ -3562,20 +3572,23 @@ function devInfo(){
   let app=false; try{app=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){}
   return {name:String(model||os).slice(0,60),os,browser:br,mode:app?'App':'Browser',screen:(screen.width||0)+'x'+(screen.height||0),lang:String(navigator.language||'').slice(0,12),tz:String((Intl.DateTimeFormat().resolvedOptions().timeZone)||'').slice(0,40)};
 }
-async function registerDevice(){
-  if(!currentUid||isAdminUser) return;
-  const uid=currentUid, id=devId();
-  try{
-    const ref=doc(db,'users',uid,'devices',id), snap=await getDoc(ref); if(uid!==currentUid) return;
-    if(snap.exists()&&snap.data().revoked){ try{await deleteDoc(ref)}catch(e){} await signOut(auth); alert('Your account has been logged out from this device.'); return }
-    const now=Date.now(); let last=0; try{last=Number(localStorage.getItem('qumo_devw_'+uid)||0)}catch(e){}
-    if(!snap.exists()||now-last>2*3600*1000){
-      await setDoc(ref,{...devInfo(),firstSeen:snap.exists()?(snap.data().firstSeen||now):now,lastActive:now,revoked:false},{merge:true});
-      try{localStorage.setItem('qumo_devw_'+uid,String(now))}catch(e){}
-    }
-  }catch(e){console.log('device',e)}
-  watchDevice();
+// Ek hi sunne wala: pehli khabar par device ka record, uske baad sirf "logout karo" ka intezar. (Pehle wahi record 2 baar padha jata tha.)
+function registerDevice(){
+  return new Promise(done=>{
+    if(!currentUid||isAdminUser||devWatchUid===currentUid) return done();
+    const uid=currentUid, r=doc(db,'users',uid,'devices',devId()); let first=true; devWatchUid=uid; if(unsubDev) unsubDev(); setTimeout(done,8000);
+    unsubDev=onSnapshot(r,async s=>{
+      if(uid!==currentUid) return done();
+      if(s.exists()&&s.data().revoked&&!(first&&await freshLogin(s.data().revokedAt))){ devOff(); try{await deleteDoc(r)}catch(e){} await signOut(auth); alert('Your account has been logged out from this device.'); return done() }
+      if(!first||(!s.exists()&&s.metadata&&s.metadata.fromCache)) return; first=false;
+      const now=Date.now(); let last=0; try{last=Number(localStorage.getItem('qumo_devw_'+uid)||0)}catch(e){}
+      if(!s.exists()||s.data().revoked||now-last>2*3600*1000){ try{ await setDoc(r,{...devInfo(),firstSeen:s.exists()?(s.data().firstSeen||now):now,lastActive:now,revoked:false},{merge:true}); localStorage.setItem('qumo_devw_'+uid,String(now)) }catch(e){console.log('device',e)} }
+      done();
+    },()=>{ devWatchUid=''; done() });
+  });
 }
+async function freshLogin(at){ try{ return !!at&&Date.parse((await auth.currentUser.getIdTokenResult()).authTime)>at }catch(e){ return false } }
+function devOff(){ try{ if(unsubDev) unsubDev() }catch(e){} unsubDev=null; devWatchUid='' }
 let devCache=[];
 function devAgo(t){ const m=Math.floor((Date.now()-t)/60000); if(m<5)return 'Active now'; if(m<60)return m+' min ago'; const h=Math.floor(m/60); if(h<24)return h+' hours ago'; const d=Math.floor(h/24); return d+' days ago' }
 function devDate(t){ return t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'-' }
@@ -3603,7 +3616,7 @@ async function logoutDevice(n){
   const d=devCache[n]; if(!d) return;
   if(d.id===devId()){ document.getElementById('devSheet').style.display='none'; return handleLogout() }
   if(!confirm('Log out this device?')) return;
-  try{ await setDoc(doc(db,'users',currentUid,'devices',d.id),{revoked:true},{merge:true}); showToast('✅ The device will be logged out'); document.getElementById('devSheet').style.display='none'; renderDevices() }
+  try{ await setDoc(doc(db,'users',currentUid,'devices',d.id),{revoked:true,revokedAt:0},{merge:true}); showToast('✅ The device will be logged out'); document.getElementById('devSheet').style.display='none'; renderDevices() }
   catch(e){ alert('Error: '+friendlyErr(e)) }
 }
 
@@ -3815,8 +3828,9 @@ function notifyOn(){ try{return ('Notification' in window)&&Notification.permiss
 let pushWhy='';
 // Purana customer token uid par tha, jo rider/admin wala mita deta tha. Ab website ka token uid_w par hai.
 async function dropOldToken(uid){ try{ const r=doc(db,'push_tokens',uid),d=(await getDoc(r)).data(); if(d&&d.role==='customer'&&!String(d.token||'').startsWith('ExponentPushToken[')) await deleteDoc(r) }catch(e){} }
-async function dropWebToken(){ const u=auth.currentUser; if(!u||u.isAnonymous) return; await Promise.all([deleteDoc(doc(db,'push_tokens',u.uid+'_w')).catch(()=>{}),dropOldToken(u.uid)]) }
-async function enablePush(role){
+async function dropWebToken(){ const u=auth.currentUser; if(!u||u.isAnonymous) return; try{ localStorage.removeItem(tokKey()) }catch(e){} await Promise.all([deleteDoc(doc(db,'push_tokens',u.uid+'_w')).catch(()=>{}),dropOldToken(u.uid)]) }
+const tokKey=()=>'pushTok_'+((auth.currentUser||{}).uid||'');
+async function enablePush(role,force){
   pushWhy='';
   try{
     if(!auth.currentUser){pushWhy='Please log in first';return false}
@@ -3829,8 +3843,11 @@ async function enablePush(role){
     const {getMessaging,getToken}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
     const token=await getToken(getMessaging(app),{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
     if(!token){pushWhy='Token not found';return false}
-    await setDoc(doc(db,'push_tokens',auth.currentUser.uid+'_w'),{token,role:'customer',updatedAt:serverTimestamp()});
-    dropOldToken(auth.currentUser.uid);
+    let was=[]; try{ was=(localStorage.getItem(tokKey())||'').split('|') }catch(e){}
+    if(force||was[0]!==token||Date.now()-Number(was[1]||0)>864e5){
+      await setDoc(doc(db,'push_tokens',auth.currentUser.uid+'_w'),{token,role:'customer',updatedAt:serverTimestamp()});
+      dropOldToken(auth.currentUser.uid); try{ localStorage.setItem(tokKey(),token+'|'+Date.now()) }catch(e){}
+    }
     try{localStorage.setItem('perm_notify','on')}catch(e){}
     return true;
   }catch(e){console.log('enablePush',e);pushWhy='Error: '+String((e&&e.code)||(e&&e.message)||e).slice(0,70);return false}
@@ -3891,7 +3908,7 @@ async function permSheetSet(k,on){
   if(k==='notify'){
     if(!on){ await disablePush(); mark(); return; }
     if('Notification' in window&&Notification.permission==='denied'){ notifyBlockedHelp(); return; }
-    const ok=await enablePush('customer'); if(!ok){ if('Notification' in window&&Notification.permission==='denied') notifyBlockedHelp(); else showToast(pushWhy&&pushWhy!=='denied'?pushWhy:'Notifications were not turned on'); return; } mark(); return;
+    const ok=await enablePush('customer',true); if(!ok){ if('Notification' in window&&Notification.permission==='denied') notifyBlockedHelp(); else showToast(pushWhy&&pushWhy!=='denied'?pushWhy:'Notifications were not turned on'); return; } mark(); return;
   }
   setPerm(k,on);
   if(k==='location'&&on){ try{navigator.geolocation.getCurrentPosition(()=>{},()=>{},{timeout:8000})}catch(e){} }
@@ -3902,7 +3919,7 @@ async function togglePermission(k){
   if(k==='notify'){
     if(notifyOn()){ await disablePush(); renderPermissions(); showToast('🔕 Notifications off'); return; }
     if('Notification' in window&&Notification.permission==='denied'){ notifyBlockedHelp(); return; }
-    showLoading(); const ok=await enablePush('customer'); hideLoading(); renderPermissions();
+    showLoading(); const ok=await enablePush('customer',true); hideLoading(); renderPermissions();
     if(!ok&&'Notification' in window&&Notification.permission==='denied') notifyBlockedHelp(); else showToast(ok?'🔔 Notifications on':'Could not turn on notifications'); return;
   }
   const on=!permAllowed(k); setPerm(k,on);
@@ -4172,7 +4189,7 @@ function openDeleteSheet(){
 }
 function closeDeleteSheet(){document.getElementById('deleteSheet').style.display='none'}
 
-Object.assign(window,{setAna,askAna,retryMore,loadCustomerOrders,loadReviews,listenCategories,moreOrders,openBannerSlide,addrSheetBack,addOtherAddress,openGroup,miniAdd,miniQty,renderNotes,noteOrder,helpFrom,toggleHelpQr,contactCall,contactWa,profLogout,toggleOrdFind,openPreOrder,buyAgainOrder,toggleOd,toggleChkSave,toggleChkBill,toggleChkLoc,applyChkCoupon,clearPrePhoto,clearVoice,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
+Object.assign(window,{setAna,askAna,retryMore,loadCustomerOrders,loadReviews,listenCategories,moreOrders,openBannerSlide,addrSheetBack,addOtherAddress,openGroup,miniAdd,miniQty,renderNotes,noteOrder,helpFrom,toggleHelpQr,contactCall,contactWa,profLogout,logoutOne,logoutAll,logoutClose,toggleOrdFind,openPreOrder,buyAgainOrder,toggleOd,toggleChkSave,toggleChkBill,toggleChkLoc,applyChkCoupon,clearPrePhoto,clearVoice,pickCoupon,trackBarOpen,renderCouponCards,useCurrentLocationAddress,wlTab,wlNew,wlRename,wlDelete,openWlMove,closeWlSheet,wlPick,wlSubmit,openSf,closeSf,sfPick,sfClear,sfApply,sfToggleDeal,setSearchCat,downloadInvoice,openFlashSale,togglePermission,permSheetSet,closePermSheet,removeCheckoutLocation,openAddrSheet,closeAddrSheet,chooseAddress,showSheetAddrForm,useCurrentLocationAddress,saveSheetAddress,openOrderProduct,sendHelpQuestion,openDeleteSheet,closeDeleteSheet});
 
 let frontBannerInterval = null;
 
@@ -4424,6 +4441,13 @@ async function ensureProducts(ids){
   if(added) refreshProductViews();
 }
 
+// Admin ki "Unfinished carts" ke liye ginti. Pehle app khulte hi har baar likhti thi; ab sirf jab cart badle.
+let cartMarkT=0, adsOn=false, ordUid='';
+function markCart(){
+  const uid=currentUid, k='cartMark_'+uid, sig=cartItems.map(i=>[i.productId,i.size||'',i.color||'',i.qty||1].join('~')).sort().join('|')||'-', n=cartItems.length; clearTimeout(cartMarkT);
+  try{ if(localStorage.getItem(k)===sig) return }catch(e){}
+  cartMarkT=setTimeout(()=>{ if(uid!==currentUid) return; setDoc(doc(db,'users',uid),n?{cartItemCount:n,lastCartActivity:serverTimestamp()}:{cartItemCount:0},{merge:true}).then(()=>{ try{ localStorage.setItem(k,sig) }catch(e){} }).catch(()=>{}) },2500);
+}
 function listenCart(){
   if(unsubCart) unsubCart();
   unsubCart=onSnapshot(collection(db,'users',currentUid,'cart'),snap=>{
@@ -4443,8 +4467,7 @@ function listenCart(){
     renderDealsAndSuggested(); try{renderTrackBar()}catch(e){}
     
     if(auth.currentUser&&auth.currentUser.isAnonymous){ /* guest customers ki ginti me na aaye */ }
-    else if(snap.size > 0){ setDoc(doc(db,'users',currentUid), { cartItemCount: snap.size, lastCartActivity: serverTimestamp() }, {merge:true}).catch(()=>{}); }
-    else { setDoc(doc(db,'users',currentUid), { cartItemCount: 0 }, {merge:true}).catch(()=>{}); }
+    else if(!(snap.empty&&snap.metadata&&snap.metadata.fromCache)) markCart();
   });
 }
 function wlKey(){return 'wlp_'+(currentUid||'')}
@@ -4524,22 +4547,19 @@ function listenCoupons(){
 
 async function initUserRewards(){
   if(!currentUid||isAdminUser)return;
-  const ref=doc(db,'users',currentUid);const snap=await getDoc(ref);
-  if(!snap.exists()){
-    const refCode=currentUid.slice(0,6).toUpperCase();
-    const payload={points:0,walletBalance:0,lifetimePoints:0,refCode,email: auth.currentUser.email || '',phoneNumber: auth.currentUser.phoneNumber || '',createdAt:serverTimestamp()};
-    await setDoc(ref,payload);userPoints=0;userWallet=0;userRefCode=refCode;lifetimePoints=0;
-    if(auth.currentUser.providerData?.[0]?.providerId==='google.com') await submitReferral(auth.currentUser, storedRef(), auth.currentUser.displayName||'');
-  } else {
-    const d=snap.data();
-    userPoints=d.points||0;userWallet=d.walletBalance||0;lifetimePoints=d.lifetimePoints||d.points||0;
-    userRefCode=d.refCode||currentUid.slice(0,6).toUpperCase();
-    userSavedLat=d.savedLatitude||null;userSavedLng=d.savedLongitude||null;
-    if(!d.refCode)await updateDoc(ref,{refCode:userRefCode}).catch(()=>{});
-    if(d.walletBalance===undefined){try{await updateDoc(ref,{walletBalance:0})}catch(e){}}
-    if(d.lifetimePoints===undefined){try{await updateDoc(ref,{lifetimePoints:d.points||0})}catch(e){}}
-    if(d.email===undefined && auth.currentUser.email) { try{await updateDoc(ref,{email: auth.currentUser.email})}catch(e){} }
-  }
+  const u=auth.currentUser, uid=currentUid, ref=doc(db,'users',uid), snap=await getDoc(ref), d=snap.exists()?snap.data():{}, fill={};
+  // Cart ya signup is record ko pehle bana sakta hai, isliye jo khana khali ho wahi bharte hain. createdAt na ho to admin ki "Newest customers" me nahi aata.
+  if(!d.createdAt) fill.createdAt=serverTimestamp();
+  if(!d.refCode) fill.refCode=uid.slice(0,6).toUpperCase();
+  if(!d.email&&u.email) fill.email=u.email;
+  if(d.points===undefined) fill.points=0;
+  if(d.walletBalance===undefined) fill.walletBalance=0;
+  if(d.lifetimePoints===undefined&&!(d.points>0)) fill.lifetimePoints=0;
+  if(Object.keys(fill).length) for(let i=0;i<3;i++){ try{ await setDoc(ref,fill,{merge:true}); break }catch(e){ console.log('user record',e); await new Promise(r=>setTimeout(r,1200*(i+1))); if(uid!==currentUid) return } }
+  userPoints=d.points||0;userWallet=d.walletBalance||0;lifetimePoints=d.lifetimePoints||d.points||0;userRefCode=d.refCode||uid.slice(0,6).toUpperCase();
+  userSavedLat=d.savedLatitude||null;userSavedLng=d.savedLongitude||null;
+  const isNew=!snap.exists()||(!d.createdAt&&Date.now()-Date.parse(u.metadata?.creationTime)<36e5);
+  if(isNew&&u.providerData?.[0]?.providerId==='google.com') await submitReferral(u, storedRef(), u.displayName||'');
   updateRewardsDisplay();
 }
 
@@ -4944,7 +4964,41 @@ async function submitQA(){if(guestGate())return;const name=document.getElementBy
 
 
 
-async function openCustomerChat(){if(guestGate())return;showScreen('customer-chat');const messagesEl=document.getElementById('customerChatMessages');messagesEl.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';if(unsubChat)unsubChat();const chatRef=doc(db,'support_chats',currentUid);const chatSnap=await getDoc(chatRef);if(!chatSnap.exists()){await setDoc(chatRef,{userId:currentUid,userName:userRefCode||'Customer',lastMessage:'',lastMessageAt:serverTimestamp(),unreadAdmin:0,unreadCustomer:0})}await updateDoc(chatRef,{unreadCustomer:0});unsubChat=onSnapshot(query(collection(db,'support_chats',currentUid,'messages'),orderBy('date','asc')),snap=>{if(snap.empty){messagesEl.innerHTML='<div style="text-align:center;color:var(--text-dim);padding:20px;font-size:13px">No messages yet. Say hi!</div>';return}messagesEl.innerHTML=snap.docs.map(d=>{const m=d.data();const time=m.date?new Date(m.date.seconds*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';return`<div class="chat-msg ${m.sender}">${escapeHtml(m.text)}<div class="chat-msg-time">${time}</div></div>`}).join('');messagesEl.scrollTop=messagesEl.scrollHeight})}
+// Chat: pehle aakhri 15 message (live), purane button dabane par 15-15. Purane message dobara nahi mangwate.
+const CHAT_N=15;
+function chatPane(el,uid,cls,none){
+  const col=collection(db,'support_chats',uid,'messages'), all=new Map(); let more=false, on=true, lastId=null, busy=false;
+  el.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';
+  const ms=d=>{ const t=d.data().date; return t&&t.toMillis?t.toMillis():Infinity }, list=()=>[...all.values()].sort((a,b)=>{ const x=ms(a), y=ms(b); return x>y?1:x<y?-1:0 });
+  const draw=older=>{
+    const a=list(), h=el.scrollHeight, t=el.scrollTop, end=a.length?a[a.length-1].id:'';
+    el.innerHTML=a.length?(more?'<button class="show-more chat-older">Show older messages</button>':'')+a.map(d=>{ const m=d.data(), w=m.date?new Date(ms(d)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''; return `<div class="chat-msg ${cls(m.sender)}">${escapeHtml(m.text)}<div class="chat-msg-time">${w}</div></div>` }).join(''):`<div style="text-align:center;color:var(--text-dim);padding:20px;font-size:13px">${none}</div>`;
+    const b=el.querySelector('.chat-older'); if(b) b.onclick=()=>older_(b);
+    el.scrollTop=older?t+el.scrollHeight-h:end!==lastId?el.scrollHeight:t; lastId=end;
+  };
+  const older_=async b=>{
+    if(busy) return; busy=true; b.disabled=true; b.textContent='Loading...';
+    try{ const first=list().find(d=>ms(d)<Infinity), s=await getDocs(query(col,orderBy('date','desc'),startAfter(first),limit(CHAT_N))); if(!on) return; if(!s.docs.length&&s.metadata&&s.metadata.fromCache) throw new Error('offline'); s.docs.forEach(d=>all.set(d.id,d)); more=s.docs.length===CHAT_N; draw(true) }
+    catch(e){ console.log('chat',e); if(on){ b.disabled=false; b.textContent='Could not load. Try again' } }
+    busy=false;
+  };
+  const un=onSnapshot(query(col,orderBy('date','desc'),limit(CHAT_N)),s=>{
+    // Der tak internet band raha aur beech ke message chhoot gaye: nayi shuruaat
+    if(all.size&&s.docs.length===CHAT_N&&!s.docs.some(d=>all.has(d.id))){ all.clear(); more=false }
+    if(!all.size) more=s.docs.length===CHAT_N; else if(s.docs.length===CHAT_N&&all.size<CHAT_N){ const o=ms(list()[0]); if(s.docs.some(d=>!all.has(d.id)&&ms(d)<o)) more=true }
+    s.docs.forEach(d=>all.set(d.id,d)); draw();
+  });
+  return ()=>{ on=false; un() };
+}
+// "Padh liya" sirf tab likhte hain jab sach me naya jawab aaya ho
+let seenBad=false;
+function chatSeen(){ if(!seenBad&&currentUid) updateDoc(doc(db,'support_chats',currentUid),{unreadCustomer:0}).catch(()=>{ seenBad=true }) }
+async function openCustomerChat(){
+  if(guestGate())return; showScreen('customer-chat'); const el=document.getElementById('customerChatMessages'), uid=currentUid; el.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>'; if(unsubChat){ unsubChat(); unsubChat=null }
+  const ref=doc(db,'support_chats',uid), s=await getDoc(ref); seenBad=false;
+  if(!s.exists()) await setDoc(ref,{userId:uid,userName:userRefCode||'Customer',lastMessage:'',lastMessageAt:serverTimestamp(),unreadAdmin:0,unreadCustomer:0}); else if(Number(s.data().unreadCustomer)>0) chatSeen();
+  if(uid!==currentUid) return; if(unsubChat) unsubChat(); unsubChat=chatPane(el,uid,x=>x,'No messages yet. Say hi!');
+}
 async function sendCustomerChatMsg(){if(guestGate())return;const inp=document.getElementById('customerChatInput');const text=inp.value.trim();if(!text)return;inp.value='';try{await addDaily('support_chats/'+currentUid+'/messages',100,{sender:'customer',text,date:serverTimestamp()},'You have sent 100 messages today. Please write again tomorrow, or email qumosite@gmail.com.');await updateDoc(doc(db,'support_chats',currentUid),{lastMessage:text,lastMessageAt:serverTimestamp(),unreadAdmin:increment(1)})}catch(e){alert('Error: '+friendlyErr(e))}}
 
 
@@ -6003,14 +6057,15 @@ async function confirmCancelOrder(){
   }catch(e){alert('Error: '+friendlyErr(e))}
   hideLoading();
 }
-const ordBad=()=>{ loadErr('ordersList','loadCustomerOrders()')(); if(document.getElementById('screen-order-detail').classList.contains('active')&&!allOrdersCache.length&&!trackOrders.some(o=>o.id===currentOrderDetailId)) document.getElementById('orderDetailContent').innerHTML=loadErrHtml('openOrderDetail(currentOrderDetailId)') }; ordBad.box=1;
+const ordBad=()=>{ ordUid=''; loadErr('ordersList','loadCustomerOrders()')(); if(document.getElementById('screen-order-detail').classList.contains('active')&&!allOrdersCache.length&&!trackOrders.some(o=>o.id===currentOrderDetailId)) document.getElementById('orderDetailContent').innerHTML=loadErrHtml('openOrderDetail(currentOrderDetailId)') }; ordBad.box=1;
 function loadCustomerOrders(){
+  if(ordUid&&ordUid===currentUid&&ordLoaded){ ordShow=10; renderCustomerOrders(); return } ordUid=currentUid; // pehle se live hai: dobara nahi padhna
   ordShow=10; ordLoaded=false; ordPreBad=false; const list=document.getElementById('ordersList'); if(!list) return;
   list.innerHTML='<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';
   if(unsubOrders)unsubOrders(); if(unsubOrdPre)unsubOrdPre();
   const mine=c=>query(collection(db,c),where('userId','==',currentUid)), all=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.date?.toMillis()||0)-(a.date?.toMillis()||0));
   unsubOrders=onSnapshot(mine('orders'),s=>{ allOrdersCache=all(s); ordLoaded=true; renderCustomerOrders(); if(document.getElementById('screen-order-detail').classList.contains('active')&&currentOrderDetailId) renderOrderDetail() },ordBad);
-  unsubOrdPre=onSnapshot(mine('pre_orders'),s=>{ allMyPreOrdersCache=all(s); ordPreBad=false; renderCustomerOrders() },()=>{ ordPreBad=true; renderCustomerOrders() });
+  unsubOrdPre=onSnapshot(mine('pre_orders'),s=>{ allMyPreOrdersCache=all(s); ordPreBad=false; renderCustomerOrders() },()=>{ ordUid=''; ordPreBad=true; renderCustomerOrders() });
 }
 
 // Pehle 5, phir "Show more" par 10-10: 400 review wala page bhi turant khulta hai aur Firebase ke read bachte hain
@@ -6460,7 +6515,16 @@ async function confirmUpiPaid() {
 function contactEmail(){location.href='mailto:qumosite@gmail.com'}
 function contactCall(){location.href='tel:+'+whatsappNumber}
 function contactWa(){window.open('https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent('Hello QUMO'),'_blank','noopener')}
-function profLogout(){ const u=auth.currentUser; if(u&&u.isAnonymous) signOut(auth); else handleLogout() }
+function profLogout(){ const u=auth.currentUser; if(u&&u.isAnonymous) signOut(auth); else { loBusy(''); document.getElementById('logoutSheet').style.display='flex' } }
+let loOn=false;
+function loBusy(w){ loOn=!!w; const a=document.getElementById('loOne'), b=document.getElementById('loAll'); a.disabled=b.disabled=loOn; a.textContent=w==='one'?'Logging out...':'Log out from this device'; b.textContent=w==='all'?'Logging out...':'Log out from all devices' }
+function logoutClose(){ if(!loOn) document.getElementById('logoutSheet').style.display='none' }
+async function logoutOne(){ if(loOn) return; loBusy('one'); try{ await handleLogout() }finally{ loBusy(''); logoutClose() } }
+async function logoutAll(){
+  if(loOn) return; loBusy('all'); const r=await workerPost('/logout-all',{dev:devId()});
+  if(!r||!r.ok){ loBusy(''); return alert('Could not log out from all devices. Check your internet and try again.') } // is device par bhi login rehne do, taki dobara daba sake
+  try{ await handleLogout() }finally{ loBusy(''); logoutClose() }
+}
 
 let spinTimer=null;
 function checkSpinWheel(){
@@ -6822,15 +6886,6 @@ document.addEventListener('click',e=>{
   if(/addToCart/.test(oc)){ const ci=document.querySelector('.nav-item[data-screen="cart"]'); if(ci){ ci.classList.remove('bump'); void ci.offsetWidth; ci.classList.add('bump'); setTimeout(()=>ci.classList.remove('bump'),500) } try{navigator.vibrate&&navigator.vibrate(14)}catch(_){} }
 },true);
 let unsubDev=null,devWatchUid='';
-function watchDevice(){
-  if(!currentUid||isAdminUser||devWatchUid===currentUid) return;
-  devWatchUid=currentUid; const uid=currentUid; if(unsubDev) unsubDev();
-  unsubDev=onSnapshot(doc(db,'users',uid,'devices',devId()),s=>{
-    if(uid!==currentUid||!s.exists()||!s.data().revoked) return;
-    deleteDoc(s.ref).catch(()=>{}); try{ if(unsubDev){unsubDev();unsubDev=null} }catch(e){} devWatchUid='';
-    signOut(auth).then(()=>alert('Your account has been logged out from this device.'));
-  },()=>{});
-}
 async function updateDevCount(){
   const el=document.getElementById('devRowSub'); if(!el||!currentUid||isAdminUser) return;
   try{ const snap=await getDocs(collection(db,'users',currentUid,'devices')); const n=snap.docs.filter(d=>!d.data().revoked).length;
