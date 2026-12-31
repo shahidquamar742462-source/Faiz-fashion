@@ -1433,10 +1433,10 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
 .show-more{display:block;width:100%;padding:12px;margin:8px 0;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:13px;cursor:pointer}
 /* ===== Shop page: glass header, tabs, banner, flash bar, address sheet ===== */
 .md{width:20px;height:20px;fill:currentColor;flex:none;display:block}
-html body #screen-shop #shopHead{--p:0;--g:0;position:sticky;top:calc(env(safe-area-inset-top,0px) - 88px)!important;margin:-15px -15px 16px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;z-index:100}
+html body #screen-shop #shopHead{--p:0;--g:0;position:sticky;top:calc(env(safe-area-inset-top,0px) - 88px - var(--sv,0px))!important;margin:-15px -15px 16px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;z-index:100}
 #shopHead>*{position:relative;pointer-events:auto}
-#shopHead .qh-glass{position:absolute;left:0;right:0;top:0;bottom:calc(var(--p)*40px);pointer-events:none;opacity:var(--g);background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.82));background:linear-gradient(180deg,var(--hdr1) 88px,color-mix(in srgb,var(--hdr3) 72%,transparent) 108px,rgba(255,255,255,.8) 100%);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border-bottom:1px solid rgba(0,0,0,.08);box-shadow:0 6px 18px rgba(20,60,35,.08)}
-.qh-top{height:98px;padding:10px 15px 0;opacity:calc(1 - var(--g))}
+#shopHead .qh-glass{position:absolute;left:0;right:0;top:0;bottom:calc(var(--p)*40px);pointer-events:none;opacity:var(--g);background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.82));background:linear-gradient(180deg,var(--hdr1) calc(88px + var(--sv,0px)),color-mix(in srgb,var(--hdr3) 72%,transparent) calc(108px + var(--sv,0px)),rgba(255,255,255,.8) 100%);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border-bottom:1px solid rgba(0,0,0,.08);box-shadow:0 6px 18px rgba(20,60,35,.08)}
+.qh-top{height:calc(98px + var(--sv,0px));padding:10px 15px 0;opacity:calc(1 - var(--g))}
 .qh-top .top-row{margin:0;height:42px;align-items:center}
 .qh-hi{font-size:12px;line-height:15px;font-weight:600;color:#123D25;opacity:.92;text-shadow:none}
 .qh-name{font-size:20px;line-height:26px;font-weight:900;color:#123D25;text-shadow:none;max-width:64vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1545,6 +1545,13 @@ button:active,[role=button]:active{opacity:.72}
 /* Dabane par har dabne wali cheez halki si dabti dikhe (popup ka parda nahi; andar ka button daba ho to bahar wala nahi) */
 a[href]:active,[onclick]:not([onclick*="event.target"]):active:not(:has(button:active,a:active,[onclick]:active,input:active)){opacity:.72}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Upar ke button: Shop, Barber */
+body.svc-on{--sv:54px}.svc{display:none;gap:9px;margin:5px 0 9px}body.svc-on .svc{display:flex}.svc button{flex:1;height:40px;border:none;border-radius:14px;background:rgba(255,255,255,.45);color:#123D25;font:inherit;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;min-width:0}.svc button.on{background:#fff;color:#14653A;box-shadow:0 2px 8px rgba(20,60,35,.14)}.svc .ico{width:20px;height:20px}
+#screen-barber .hx .addr-bar{margin:0}.nav-item.bn{display:none}body.in-bar .nav-item{display:none}body.in-bar .nav-item.bn,body.in-bar .nav-item[data-screen="customer-settings"]{display:flex}
+#bbList .n2 .nbtn{flex:1;width:auto}.bb-t{display:flex;gap:13px;align-items:center}.bb-i{width:62px;height:62px;border-radius:18px;background:#DDF0D6;color:#14653A;display:grid;place-items:center;flex:none}.bb-i .ico{width:28px;height:28px}.bb-i.off{background:#E8EBE6;color:#8A938A}.btag{display:inline-block;font-size:13px;font-weight:800;border-radius:10px;padding:4px 9px;background:#DDF0D6;color:#14653A}.btag.off{background:#E8EBE6;color:#4A544C}.bclosed{display:flex;gap:13px;align-items:center;background:#FFF5F2;border:1.5px solid #EBC3BC;border-radius:18px;padding:14px;margin-bottom:12px}.bclosed b{display:block;font-size:16px;color:#B3282E}
+.b2{display:flex}.b2>div{flex:1}.b2>div+div{border-left:1px solid #E6EAE2;padding-left:16px}.b2 b{display:block;font-size:26px;font-weight:900;color:#14653A;line-height:1.2}.sv{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid #EFF1EC;cursor:pointer}.sv:first-child{border-top:none}.sv input{width:23px;height:23px;accent-color:#14653A;flex:none;margin:0}.sv>b{font-size:16px}
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid #E6EAE2;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}.bbar>div{max-width:568px;margin:0 auto;display:flex;align-items:center;gap:14px}.bbar .nbtn{flex:1;width:auto}.bnum{text-align:center;padding:22px 15px 16px}.bnum>b{display:block;font-size:64px;font-weight:900;line-height:1;color:#14653A;letter-spacing:-2px}.bnum .b2{border-top:1px solid #EFF1EC;padding-top:14px;margin-top:16px}.bnum .b2 b{font-size:20px;color:#1F1F1F}.bnow{display:flex;gap:13px;align-items:center;background:#D5EDC6;color:#123D25;border-radius:18px;padding:15px;margin-bottom:12px}.bnow .ico{width:27px;height:27px;color:#14653A;flex:none}.bnow b{display:block;font-size:17px}.bnow.go{background:#14653A;color:#fff}.bnow.go .ico{color:#fff}
 
 /* customer pages: ek jaisa saaf design */
 #ordersList,#myPreOrdersList{display:block}.qc,.ql{min-width:0;background:var(--card);border:1px solid var(--border);border-radius:18px;margin-bottom:12px}.qc{padding:14px}.ql{padding:2px 16px}
@@ -1831,6 +1838,7 @@ a[href]:active,[onclick]:not([onclick*="event.target"]):active:not(:has(button:a
     <div class="qh-glass"></div>
     <div class="qh-top">
       <div class="top-row"><div><div class="qh-hi" id="shopHi">Welcome to</div><div class="qh-name" id="shopGreet">QUMO</div></div><button type="button" class="nbell" id="shopBell" onclick="showScreen('notifications')" aria-label="Notifications"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellN"></i></button></div>
+      <div class="svc"></div>
       <button type="button" class="addr-bar" id="addrBar" onclick="openAddrSheet()"><span class="ab-i"><svg class="md " viewBox="0 0 24 24" aria-hidden="true"><path d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"/></svg></span><span class="t addr-text" id="addrBarText"><b>Add delivery address</b></span><span class="ab-c"><svg class="md " viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"/></svg></span></button>
     </div>
     <div class="qh-search">
@@ -2017,6 +2025,20 @@ a[href]:active,[onclick]:not([onclick*="event.target"]):active:not(:has(button:a
     <div class="nc nl" id="helpQrBox"><button class="nx-row" onclick="toggleHelpQr()" id="helpQrBtn" aria-expanded="false"><span class="nx-i violet" data-i="card"></span><span class="nx-t"><b>Shop UPI QR</b><small>Pay with GPay, PhonePe, Paytm or any UPI app</small></span><i class="nx-g" style="transform:rotate(135deg)"></i></button>
       <div id="helpQr" hidden style="text-align:center;padding-bottom:16px"><div style="background:#fff;padding:10px;display:inline-block"><img id="accountUpiQr" alt="UPI QR Code" style="width:180px;height:180px;object-fit:contain;display:block"></div><div style="font-size:15px;font-weight:800;margin:8px 0" id="accountUpiIdText"></div><a id="downloadQrBtn" href="" download="QUMO_UPI_QR.png" target="_blank" rel="noopener" class="qlink" style="text-decoration:none">Download QR</a></div></div>
   </div>
+</div>
+
+<div id="screen-barber" class="screen nx nav">
+  <div class="hx"><div class="hx-w"><div class="top-row" style="margin:0;height:42px;align-items:center"><div><div class="qh-hi" id="bbHi"></div><div class="qh-name" id="bbNm"></div></div><button type="button" class="nbell" onclick="showScreen('notifications')" aria-label="Notifications"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button></div><div class="svc"></div><button type="button" class="addr-bar" onclick="openAddrSheet()"><span class="ab-i"><svg class="md " viewBox="0 0 24 24" aria-hidden="true"><path d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"/></svg></span><span class="t addr-text"><b>Add delivery address</b></span><span class="ab-c"><svg class="md " viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"/></svg></span></button><div class="hq" style="margin-top:9px"><span data-i="search"></span><input type="search" id="bbQ" placeholder="Search barber or area" aria-label="Search barber or area" oninput="drawBarbers()"></div></div></div>
+  <div class="nb"><div id="bbMine"></div><div id="bbList"></div></div>
+</div>
+<div id="screen-barber-shop" class="screen nx">
+  <div class="hx"><div class="hx-w"><div class="hx-r"><button class="hx-b" aria-label="Back" onclick="goBack('barber')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><div style="flex:1;min-width:0"><h2 id="bsT" style="font-size:20px;font-weight:800"></h2><div id="bsA" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div></div><a class="nx-i" id="bsC" aria-label="Call the shop" style="border-radius:50%;background:#fff"><span data-i="phone" style="display:grid"></span></a></div></div></div>
+  <div class="nb" style="padding-bottom:120px"><div id="bsTop"></div><div class="nh">What do you need?</div><div class="nc nl" id="bsSv"></div><div class="nh">Your details</div><div class="nc"><label class="nlab" for="bsN">Your name</label><input class="nin" id="bsN" maxlength="60" autocomplete="name" style="margin-bottom:12px"><label class="nlab" for="bsP">Mobile number</label><input class="nin" id="bsP" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"></div><p class="ns" style="margin:0 4px">The barber gets your name and number so they can call you. You pay at the shop after the service.</p></div>
+  <div class="bbar"><div><div style="flex:none"><b id="bsR" style="font-size:20px"></b><small id="bsF" style="display:block;color:#17824A;font-weight:700"></small></div><button class="nbtn" id="bsGo" onclick="takeNumber()">Take number</button></div></div>
+</div>
+<div id="screen-mynumbers" class="screen nx nav">
+  <div class="hx"><div class="hx-w"><div class="hx-r"><button class="hx-b" aria-label="Back" onclick="goBack('barber')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><h2>My numbers</h2></div></div></div>
+  <div class="nb"><div id="bnNow"></div><div id="bnPast"></div></div>
 </div>
 
 <div id="screen-notifications" class="screen nx">
@@ -2322,6 +2344,8 @@ a[href]:active,[onclick]:not([onclick*="event.target"]):active:not(:has(button:a
     <span id="navShopLabel">Shop</span>
   </button>
   
+  <button class="nav-item bn" data-screen="barber" onclick="navTab('barber')"><span class="nav-icon" style="font-size:22px" data-i="cut"></span><span>Barbers</span></button>
+  <button class="nav-item bn" data-screen="mynumbers" onclick="navTab('mynumbers')"><span class="nav-icon" style="font-size:22px" data-i="ticket"></span><span>My numbers</span></button>
   <button class="nav-item" data-screen="preorder" onclick="navTab('preorder')">
     <span class="nav-icon" style="font-size:22px;">📝</span>
     <span id="navPreLabel">Pre-Order</span>
@@ -2403,6 +2427,9 @@ const LOGIN_SCREEN=APP_MODE==="admin"?"login":"customer-login";
 
 /* ICON SET */
 const _IC={
+cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/>',
+ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+store2:'<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>',
 home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
 bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
 cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
@@ -3178,7 +3205,7 @@ function renderNewArrivalsAndHot(){
     else { hotSec.style.display = 'block'; hotGrid.innerHTML = hotItems.map(c => { const img = (c.photoUrls && c.photoUrls.length > 0) ? c.photoUrls[0] : c.photoUrl; return `<div role="button" tabindex="0" class="recent-card" onclick="openProductDetails('${c.id}')"><img alt="" src="${optImg(img,200)}" loading="lazy"><p>${escapeHtml(c.name)}</p><p style="color:var(--text);font-weight:800;">₹${getEffectivePrice(c)} 🔥${c.views||0}</p></div>`; }).join(''); }
   }
 }
-const CN_SCREENS=new Set(['shop','category','filters','watchlist','customer-settings','profile-details','help','about','notifications','help-bot','customer-chat','product-details','order-detail','preorder','my-preorders','cart','addresses','refund','checkout','orders','permissions','language','privacy-centre','devices']);
+const CN_SCREENS=new Set(['barber','barber-shop','mynumbers','shop','category','filters','watchlist','customer-settings','profile-details','help','about','notifications','help-bot','customer-chat','product-details','order-detail','preorder','my-preorders','cart','addresses','refund','checkout','orders','permissions','language','privacy-centre','devices']);
 let navNoPush=false, navIgnore=0;
 // Peeche jaane par page wahin khulta hai jahan chhoda tha
 const scrollAt={}; let goingBack=false; try{ history.scrollRestoration='manual' }catch(e){}
@@ -3217,14 +3244,16 @@ function showScreen(name){ if(name==='privacy-centre') setTimeout(drawAna,0);
   el.style.setProperty('display', el.classList.contains('chat')?'flex':'block', 'important'); 
   
 const nav = document.getElementById('bottomNav');
-  const showNavScreens = ['shop','category','cart','orders','preorder','my-preorders','customer-settings','watchlist'];
+  const showNavScreens = ['barber','mynumbers','shop','category','cart','orders','preorder','my-preorders','customer-settings','watchlist'];
   
   if(showNavScreens.includes(name)){
       nav.style.setProperty('display', 'flex', 'important');
   } else {
       nav.style.setProperty('display', 'none', 'important');
   }
+  document.body.classList.toggle('in-bar',name==='barber'||name==='mynumbers');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.screen===name));
+  part(barberScreen,name);
   
   if(name==='customer-login')lockCheck('customer',document.getElementById('custLoginError'));
   if(name==='customer-signup'){const r=document.getElementById('custSignupRef');if(!r.value)r.value=storedRef()}
@@ -3527,7 +3556,7 @@ onAuthStateChanged(auth,async(user)=>{
   [unsubOrdPre,unsubAdminSess,unsubCategories,unsubConfig,unsubCart,unsubOrders,unsubWatchlist,unsubCoupons,unsubAdminOrders,unsubPreOrders,unsubMyPreOrders,unsubAdminReviews,unsubReviews,unsubQA,unsubAdminQA,unsubChat,unsubAdminChats,unsubAdminChat,unsubAds,unsubAdminAds].forEach(u=>{if(u)u()});
   unsubSettle.forEach(u=>u());unsubSettle=[];
   try{ if(unsubDev){unsubDev();unsubDev=null} devWatchUid='' }catch(e){}
-  devOff(); clearTimeout(cartMarkT); adsOn=false; ordUid='';
+  part(barberOff); devOff(); clearTimeout(cartMarkT); adsOn=false; ordUid='';
   try{stopTrackBar()}catch(e){}
   try{ if(unsubWlLists){unsubWlLists();unsubWlLists=null} wlLists=[];wlOf={};wlActive='all' }catch(e){}
   watchlistIds=new Set();cartItems=[];cartProductIds=new Set();couponsCache=[];unlockedOtps=[];myStockAlerts=new Set();
@@ -3768,7 +3797,7 @@ handlingCharge = (d.handlingCharge !== undefined && d.handlingCharge !== null) ?
       allowedAdmins = d.allowedAdmins || [];
       applyMainCats(d); setCatAt(d.catAt); setChg(d.chg);
 
-      updateShopStatusUI();renderFlashSaleBanner();
+      updateShopStatusUI();part(applySvc,d);renderFlashSaleBanner();
       if(document.getElementById('screen-cart').classList.contains('active'))calculateTotal();
     }
   });
@@ -4083,7 +4112,7 @@ function addrListMode(){ editAddrId=null; document.querySelector('.sheet.as').cl
 function addrSheetBack(){ if(!addrMayLeave()) return; if(addrProfileMode) closeAddrSheet(); else { addrListMode(); renderAddrSheet() } }
 function addOtherAddress(){ editAddrId=null; showSheetAddrForm({manual:true}) }
 function closeAddrSheet(){ if(!addrMayLeave()) return; document.getElementById('addrSheet').style.display='none'; editAddrId=null; addrProfileMode=false; }
-function afterAddrChange(){ const act=document.querySelector('.screen.active'); const id=act?act.id:''; if(id==='screen-addresses') renderAddressesScreen(true); else if(id==='screen-checkout') useSelectedAddress('chk'); else if(id==='screen-preorder') useSelectedAddress('pre'); }
+function afterAddrChange(){ part(drawBarberAll); const act=document.querySelector('.screen.active'); const id=act?act.id:''; if(id==='screen-addresses') renderAddressesScreen(true); else if(id==='screen-checkout') useSelectedAddress('chk'); else if(id==='screen-preorder') useSelectedAddress('pre'); }
 function addrFromProfile(mode){
   if(!currentUid) return alert('Please log in first');
   if(mode==='loc'&&!ensureLocationOn()) return;
@@ -4374,7 +4403,7 @@ function shopHeadY(){ return Math.max(0,15+(parseFloat(getComputedStyle(document
 // Scroll par upar ka hissa chhupta hai; icons gayab, sirf search aur naam bachte hain
 (function(){
   const h=document.getElementById('shopHead'); let q=false,p0=-1,g0=-1;
-  const run=()=>{ q=false; if(!shopActive2()) return; const y=shopHeadY(), p=Math.min(1,Math.max(0,(y-88)/40)), g=Math.min(1,Math.max(0,(y-24)/60));
+  const run=()=>{ q=false; if(!shopActive2()) return; const y=shopHeadY(), sv=document.body.classList.contains('svc-on')?54:0, p=Math.min(1,Math.max(0,(y-88-sv)/40)), g=Math.min(1,Math.max(0,(y-24-sv/2)/60));
     if(p!==p0){ p0=p; h.style.setProperty('--p',p.toFixed(3)) } if(g!==g0){ g0=g; h.style.setProperty('--g',g.toFixed(3)) } };
   const ask=()=>{ if(!q){ q=true; requestAnimationFrame(run) } };
   addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask); window.syncShopHead=ask;
@@ -6952,7 +6981,103 @@ function showRefNote(){ const n=document.getElementById('refRewardNote'); if(!n)
 
 
 
-const allHtmlFunctions = {toggleDesc,
+// ===================== BARBER: dukan ki list, number lena, apna number live =====================
+// Dukan ka doc (barbers/{id}) me line sirf number aur minute ki hoti hai. Naam, phone wala record sirf apna dikhta hai. Likhna sirf server (/barber).
+let svcBarber=false, bbList=null, bbBad=false, unsubBb=null, bbMine=null, unsubMine=null, bbLive=null, unsubLive=null, bbLiveId='', bbTok=null, bsId='', bsSel=new Set(), bbT=null, bbPast=null, bbBusy=false;
+const bDay=(t=Date.now())=>Math.floor((t+1.5*3600000)/86400000); // subah 4 baje naya din
+const bLine=b=>{ const l=b&&b.line; return l&&l.d===bDay()?{last:Number(l.last)||0,q:Array.isArray(l.q)?l.q:[]}:{last:0,q:[]} };
+const bCh=b=>Math.min(6,Math.max(1,Math.floor(Number(b.chairs)||1)));
+function bWait(b,n,now=Date.now()){ const L=bLine(b), ch=bCh(b), free=Array(ch).fill(0); let i=0;
+  for(const x of L.q) if(x.s){ free[i%ch]=Math.max(2,x.m-(now-x.s)/60000); i++ }
+  for(const x of L.q) if(!x.s){ const k=free.indexOf(Math.min(...free)); if(x.n===n) return Math.round(free[k]); free[k]+=x.m }
+  return Math.round(Math.min(...free)) }
+const bMin=m=>m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?' '+m%60+' min':''}`;
+const bClock=m=>new Date(Date.now()+m*60000).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+const bOn=b=>isShopOpen&&b.open===true&&(b.services||[]).length>0, bFull=b=>bLine(b).last>=Math.min(200,Number(b.maxDay)||40);
+function bFar(b){ const a=selectedAddress(); if(!a||typeof a.latitude!=='number'||typeof b.lat!=='number') return null; const r=Math.PI/180; return 6371*Math.hypot((a.latitude-b.lat)*r,(a.longitude-b.lng)*r*Math.cos(b.lat*r)) }
+const bKm=k=>k===null?'':k<1?`${Math.max(50,Math.round(k*20)*50)} m away`:`${k.toFixed(1)} km away`;
+const bActive=()=>!!bbMine&&bbMine.on===true&&bbMine.d===bDay();
+const bIs=n=>document.getElementById('screen-'+n).classList.contains('active');
+function applySvc(d){
+  svcBarber=d.barberOn===true; document.body.classList.toggle('svc-on',svcBarber);
+  document.querySelectorAll('.svc').forEach((e,i)=>{ const on=e.closest('#screen-barber')?'barber':'shop'; e.innerHTML=[['shop','store2','Shop','goToShopHome()'],['barber','cut','Barber',"navTab('barber')"]].map(x=>`<button type="button" class="${x[0]===on?'on':''}" ${x[0]===on?'aria-current="page"':`onclick="${x[3]}"`}>${_ico(x[1])}${x[2]}</button>`).join('') });
+  if(window.syncShopHead) syncShopHead();
+  if(!svcBarber&&(bIs('barber')||bIs('barber-shop')||(bIs('mynumbers')&&!bActive()))) goToShopHome(); else drawBarberAll();
+}
+function barberOff(){ [unsubBb,unsubMine,unsubLive].forEach(u=>u&&u()); unsubBb=unsubMine=unsubLive=null; bbList=bbMine=bbLive=bbTok=bbPast=null; bbLiveId=''; clearInterval(bbT); bbT=null; svcBarber=false; document.body.classList.remove('svc-on','in-bar') }
+function barberScreen(name){
+  const here=['barber','barber-shop','mynumbers'].includes(name);
+  if(!here){ if(unsubBb){ unsubBb(); unsubBb=null } if(unsubLive){ unsubLive(); unsubLive=null; bbLiveId='' } clearInterval(bbT); bbT=null; return }
+  if(!bbT) bbT=setInterval(()=>{ if(!document.hidden) drawBarberAll() },20000); // minute apne aap ghatte rahein
+  if(!addrBook.length) loadAddressBook();
+  if(name==='mynumbers'){ if(unsubBb){ unsubBb(); unsubBb=null } bbPast=null; loadPast() }
+  else if(!unsubBb){ bbBad=false; unsubBb=onSnapshot(query(collection(db,'barbers'),where('state','==','ok'),limit(60)),s=>{ bbList=s.docs.map(d=>({id:d.id,...d.data()})); bbBad=false; drawBarberAll() },()=>{ bbBad=true; drawBarberAll() }) }
+  mineOn(); drawBarberAll();
+}
+// Apna chalu number: ek chhota doc, phir usi dukan ki live line
+function mineOn(){
+  const u=auth.currentUser; if(!u||u.isAnonymous||!currentUid) return;
+  if(!unsubMine) unsubMine=onSnapshot(doc(db,'barber_mine',currentUid),s=>{ bbMine=s.exists()?s.data():null; bbTok=null; liveOn(); drawBarberAll(); if(bIs('mynumbers')) loadPast() },()=>{ unsubMine=null }); else liveOn();
+}
+function liveOn(){
+  const id=bActive()?bbMine.barber:''; if(id===bbLiveId) return; if(unsubLive){ unsubLive(); unsubLive=null } bbLive=null; bbLiveId=id; if(!id) return;
+  unsubLive=onSnapshot(doc(db,'barbers',id),s=>{ bbLive=s.exists()?{id,...s.data()}:null; drawBarberAll() },()=>{ bbLiveId='' });
+  getDoc(doc(db,'barber_tokens',`${id}_${bbMine.d}_${bbMine.n}`)).then(s=>{ bbTok=s.exists()?s.data():null; drawBarberAll() }).catch(()=>{});
+}
+function mineState(){ if(!bActive()||!bbLive) return null; const L=bLine(bbLive), i=L.q.findIndex(x=>x.n===bbMine.n); if(i<0) return null; const x=L.q[i]; return {n:x.n,turn:!!x.s,ahead:i,wait:x.s?0:bWait(bbLive,x.n),now:L.q.filter(y=>y.s).map(y=>y.n)} }
+function drawBarberAll(){ if(bIs('barber')) drawBarbers(); else if(bIs('barber-shop')) drawBShop(); else if(bIs('mynumbers')) drawMine() }
+const bClosedBox=()=>`<div class="bclosed"><span class="nx-i red">${_ico('clock')}</span><div><b>Barber shops are closed</b><span class="ns">You can take a number when we open.</span></div></div>`;
+function drawBarbers(){
+  document.getElementById('bbHi').textContent=document.getElementById('shopHi').textContent; document.getElementById('bbNm').textContent=document.getElementById('shopGreet').textContent;
+  const m=mineState(); document.getElementById('bbMine').innerHTML=(isShopOpen?'':bClosedBox())+(m?`<div role="button" tabindex="0" class="bnow ${m.turn?'go':''}" style="cursor:pointer" onclick="navTab('mynumbers')">${_ico('ticket')}<span style="flex:1;min-width:0"><b>${m.turn?'It is your turn now':`Number ${m.n}, about ${bMin(m.wait)}`}</b>${escapeHtml(bbLive.name)}</span><i class="nx-g" style="border-color:currentColor"></i></div>`:'');
+  const box=document.getElementById('bbList'); if(!bbList){ box.innerHTML=bbBad?loadErrHtml("barberRetry()"):'<div class="skel-list"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>'; return }
+  const q=document.getElementById('bbQ').value.trim().toLowerCase();
+  const l=bbList.filter(b=>!q||(b.name+' '+b.area).toLowerCase().includes(q)).map(b=>({b,k:bFar(b),on:bOn(b)&&!bFull(b)})).sort((x,y)=>(y.on-x.on)||((x.k??999)-(y.k??999))||String(x.b.name).localeCompare(String(y.b.name)));
+  box.innerHTML=l.length?l.map(({b,k,on})=>{ const L=bLine(b), w=L.q.filter(x=>!x.s).length, t=bWait(b), s0=(b.services||[])[0];
+    return `<div class="nc"><div class="bb-t"><span class="bb-i ${on?'':'off'}">${_ico('cut')}</span><div style="flex:1;min-width:0"><b style="font-size:16px">${escapeHtml(b.name)}</b><div class="ns" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml([bKm(k),s0?`${s0.n} ₹${s0.p}`:''].filter(Boolean).join(', ')||b.area)}</div><div style="margin-top:6px"><span class="btag ${on?'':'off'}">${!bOn(b)?'Closed':bFull(b)?'Full for today':L.q.length?(w?w+' waiting':'1 in the chair'):'No wait'}</span>${on&&L.q.length?` <span style="font-size:13px;font-weight:700">&nbsp;about ${bMin(t)}</span>`:''}</div></div></div>
+    ${isShopOpen?`<div class="n2" style="margin-top:12px"><button class="nbtn lt sm" onclick="openBarber('${jsArg(b.id)}')">See shop</button>${on?`<button class="nbtn sm" onclick="openBarber('${jsArg(b.id)}')">Take number</button>`:''}</div>`:''}</div>` }).join(''):emptyBox('cut',q?'No barber found':'No barber shops yet',q?'Try another name or area.':'New shops will show here soon.');
+}
+function barberRetry(){ if(unsubBb) unsubBb(); unsubBb=null; bbList=null; barberScreen('barber') }
+function openBarber(id){ bsId=id; bsSel=new Set(); const b=(bbList||[]).find(x=>x.id===id), a=[selectedAddress(),...addrBook].find(x=>x&&!x.manual), u=auth.currentUser; if(b&&(b.services||[]).length) bsSel.add(b.services[0].id);
+  document.getElementById('bsN').value=(a&&a.name)||(u&&u.displayName)||''; document.getElementById('bsP').value=String((a&&a.phone)||'').replace(/\D/g,'').slice(-10); showScreen('barber-shop') }
+function drawBShop(){
+  const b=(bbList||[]).find(x=>x.id===bsId); if(!b){ if(bbList) goBack('barber'); return }
+  const L=bLine(b), w=L.q.filter(x=>!x.s).length, on=bOn(b)&&!bFull(b), sv=b.services||[]; [...bsSel].forEach(i=>{ if(!sv.some(x=>x.id===i)) bsSel.delete(i) });
+  document.getElementById('bsT').textContent=b.name; document.getElementById('bsA').textContent=[b.area,b.hours].filter(Boolean).join(', '); document.getElementById('bsC').href='tel:'+String(b.phone).replace(/\D/g,'');
+  document.getElementById('bsTop').innerHTML=!isShopOpen?bClosedBox():on?`<div class="nc b2"><div><b>${w}</b><span class="ns">${w===1?'person':'people'} waiting</span></div><div><b>${L.q.length?bMin(bWait(b)):'No wait'}</b><span class="ns">${L.q.length?'wait right now':'come now'}</span></div></div>`:`<div class="bclosed"><span class="nx-i red">${_ico('clock')}</span><div><b>${bFull(b)&&bOn(b)?'All numbers for today are taken':'This shop is closed right now'}</b><span class="ns">Shop time: ${escapeHtml(b.hours||'')}</span></div></div>`;
+  const h=sv.map(x=>`<label class="sv"><input type="checkbox" ${bsSel.has(x.id)?'checked':''} onchange="bsPick('${jsArg(x.id)}',this.checked)"><span class="nx-t"><b>${escapeHtml(x.n)}</b><small>${Number(x.m)||0} min</small></span><b>₹${Number(x.p)||0}</b></label>`).join('')||'<p class="ns" style="padding:14px 0">The barber has not added services yet.</p>', el=document.getElementById('bsSv'); if(el._h!==h){ el._h=h; el.innerHTML=h }
+  const pick=sv.filter(x=>bsSel.has(x.id)), m=mineState(), go=document.getElementById('bsGo');
+  document.getElementById('bsR').textContent='₹'+pick.reduce((a,x)=>a+(Number(x.p)||0),0); document.getElementById('bsF').textContent=on?`Your number: ${L.last+1}`:'';
+  go.disabled=bbBusy||(!m&&(!on||!pick.length)); go.textContent=m?'See my number':bbBusy?'Please wait...':on?'Take number':'Closed'; go.onclick=m?()=>navTab('mynumbers'):()=>takeNumber();
+}
+function bsPick(i,v){ v?bsSel.add(i):bsSel.delete(i); drawBShop() }
+async function takeNumber(){
+  if(bbBusy||guestGate()) return; const b=(bbList||[]).find(x=>x.id===bsId); if(!b) return;
+  const name=document.getElementById('bsN').value.trim(), phone=document.getElementById('bsP').value.replace(/\D/g,''), s=[...bsSel]; if(!s.length) return alert('Choose at least one service'); if(!name) return alert('Enter your name'); if(!/^[6-9]\d{9}$/.test(phone)) return alert('Enter a 10-digit mobile number');
+  bbBusy=true; drawBShop(); const price=b.services.filter(x=>bsSel.has(x.id)).reduce((a,x)=>a+(Number(x.p)||0),0);
+  const j=await workerPost('/barber',{op:'take',barber:b.id,services:s,name,phone,price,again:true}); bbBusy=false; mineOn();
+  if(!j||!j.ok){ drawBShop(); alert((j&&j.error)||'Could not take a number. Check your internet and try again.'); if(j&&j.have) navTab('mynumbers'); return }
+  showToast('✅ Your number is '+j.n); navTab('mynumbers');
+}
+async function cancelNumber(){
+  if(!await qAsk('Cancel your number?','<p>You will lose your place in the line.</p>','Cancel number','Keep it',true)) return; showLoading(); const j=await workerPost('/barber',{op:'cancel'}); hideLoading();
+  if(j&&j.ok) showToast('✅ Number cancelled'); else alert((j&&j.error)||'Could not cancel. Check your internet and try again.');
+}
+function drawMine(){
+  const m=mineState(), el=document.getElementById('bnNow'), b=bbLive;
+  el.innerHTML=m?`<div class="nc bnum"><b>${m.n}</b><span class="ns">Your number</span><div class="b2"><div><span class="ns">In the chair now</span><b>${m.now.length?m.now.join(', '):'No one'}</b></div><div><span class="ns">Before you</span><b>${m.turn?'No one':m.ahead===1?'1 person':m.ahead+' people'}</b></div></div></div>
+    <div class="bnow ${m.turn?'go':''}">${_ico('clock')}<div>${m.turn?'<b>It is your turn now</b>Please go to the chair.':m.wait<=5?'<b>Your turn is very near</b>Please reach the shop now.':`<b>Your turn in about ${bMin(m.wait)}</b>Reach the shop by ${bClock(m.wait-5)}`}</div></div>
+    <div class="nc nl"><div class="nx-row" style="cursor:default">${tile('cut')}<span class="nx-t"><b>${escapeHtml(bbTok?(bbTok.services||[]).join(', '):b.name)}</b><small>${escapeHtml(b.name)}</small></span>${bbTok?`<b>₹${Number(bbTok.price)||0}</b>`:''}</div><a class="nx-row" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(typeof b.lat==='number'?b.lat+','+b.lng:b.name+', '+b.area)}">${tile('pin','blue')}<span class="nx-t"><b>${escapeHtml(b.area)}</b><small>${bKm(bFar(b))||'Open in Google Maps'}</small></span><span class="nk">Directions</span></a></div>
+    <div class="n2"><a class="nbtn lt" href="tel:${String(b.phone).replace(/\D/g,'')}">${_ico('phone')}Call shop</a>${m.turn?'':'<button class="nbtn" style="background:#FBE3DF;color:#B3282E" onclick="cancelNumber()">Cancel number</button>'}</div><p class="ns" style="text-align:center;padding:14px 10px">We will notify you when 2 people are left, and when it is your turn. The time can change a little.</p>`
+    :bActive()&&!bbLive&&bbLiveId?'<div class="skel-list"><i class="sk"></i><i class="sk"></i></div>':'';
+  const P={done:['Done',''],skipped:['Skipped','off'],cancelled:['Cancelled','off']}, p=(bbPast||[]).filter(x=>P[x.status]||x.day!==bDay());
+  document.getElementById('bnPast').innerHTML=p.length?'<div class="nh">Past numbers</div><div class="nc nl">'+p.slice(0,20).map(x=>`<div class="nx-row" style="cursor:default">${tile('cut')}<span class="nx-t"><b>${escapeHtml(x.shop)}</b><small>${escapeHtml((x.services||[]).join(', '))}, ₹${Number(x.price)||0}<br>${x.at&&x.at.toDate?x.at.toDate().toLocaleDateString('en-IN',{day:'numeric',month:'short'}):''}, number ${Number(x.n)||0}</small></span><span class="btag ${(P[x.status]||['','off'])[1]}">${(P[x.status]||['Not done'])[0]}</span></div>`).join('')+'</div>'
+    :m||!bbPast?'':emptyBox('ticket','No numbers yet','Take a number at a barber shop and come when it is your turn.','<button class="nbtn sm" style="margin:16px auto 0" onclick="navTab(\'barber\')">See barbers</button>');
+}
+async function loadPast(){ const u=currentUid; if(!u||auth.currentUser.isAnonymous){ bbPast=[]; return } try{ const s=await getDocs(query(collection(db,'barber_tokens'),where('userId','==',u),limit(60))); if(u!==currentUid) return; bbPast=s.docs.map(d=>d.data()).sort((a,b)=>(b.at?.toMillis?.()||0)-(a.at?.toMillis?.()||0)) }catch(e){ bbPast=bbPast||[] } if(bIs('mynumbers')) drawMine() }
+
+
+const allHtmlFunctions = {drawBarbers,barberRetry,openBarber,bsPick,takeNumber,cancelNumber,toggleDesc,
 trackPlaced,
 closeOrderSuccess,
 preOrderFromSearch,
@@ -7163,7 +7288,7 @@ setTimeout(() => {
         
         const activeScreen = document.querySelector('.screen.active');
         const activeName = activeScreen ? activeScreen.id.replace('screen-', '') : '';
-        const showNavScreens = ['shop','category','cart','orders','preorder','my-preorders','customer-settings','watchlist'];
+        const showNavScreens = ['barber','mynumbers','shop','category','cart','orders','preorder','my-preorders','customer-settings','watchlist'];
         
         if (showNavScreens.includes(activeName)) {
             nav.style.setProperty('display', 'flex', 'important');
