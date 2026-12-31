@@ -1634,6 +1634,7 @@ button:active,[role=button]:active{opacity:.72}
 .rl{display:block;width:100%;border:none;border-left:4px solid transparent;background:none;padding:11px 4px;text-align:center;font:inherit;font-size:12px;font-weight:600;color:#5F665F;cursor:pointer}.rl>span:first-child{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#fff;margin:0 auto 5px;overflow:hidden}.rl .md{position:absolute;width:26px;height:26px;fill:#5F665F}.rl .md.bk{display:none}.rl img{width:100%;height:100%;object-fit:cover}.rl.on{background:#fff;border-left-color:#14653A;color:#14653A;font-weight:800}.rl.on>span:first-child{background:#D5EDC6}.rl.on .md{fill:#14653A}
 #screen-shop.rail{padding-left:96px!important}html body #screen-shop.rail #shopHead{margin-left:-96px!important}#screen-shop.rail #searchCatRow{position:fixed;left:0;top:calc(env(safe-area-inset-top,0px) + 74px);bottom:0;width:84px;margin:0;padding:6px 0 120px;display:block!important;overflow-y:auto;overflow-x:hidden;background:#EEF2EB;z-index:5}#screen-shop.rail .ng{gap:18px 10px}
 #shopGrid.ng{display:grid!important}
+@media (max-width:350px){.nav-item{font-size:10px}.bottom-nav{padding-left:4px!important;padding-right:4px!important}}
 /* cart */
 .fd-t{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700}.fd-t .ico{width:21px;height:21px;color:#14653A;flex:none}.fd-t span{flex:1}.fd-t button{background:none;border:none;color:#14653A;font:inherit;font-weight:800;font-size:14px;padding:6px 0;cursor:pointer}.fd-b{height:8px;border-radius:4px;background:#fff;margin-top:6px;overflow:hidden}.fd-b div{height:100%;border-radius:4px;background:#14653A;width:0;transition:width .3s}
 .cr{display:flex;gap:13px;padding:13px 0;border-top:1px solid #EFF1EC}.cr:first-child{border-top:none}.cr>img{width:78px;height:78px;border-radius:14px;object-fit:cover;background:#F1F4EF;cursor:pointer;flex:none}.cr-n{font-size:15.5px;font-weight:700;line-height:1.3}.cr-x{background:none;border:none;color:#CF3339;font:inherit;font-size:13px;font-weight:700;padding:6px 0;cursor:pointer}.cr-p{text-align:right;flex:none}.cr-p b{display:block;font-size:16px;font-weight:800}.cr-p s{font-size:12.5px;color:#767676}.cr-q{display:inline-flex;align-items:center;border:1.5px solid #B9D5BD;border-radius:11px;height:36px;margin-top:7px;color:#14653A;font-weight:800}.cr-q button{width:32px;height:100%;border:none;background:none;color:#14653A;font-size:19px;font-weight:700;cursor:pointer;padding:0;line-height:1}.cr-q span{min-width:22px;text-align:center;font-size:14.5px}
@@ -2318,6 +2319,11 @@ button:active,[role=button]:active{opacity:.72}
   <button class="nav-item" data-screen="preorder" onclick="navTab('preorder')">
     <span class="nav-icon" style="font-size: 24px;">📝</span>
     <span id="navPreLabel">Pre-Order</span>
+  </button>
+  
+  <button class="nav-item" data-screen="category" onclick="navTab('category')">
+    <span class="nav-icon" style="font-size: 24px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg></span>
+    <span id="navCatLabel">Categories</span>
   </button>
   
   <button class="nav-item" data-screen="cart" onclick="navTab('cart')">
@@ -3219,7 +3225,7 @@ const nav = document.getElementById('bottomNav');
   if(name!=='my-preorders') preOnly='';
   if(name==='customer-settings'){renderPermissions();applyLanguage()}
   if(name==='privacy-centre') updateDevCount();
-  if(name==='category') drawCategory();
+  if(name==='category'){ if(!goingBack){ ctN=8; window.scrollTo(0,0) } drawCategory() }
   if(name==='help') helpOrderCard('helpOrder');
   if(name==='shop'||name==='customer-settings') wlActive='all';
   if(name==='shop')loadAddressBook();
@@ -4336,7 +4342,7 @@ function catIconHtml(n){
 let tabsKey='';
 function renderMainTabs(){
   const box=document.getElementById('mainTabsIn'); if(!box) return;
-  const html=['All',...mainCatsList].map(n=>`<button type="button" class="cat-icon-item" role="tab" onclick="${n==='All'?"setMainCategory('All')":`openCategory('${n}')`}"><div class="qt-ic"><span>${catIconHtml(n)}</span></div><span class="cat-icon-text">${n==='All'?'For You':escapeHtml(n)}</span></button>`).join('')+'<i class="qt-line" id="tabLine"></i>';
+  const html=['All',...mainCatsList].map(n=>`<button type="button" class="cat-icon-item" role="tab" onclick="setMainCategory('${n}')"><div class="qt-ic"><span>${catIconHtml(n)}</span></div><span class="cat-icon-text">${n==='All'?'For You':escapeHtml(n)}</span></button>`).join('')+'<i class="qt-line" id="tabLine"></i>';
   if(html!==tabsKey){ tabsKey=html; box.innerHTML=html }
   markMainTab();
 }
