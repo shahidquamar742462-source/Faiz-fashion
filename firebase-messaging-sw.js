@@ -9,7 +9,7 @@ self.addEventListener('push', (event) => {
     icon: BASE + 'logo.png',
     badge: BASE + 'logo.png',
     tag: d.tag || undefined,
-    data: { page: d.page === 'rider' ? 'delivery.html' : 'index.html' },
+    data: { page: d.page === 'rider' ? 'delivery.html' : d.page === 'barber' ? 'barber.html' : 'index.html' },
   }));
 });
 
