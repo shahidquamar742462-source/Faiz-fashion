@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#D5EDC6">
+<title>QUMO Barber</title>
+<link rel="manifest" href="barber-manifest.json">
+<link rel="apple-touch-icon" href="logo-192.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{background:#D5EDC6}body{background:#F6F8F4;color:#1F1F1F;min-height:100vh;font-size:15px;line-height:1.4;padding-bottom:calc(110px + env(safe-area-inset-bottom))}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:active,a:active{opacity:.7}
+.w{max-width:600px;margin:0 auto}.hx{position:sticky;top:0;z-index:20;background:#D5EDC6;color:#123D25;border-radius:0 0 24px 24px;padding:calc(12px + env(safe-area-inset-top)) 16px 16px}.hx .w,.r{display:flex;align-items:center;gap:13px}.g{flex:1;min-width:0}h1{font-size:20px;font-weight:900}.s{font-size:14px;color:#626862}.hx .s{color:#123D25}.p{padding:14px 16px}
+.c{background:#fff;border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,50,30,.06),0 4px 16px rgba(20,60,35,.05)}.l{padding:3px 15px}.l>.r{padding:12px 0;border-top:1px solid #EFF1EC}.l>.r:first-child{border-top:none}h2{font-size:18px;font-weight:800;margin:20px 0 11px}
+.b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:none;border-radius:14px;background:#14653A;color:#fff;font-size:16px;font-weight:800;padding:12px 16px}.b.lt{background:#E4F3DC;color:#14653A}.b.red{background:#FBE3DF;color:#B3282E}.b:disabled{opacity:.55}.k{border:none;background:none;color:#14653A;font-weight:800;font-size:15px;padding:10px 0;flex:none}.k.gy{color:#626862}
+.n{width:46px;height:46px;border-radius:14px;background:#DDF0D6;color:#14653A;font-weight:900;font-size:20px;display:grid;place-items:center;flex:none}.n.wk{background:#FBEBC8;color:#8F5B00}.n.on{background:#14653A;color:#fff}.t{font-size:16px;font-weight:700;overflow-wrap:anywhere}.tel{width:44px;height:44px;border-radius:50%;background:#E4F3DC;color:#14653A;display:grid;place-items:center;flex:none}svg{width:22px;height:22px;display:block}
+.in{width:100%;border:1.5px solid #DADFD6;border-radius:14px;background:#fff;font-size:16px;padding:12px 14px;outline:none}.in:focus{border-color:#14653A}label.lb{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+.sw{width:56px;height:32px;border:none;border-radius:16px;background:#B9C1B6;position:relative;flex:none}.sw:after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}.sw.on{background:#14653A}.sw.on:after{transform:translateX(24px)}
+nav{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;max-width:568px;margin:0 auto;background:#FBFCFA;border:1px solid #E6EAE2;border-radius:34px;padding:5px;display:flex;box-shadow:0 4px 18px rgba(20,60,35,.16)}nav button{flex:1;height:54px;border:none;border-radius:28px;background:none;color:#626862;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}nav button.on{background:#E4F3DC;color:#14653A}
+.warn{display:flex;gap:12px;align-items:center;background:#FBEBC8;color:#5E3F06;border-radius:16px;padding:13px 15px;margin-bottom:12px;font-size:14px}.warn button{border:none;background:#8F5B00;color:#fff;border-radius:10px;padding:9px 14px;font-weight:800;flex:none}.mt{text-align:center;color:#626862;padding:34px 20px}.mt b{display:block;font-size:17px;color:#1F1F1F}
+#sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end}#sheet.on{display:flex}#sheet>div{background:#fff;width:100%;max-width:600px;margin:0 auto;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}#say{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);width:max-content;max-width:88vw;background:#1F2A24;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;text-align:center;z-index:99;display:none}
+.ck{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid #EFF1EC;cursor:pointer}.ck input{width:23px;height:23px;accent-color:#14653A;flex:none}.d3{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{font-size:36px;font-weight:900;color:#14653A;line-height:1.15}.er{color:#B3282E;font-weight:700;font-size:14px;margin-top:10px;min-height:20px}:focus-visible{outline:3px solid #1B66C9;outline-offset:2px}.in:focus-visible{outline:none}
+</style>
+</head>
+<body>
+<div id="load" class="mt" style="padding-top:38vh"><b>QUMO Barber</b><span id="loadT">Opening...</span></div>
+<div id="login" hidden><div class="hx"><div class="w"><div class="g"><h1>QUMO Barber</h1><div class="s">For barber shops only</div></div></div></div><form class="p w" onsubmit="event.preventDefault();doLogin()"><div class="c"><div class="t">Log in to your shop</div><div class="s">Use the Gmail you gave to QUMO</div><label class="lb" for="em">Gmail</label><input class="in" id="em" type="email" autocomplete="username"><label class="lb" for="pw">Password</label><input class="in" id="pw" type="password" autocomplete="current-password"><div class="er" id="le" role="alert"></div><button class="b" type="submit">Log in</button><div style="text-align:center"><button class="k" type="button" onclick="forgot()">Set or forgot password</button></div></div></form></div>
+<div id="app" hidden><div class="hx"><div class="w"><div class="g"><h1 id="hT"></h1><div class="s" id="hS"></div></div><button class="sw" id="openB" role="switch" aria-label="Shop open" onclick="toggleOpen()"></button></div></div><div class="p w"><div class="warn" id="bellW" hidden><span class="g">Turn on notifications to know when a customer takes a number.</span><button onclick="askBell()">Turn on</button></div><div id="body"></div></div><nav id="nav"></nav></div>
+<div id="sheet" onclick="if(event.target===this)shut()"><div id="sheetIn" role="dialog"></div></div><div id="say" role="status"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, query, where, onSnapshot as fsSnap, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyCBLRe3QajETrVTuK-ljrOVndJO9ndZiuU",authDomain:"faiz-fashion.firebaseapp.com",projectId:"faiz-fashion",storageBucket:"faiz-fashion.firebasestorage.app",messagingSenderId:"188226858699",appId:"1:188226858699:web:328e68db2b95b366a1f54e"};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+// Listener toot jaye to khud dobara judta hai: har baar doguna intezar + thoda random. Aakhir me bhi na jude to onErr.
+const SNAP_FINAL=['permission-denied','unauthenticated','failed-precondition','invalid-argument'];
+const backoff=n=>Math.min(20000,800*2**n)*(.6+Math.random()*.8);
+function onSnapshot(ref,cb,onErr){
+  let un=null,t=0,n=0,dead=false,got=false; const box=onErr&&onErr.box;
+  const go=()=>{ un=fsSnap(ref,s=>{
+      // internet band ho to Firestore khali list deta hai: use "kuch nahi hai" mat samjho
+      if(box&&!got&&s.metadata&&s.metadata.fromCache&&(s.docs?s.empty:!s.exists())){ onErr({code:'unavailable'}); return }
+      got=true; n=0; cb(s) },
+    e=>{ if(dead) return; if(SNAP_FINAL.includes(e&&e.code)||n>=6){ console.log('listen',e&&e.code); if(onErr) onErr(e); return } if(n===1&&box) onErr(e); t=setTimeout(go,backoff(n++)) }) };
+  go(); return ()=>{ dead=true; clearTimeout(t); if(un) un() };
+}
+async function retry(fn,times=2){ for(let n=0;;n++){ try{ return await fn() }catch(e){ if(n>=times||SNAP_FINAL.includes(e&&e.code)) throw e; await new Promise(r=>setTimeout(r,backoff(n))) } } }
+
+const API="https://fragrant-violet-e6f9.shahidquamar742462.workers.dev", VAPID="BODY90YXYHo0t81vkp1EiJw9-SHy9rPMrvE29X-gSqfVb1h9OTEPNpPeB6LjJnCCzrj6zpauqdF8du4REDxhfi0";
+const $=i=>document.getElementById(i), esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const IC={"phone": "<path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "user": "<path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8\"/>", "edit": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "trash": "<path d=\"M3 6h18\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "pin": "<path d=\"M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>"};
+IC.cut='<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/>';
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+function say(m){ const t=$('say'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>{ t.style.display='none' },3800) }
+const day=(t=Date.now())=>Math.floor((t+1.5*3600000)/86400000); // subah 4 baje naya din
+let me=null, shop=null, toks=[], money=null, tab='line', busy=false, off=[], offT=null, tokDay=0, list=null, seen=null;
+const line=()=>{ const l=shop&&shop.line; return l&&l.d===day()?{last:l.last||0,q:l.q||[]}:{last:0,q:[]} };
+const show=id=>['load','login','app'].forEach(x=>{ $(x).hidden=x!==id });
+
+onAuthStateChanged(auth,async u=>{
+  off.forEach(f=>f()); off=[]; if(offT){ offT(); offT=null } me=shop=money=null; toks=[]; seen=null; tokDay=0;
+  if(!u||u.isAnonymous){ show('login'); return }
+  try{ const d=await getDoc(doc(db,'barber_logins',u.uid)); if(!d.exists()){ $('le').textContent='This Gmail is not a barber shop. Ask QUMO to add it.'; show('login'); await signOut(auth); return } money=d.data() }
+  catch(e){ if(e.code==='permission-denied'){ show('login'); $('le').textContent='This Gmail is not a barber shop.'; return } show('load'); $('loadT').innerHTML='Check your internet.<br><button class="k" onclick="location.reload()">Try again</button>'; return }
+  me=u.uid; off.push(onSnapshot(doc(db,'barbers',me),s=>{ shop=s.exists()?s.data():null; if(!shop){ $('le').textContent='This shop was removed.'; signOut(auth); return } watchToks(); show('app'); draw() },()=>say('Could not load. Check your internet.')));
+  off.push(onSnapshot(doc(db,'barber_logins',me),s=>{ money=s.data()||{}; if(tab==='money') draw() }));
+  bell(); keepOn();
+});
+// Aaj ke number: naam aur phone. Naya din shuru hote hi dobara.
+function watchToks(){ const d=day(); if(tokDay===d) return; tokDay=d; if(offT) offT(); seen=null; offT=onSnapshot(query(collection(db,'barber_tokens'),where('barber','==',me),where('day','==',d)),s=>{ toks=s.docs.map(x=>x.data()); const now=new Set(toks.filter(t=>!t.walk).map(t=>t.n)); if(seen){ const x=toks.find(t=>!t.walk&&t.status==='wait'&&!seen.has(t.n)); if(x){ say(`New number ${x.n}: ${x.name}`); try{ navigator.vibrate&&navigator.vibrate([200,100,200]) }catch(e){} } } seen=now; draw() },()=>{ tokDay=0 }) }
+async function keepOn(){ try{ if(navigator.wakeLock&&document.visibilityState==='visible') await navigator.wakeLock.request('screen') }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&me){ watchToks(); draw(); keepOn() } }); setInterval(()=>{ if(me&&!document.hidden){ watchToks(); if(tab==='line') draw() } },30000);
+
+async function api(b){
+  if(busy) return null; busy=true; draw();
+  try{ const t=await auth.currentUser.getIdToken(), c=new AbortController(), k=setTimeout(()=>c.abort(),20000); const r=await fetch(API+'/barber',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(b)}).finally(()=>clearTimeout(k)); const j=await r.json().catch(()=>({})); if(!j.ok) say(j.error||'Please try again.'); return j.ok?j:null }
+  catch(e){ say('Check your internet. The page will show if it was done.'); return null } finally{ busy=false; draw() }
+}
+const lockN=()=>{ try{ return JSON.parse(localStorage.getItem('lock_bar'))||{n:0,u:0} }catch(e){ return {n:0,u:0} } }, lockS=v=>{ try{ localStorage.setItem('lock_bar',JSON.stringify(v)) }catch(e){} };
+async function doLogin(){
+  const e=$('em').value.trim(), p=$('pw').value, l=lockN(); if(l.u>Date.now()) return $('le').textContent=`Too many attempts. Try again after ${Math.ceil((l.u-Date.now())/60000)} minutes.`; if(!e||!p) return $('le').textContent='Enter your Gmail and password'; $('le').textContent='Please wait...';
+  try{ await signInWithEmailAndPassword(auth,e,p); lockS({n:0,u:0}); $('le').textContent=''; $('pw').value='' }catch(x){ if(/invalid|wrong|user-not/.test(x.code||'')){ l.n++; lockS(l.n>=10?{n:0,u:Date.now()+18e5}:{n:l.n,u:0}); $('le').textContent='Wrong Gmail or password' } else $('le').textContent=x.code==='auth/too-many-requests'?'Too many attempts. Please try again later.':'Could not log in. Check your internet.' }
+}
+async function forgot(){ const e=$('em').value.trim(); if(!e) return $('le').textContent='Write your Gmail first'; try{ await sendPasswordResetEmail(auth,e) }catch(x){ if(!/user-not/.test(x.code||'')) return $('le').textContent='Could not send the link. Check the Gmail and your internet.' } $('le').textContent=''; say('If this Gmail is added, a link has been sent. Check Spam too.') }
+
+// Notification
+const canBell=()=>'Notification' in window&&'serviceWorker' in navigator;
+function bell(){ $('bellW').hidden=!(canBell()&&Notification.permission==='default'); if(canBell()&&Notification.permission==='granted') saveBell() }
+async function saveBell(){ try{ const reg=await navigator.serviceWorker.register('./firebase-messaging-sw.js',{scope:'./fcm-b/'}); const {getMessaging,getToken}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js'); const token=await getToken(getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg}); if(!token||!me) return false; await setDoc(doc(db,'push_tokens',me),{token,role:'barber',updatedAt:serverTimestamp()}); return true }catch(e){ console.log('bell',e); return false } }
+async function askBell(){ const p=await Notification.requestPermission().catch(()=>'denied'); bell(); if(p==='granted') say('Notifications are on'); else say('Notifications are off. You can allow them in the phone settings.') }
+
+// Page
+const TABS=[['line','users','Line'],['sv','cut','Services'],['money','wallet','Earnings'],['set','gear','Shop']];
+function go(t){ tab=t; if(t==='sv') list=(shop.services||[]).map(x=>({...x})); draw(); scrollTo(0,0) }
+const tok=n=>toks.find(t=>t.n===n)||{name:'Number '+n,services:[],price:0,phone:''};
+const sub=t=>esc((t.services||[]).join(', '))+(t.walk?', added by you':t.phone?', '+esc(t.phone):'');
+function draw(){
+  if(!shop||$('app').hidden) return; const L=line(), w=L.q.filter(x=>!x.s), c=L.q.filter(x=>x.s), dis=busy?'disabled':'';
+  $('hT').textContent=tab==='line'?shop.name:TABS.find(x=>x[0]===tab)[2]; $('hS').textContent=tab==='line'?(shop.state!=='ok'?'Stopped by QUMO':shop.open?`Open, ${w.length} waiting`:'Closed for new numbers'):shop.name; $('openB').className='sw '+(shop.open?'on':''); $('openB').setAttribute('aria-checked',!!shop.open); $('openB').disabled=busy;
+  const nv=TABS.map(x=>`<button class="${x[0]===tab?'on':''}" onclick="go('${x[0]}')">${ic(x[1])}${x[2]}</button>`).join(''); if($('nav')._h!==nv){ $('nav')._h=nv; $('nav').innerHTML=nv }
+  let h='';
+  if(tab==='line'){
+    if(!(shop.services||[]).length) h+=`<div class="warn"><span class="g">First add your services, prices and time. Then open your shop.</span><button onclick="go('sv')">Add</button></div>`;
+    h+=c.map(x=>{ const t=tok(x.n), m=Math.max(0,Math.round((Date.now()-x.s)/60000)); return `<div class="c"><div class="r"><div class="n on">${x.n}</div><div class="g"><div class="s">In the chair, ${m} min</div><div class="t">${esc(t.name)}</div><div class="s">${sub(t)}</div></div><div class="t">₹${Number(t.price)||0}</div></div><button class="b" style="margin-top:14px" ${dis} onclick="api({op:'done',n:${x.n}})">${c.length===1&&w.length?`Done, call number ${w[0].n}`:'Done'}</button></div>` }).join('');
+    if(w.length&&c.length<Math.max(1,shop.chairs||1)) h+=`<button class="b" style="margin-bottom:12px" ${dis} onclick="api({op:'next'})">Call number ${w[0].n}</button>`;
+    h+=w.length?`<h2>Next in line</h2><div class="c l">${w.map(x=>{ const t=tok(x.n); return `<div class="r"><div class="n ${t.walk?'wk':''}">${x.n}</div><div class="g"><div class="t">${esc(t.name)}</div><div class="s">${sub(t)}, ₹${Number(t.price)||0}</div></div><button class="k gy" ${dis} onclick="skip(${x.n})">Skip</button>${t.phone?`<a class="tel" aria-label="Call ${esc(t.name)}" href="tel:${esc(String(t.phone).replace(/\D/g,''))}">${ic('phone')}</a>`:''}</div>` }).join('')}</div>`:c.length?'':`<div class="c mt"><b>No one is waiting</b>${shop.open?'New numbers will show here.':'Turn on the button at the top to open your shop.'}</div>`;
+    h+=`<button class="b lt" ${dis} onclick="walk()">${ic('plus')}Add walk-in customer</button><p class="s" style="text-align:center;padding:12px 14px">Add every customer who comes without the app. Then the waiting time stays right for everyone.</p>`;
+  } else if(tab==='sv'){
+    if($('body')._t==='sv'&&!$('body')._re) return; $('body')._re=0;
+    h=`<p class="s" style="margin:0 2px 12px">The time you write here decides the waiting time customers see.</p>`+list.map((x,i)=>`<div class="c"><label class="lb" style="margin-top:0" for="sn${i}">Service name</label><input class="in" id="sn${i}" maxlength="40" value="${esc(x.n)}" oninput="sv(${i},'n',this.value)"><div class="d3"><div><label class="lb" for="sm${i}">Time in minutes</label><input class="in" id="sm${i}" type="number" inputmode="numeric" min="5" max="300" value="${x.m||''}" oninput="sv(${i},'m',this.value)"></div><div><label class="lb" for="sp${i}">Price ₹</label><input class="in" id="sp${i}" type="number" inputmode="numeric" min="0" value="${x.p??''}" oninput="sv(${i},'p',this.value)"></div></div><button class="k" style="color:#B3282E" onclick="svDel(${i})">Remove</button></div>`).join('')+`<button class="b lt" onclick="svAdd()">${ic('plus')}Add service</button><button class="b" style="margin-top:10px" onclick="svSave()">Save services</button>`;
+  } else if(tab==='money'){
+    const D=money.days||{}, d=day(), sum=n=>{ let a={c:0,a:0,f:0}; for(let i=0;i<n;i++){ const x=D['d'+(d-i)]; if(x){ a.c+=x.c||0; a.a+=x.a||0; a.f+=x.f||0 } } return a }, t=sum(1), k=sum(7), m=sum(30), done=toks.filter(x=>x.status==='done').sort((a,b)=>b.n-a.n);
+    h=`<div class="c"><div class="r"><div class="g"><div class="s">Today</div><div class="big">₹${t.a}</div></div><div style="text-align:right"><div class="s">Customers</div><div class="big" style="color:#1F1F1F">${t.c}</div></div></div></div><div class="c l">${[['Last 7 days',k],['Last 30 days',m]].map(x=>`<div class="r"><div class="g"><div class="t">${x[0]}</div><div class="s">${x[1].c} customers</div></div><div class="t">₹${x[1].a}</div></div>`).join('')}</div><div class="c"><div class="s">To pay QUMO</div><div class="big" style="color:#8F5B00;font-size:28px">₹${Number(money.due)||0}</div><div class="s">The fee is only for customers who took a number in the app. No fee for walk-in customers.</div></div>`+(done.length?`<h2>Done today</h2><div class="c l">${done.map(x=>`<div class="r"><div class="n ${x.walk?'wk':''}">${x.n}</div><div class="g"><div class="t">${esc(x.name)}</div><div class="s">${esc((x.services||[]).join(', '))}${x.fee?`, QUMO fee ₹${x.fee}`:''}</div></div><div class="t">₹${Number(x.price)||0}</div></div>`).join('')}</div>`:'');
+  } else {
+    if($('body')._t==='set'&&!$('body')._re) return; $('body')._re=0;
+    h=`<div class="c"><div class="t">${esc(shop.name)}</div><div class="s">${esc(shop.area)}<br>${esc(shop.phone)}</div><div class="s" style="margin-top:6px">To change the name, address or phone, ask QUMO.</div></div><div class="c"><label class="lb" style="margin-top:0" for="fh">Opening time</label><input class="in" id="fh" maxlength="40" value="${esc(shop.hours)}"><div class="d3"><div><label class="lb" for="fc">Barbers working</label><input class="in" id="fc" type="number" min="1" max="6" inputmode="numeric" value="${shop.chairs||1}"></div><div><label class="lb" for="fm">Most numbers a day</label><input class="in" id="fm" type="number" min="1" max="200" inputmode="numeric" value="${shop.maxDay||40}"></div></div><button class="b" style="margin-top:15px" onclick="saveShop()">Save</button></div><div class="c"><div class="t">Shop on the map</div><div class="s" style="margin:3px 0 12px">${typeof shop.lat==='number'?'Saved. Customers can see how far your shop is.':'Stand in your shop and press this. Then customers can see how far you are.'}</div><button class="b lt" onclick="saveSpot()">${ic('pin')}${typeof shop.lat==='number'?'Save the place again':'Use my location'}</button></div><button class="b red" onclick="out()">Log out</button>`;
+  }
+  const B=$('body'); B._t=tab; if(B._h!==h){ B._h=h; B.innerHTML=h }
+}
+const redo=()=>{ $('body')._re=1; draw() };
+async function toggleOpen(){ if(shop.open&&line().q.length&&!confirm('Close for new numbers?\n\nCustomers already in the line stay. You can finish them.')) return; const j=await api({op:'open',open:!shop.open}); if(!j&&!(shop.services||[]).length) go('sv') }
+async function skip(n){ const t=tok(n); if(!confirm(`Skip number ${n}, ${t.name}?\n\nThey will be removed from the line.`)) return; await api({op:'skip',n}) }
+function walk(){ const s=shop.services||[]; if(!s.length) return go('sv'); $('sheetIn').innerHTML=`<div class="t" style="font-size:19px">Add walk-in customer</div><label class="lb" for="wn">Name (optional)</label><input class="in" id="wn" maxlength="60" autocomplete="off"><div style="margin-top:10px">${s.map((x,i)=>`<label class="ck"><input type="checkbox" value="${esc(x.id)}" ${i?'':'checked'}><span class="g"><span class="t">${esc(x.n)}</span><br><span class="s">${x.m} min</span></span><b>₹${x.p}</b></label>`).join('')}</div><button class="b" style="margin-top:14px" onclick="walkGo(this)">Add to the line</button><button class="b lt" style="margin-top:10px" onclick="shut()">Close</button>`; $('sheet').classList.add('on') }
+const shut=()=>$('sheet').classList.remove('on');
+async function walkGo(b){ const s=[...document.querySelectorAll('#sheetIn input:checked')].map(x=>x.value); if(!s.length) return say('Choose at least one service'); b.disabled=true; const j=await api({op:'walk',services:s,name:$('wn').value.trim()}); b.disabled=false; if(j){ shut(); say(`Number ${j.n} given`) } }
+function sv(i,k,v){ list[i][k]=k==='n'?v:v===''?'':Number(v) } function svAdd(){ list.push({n:'',m:15,p:''}); redo(); const e=$('sn'+(list.length-1)); if(e) e.focus() } function svDel(i){ list.splice(i,1); redo() }
+async function svSave(){ if(list.some(x=>!String(x.n).trim()||!(x.m>=5)||x.p===''||!(x.p>=0))) return say('Fill the name, time (5 minutes or more) and price of every service'); if(!list.length) return say('Add at least one service'); const j=await api({op:'services',list}); if(j){ say('Services saved'); list=(shop.services||[]).map(x=>({...x})); redo() } }
+async function saveShop(x={}){ const j=await api({op:'shop',hours:$('fh').value.trim(),chairs:Number($('fc').value)||1,maxDay:Number($('fm').value)||40,...x}); if(j){ say('Saved'); setTimeout(redo,600) } }
+function saveSpot(){ if(!navigator.geolocation) return say('This phone does not support location.'); say('Getting your location...'); navigator.geolocation.getCurrentPosition(p=>p.coords.accuracy>200?say('The location is not clear. Go near a door or window and try again.'):saveShop({lat:p.coords.latitude,lng:p.coords.longitude}),()=>say('Location is off. Allow location for this page and try again.'),{enableHighAccuracy:true,timeout:15000}) }
+async function out(){ if(!confirm('Log out? You will not get notifications for new numbers.')) return; await Promise.race([deleteDoc(doc(db,'push_tokens',me)).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]); signOut(auth) }
+Object.assign(window,{doLogin,forgot,askBell,go,api,skip,walk,walkGo,shut,sv,svAdd,svDel,svSave,saveShop,saveSpot,out,toggleOpen});
+</script>
+</body>
+</html>
