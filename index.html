@@ -1390,6 +1390,8 @@ body:not(.light) #navGlass.drag{background:rgba(255,255,255,.2)}
 .sc-chip.on .sc-img{border-color:#3E9A62}
 .sf-row{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sf-row::-webkit-scrollbar{display:none}
+.sim-box{margin-top:10px;padding:10px 14px;border-radius:12px;background:#E4F3DC;color:#14653A;font-size:14px;font-weight:800}
+.sim-box small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#4b5f52}
 .sf-chip{flex:none;position:relative;display:inline-flex;align-items:center;gap:4px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:9px 13px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .sf-chip i{font-style:normal;font-size:11px;opacity:.7}
 .sf-chip.on{border-color:#3E9A62;color:var(--pt);background:rgba(62,154,98,.1)}
@@ -1850,7 +1852,7 @@ body.svc-on{--sv:54px}.svc{display:none;gap:9px;margin:5px 0 9px}body.svc-on .sv
   </div>
 
   <div id="searchCatRow" class="search-cats" style="display:none"></div>
-  <div id="searchFilterBar" style="display:none;margin-bottom:10px"><div class="sf-row" id="sfRow"></div></div>
+  <div id="searchFilterBar" style="display:none;margin-bottom:10px"><div class="sf-row" id="sfRow"></div><div id="simBox" class="sim-box" style="display:none"></div></div>
 
   <div class="banner-container" id="shopBanner" style="display:none"></div>
   <div id="bannerDots"></div>
@@ -2958,7 +2960,7 @@ function closeFilterScreen() {
 }
 
 function renderFilterScreen() {
-    const currentSearchProducts = searchPool().filter(c => c.name.toLowerCase().includes(searchQuery) || (c.description || '').toLowerCase().includes(searchQuery));
+    const currentSearchProducts = searchItems(searchQuery);
     
     let maxPrice = 1000;
     if(currentSearchProducts.length > 0) {
@@ -3066,7 +3068,7 @@ function applyFilters() {
 }
 
 function updateApplyButtonText() {
-    let items = searchPool().filter(c => c.name.toLowerCase().includes(searchQuery) || (c.description || '').toLowerCase().includes(searchQuery));
+    let items = searchItems(searchQuery);
     
     if(tempFilterBrand) items = items.filter(c => c.name.toLowerCase().startsWith(tempFilterBrand.toLowerCase()));
     if(tempFilterSize) items = items.filter(c => (c.sizes || []).includes(tempFilterSize));
@@ -4531,6 +4533,148 @@ function loadSearchList(){
 }
 // Jo product poora aa chuka hai wahi, baaki ke liye list wala halka roop
 function searchPool(){ if(sMode!=='ok') return categoriesCache; const have=new Set(categoriesCache.map(c=>c.id)); return [...categoriesCache,...sList.filter(c=>!have.has(c.id)&&!sGone.has(c.id))] }
+// Galat spelling wali search: biskut -> Biscuits. Phone par hi chalta hai, koi extra read nahi.
+function fzNorm(s) {
+    s = String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ');
+    s = s.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/q/g, 'k').replace(/x/g, 'ks').replace(/z/g, 'j').replace(/w/g, 'v').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/ou/g, 'u').replace(/(.)\1+/g, '$1');
+    return s.replace(/\s+/g, ' ').trim();
+}
+// Ek naam baar baar saaf na karna pade: yaad rakho (type karte waqt phone na ruke)
+const fzMemo = new Map();
+function fzN(s) { let v = fzMemo.get(s); if (v === undefined) {
+    if (fzMemo.size > 12000)
+        fzMemo.clear();
+    v = fzNorm(s);
+    fzMemo.set(s, v);
+} return v; }
+function fzSkel(w) { return w.replace(/[aeiou]/g, '').replace(/(.)\1+/g, '$1'); }
+function fzLev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max)
+        return max + 1;
+    let prev = [];
+    for (let j = 0; j <= b.length; j++)
+        prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+        const cur = [i];
+        let min = i;
+        for (let j = 1; j <= b.length; j++) {
+            const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            cur[j] = v;
+            if (v < min)
+                min = v;
+        }
+        if (min > max)
+            return max + 1;
+        prev = cur;
+    }
+    return prev[b.length];
+}
+function fzTok(t, w) {
+    if (w.startsWith(t))
+        return 3;
+    if (t.length >= 2 && w.includes(t))
+        return 2;
+    if (w.length >= 4 && t.includes(w))
+        return 2;
+    if (t[0] !== w[0])
+        return 0; // pehla akshar hi alag ho to wo cheez alag hai (milk / silk)
+    const tol = t.length <= 3 ? 0 : t.length <= 5 ? 1 : 2;
+    if (tol && fzLev(t, w, tol) <= tol)
+        return 2;
+    if (t.length >= 4 && fzLev(t, w.slice(0, t.length), tol) <= tol)
+        return 2;
+    const st = fzSkel(t), sw = fzSkel(w);
+    if (st.length >= 3 && (sw === st || (st.length >= 4 && sw.startsWith(st))))
+        return 1;
+    return 0;
+}
+// Naam sach mein milta hai? 0 = nahi
+function fzExact(ql, qn, name) {
+    const nl = String(name || '').toLowerCase();
+    if (nl.startsWith(ql))
+        return 100;
+    if (nl.includes(ql))
+        return 90;
+    if (!qn)
+        return 0;
+    const nn = fzN(nl);
+    if (nn.includes(qn))
+        return 80;
+    const words = nn.split(' ').filter(Boolean), toks = qn.split(' ').filter(Boolean);
+    if (toks.length > 1 && toks.every((t) => words.some((w) => w.startsWith(t))))
+        return 75; // "blue shirt" = "Shirt Blue"
+    const qj = toks.join('');
+    if (qj.length >= 4 && words.some((_, i) => words.slice(i).join('').startsWith(qj)))
+        return 70; // "tshirt" = "T-Shirt"
+    return 0;
+}
+// Sirf milti-julti spelling. 0 = nahi
+function fzNear(qn, name) {
+    const words = fzN(String(name || '').toLowerCase()).split(' ').filter(Boolean), toks = qn.split(' ').filter(Boolean);
+    if (!toks.length)
+        return 0;
+    let tot = 0;
+    for (const t of toks) {
+        let best = 0;
+        for (const w of words) {
+            const r = fzTok(t, w);
+            if (r > best)
+                best = r;
+            if (best === 3)
+                break;
+        }
+        if (!best)
+            return 0;
+        tot += best;
+    }
+    return 40 + Math.round(25 * tot / (toks.length * 3));
+}
+/**
+ * Search ka nateeja, teen darje mein. Upar wala mil jaye to neeche wala nahi dikhta:
+ * 1. naam sach mein milta hai   2. jaankari (description) mein wahi shabd hai   3. milti-julti spelling (similar = true)
+ * full = saare products dekh liye. Jab tak nahi dekhe, milte-julte nahi dikhate (asli abhi aa sakta hai).
+ */
+function fzFind(list, q, full) {
+    const ql = String(q || '').toLowerCase().trim(), hits = new Map();
+    if (!ql)
+        return { hits, similar: false };
+    const qn = fzN(ql);
+    for (const p of list) {
+        const n = fzExact(ql, qn, p.name);
+        if (n)
+            hits.set(p.id, n);
+    }
+    if (hits.size)
+        return { hits, similar: false };
+    for (const p of list) {
+        if (String(p.description || '').toLowerCase().includes(ql))
+            hits.set(p.id, 20);
+    }
+    if (hits.size || !full || !qn)
+        return { hits, similar: false };
+    let top = 0;
+    for (const p of list) {
+        const n = fzNear(qn, p.name);
+        if (n) {
+            hits.set(p.id, n);
+            if (n > top)
+                top = n;
+        }
+    }
+    hits.forEach((n, id) => { if (n < top - 6)
+        hits.delete(id); });
+    return { hits, similar: hits.size > 0 };
+}
+// Ek hi search baar baar na karni pade
+let shKey='', shAt=0, shRes=null;
+function searchHits(q){
+  q=String(q||'').toLowerCase().trim();
+  const full=sMode==='ok'||(sMode==='off'&&!(mainCategory==='All'||mainCategory==='Watchlist'?lastVisibleProduct:!catDone[mainCategory]));
+  const k=[q,full,categoriesCache.length,sList.length,sAt,sMode,sGone.size,mainCategory].join('|');
+  if(!shRes||k!==shKey||Date.now()-shAt>1500){ shRes=fzFind(searchPool(),q,!!full); shKey=k; shAt=Date.now() }
+  return shRes;
+}
+function searchItems(q){ const h=searchHits(q).hits; return searchPool().filter(c=>h.has(c.id)).sort((a,b)=>h.get(b.id)-h.get(a.id)) }
 // Sirf dikhne wale products poore mangwao
 async function fillSearch(items){
   const ids=items.filter(c=>c._ix&&!sAsk.has(c.id)).map(c=>c.id); if(!ids.length||sBad) return; ids.forEach(i=>sAsk.add(i));
@@ -5247,7 +5391,7 @@ function handleFullSearch(q) {
   searchTimeout = setTimeout(async () => {
       saveRecentSearch(q);
       if(sMode!=='ok'){ if(!categoriesCache.some(c=>(c.name||'').toLowerCase().includes(q.trim().toLowerCase()))) body.innerHTML=skeletonList(); await loadSearchList(); if(document.getElementById('fullSearchInput').value!==q) return }
-      const find=()=>searchPool().filter(c => (c.name||'').toLowerCase().includes(q.trim().toLowerCase()) || (c.description||'').toLowerCase().includes(q.trim().toLowerCase()));
+      const find=()=>searchItems(q);
       let matches = find();
       const still=()=>document.getElementById('fullSearchInput').value===q;
       if(sMode==='ok'){ const ids=matches.slice(0,6).filter(c=>c._ix).map(c=>c.id); if(ids.length){ await ensureProducts(ids); if(!still()) return; ids.forEach(i=>{ if(!categoriesCache.some(c=>c.id===i)) sGone.add(i) }); matches=find() } }
@@ -5275,7 +5419,7 @@ function handleFullSearch(q) {
 let sfKind='',sfVal='',sfOpts=[];
 const SF_PRICE=[['0-500','₹0 - ₹500'],['500-1000','₹500 - ₹1000'],['1000-2000','₹1000 - ₹2000'],['2000-999999','₹2000+']];
 const SF_SORT=[['default','Newest first'],['low-high','Price: Low to High'],['high-low','Price: High to Low']];
-function sfProducts(){ return searchPool().filter(c=>(c.name||'').toLowerCase().includes(searchQuery)||(c.description||'').toLowerCase().includes(searchQuery)) }
+function sfProducts(){ return searchItems(searchQuery) }
 function sfValues(kind){
   const set=new Set(); sfProducts().forEach(c=>{
     if(kind==='brand'){ const b=(c.name||'').split(' ')[0]; if(b.length>2) set.add(b) }
@@ -5415,7 +5559,7 @@ function drawShop(){
   
   const catRow=document.getElementById('searchCatRow');
   if(searchQuery) {
-      items = items.filter(c => (c.name || '').toLowerCase().includes(searchQuery) || (c.description || '').toLowerCase().includes(searchQuery));
+      { const h=searchHits(searchQuery).hits; items=items.filter(c=>h.has(c.id)).sort((a,b)=>h.get(b.id)-h.get(a.id)) }
       const subs=new Set(items.map(c=>c.subCategory).filter(Boolean)); const useSub=subs.size>1||(subs.size===1&&items.some(c=>!c.subCategory)); const catOf=c=>useSub?(c.subCategory||'Other'):(c.mainCategory||'Other');
       const cm=new Map(); items.forEach(c=>{ const k=catOf(c); if(!cm.has(k)) cm.set(k,{n:0,img:''}); const e=cm.get(k); e.n++; if(!e.img){ const im=(c.photoUrls&&c.photoUrls[0])||c.photoUrl; if(im) e.img=im } });
       if(searchCat&&!cm.has(searchCat)) searchCat='';
@@ -5439,6 +5583,7 @@ function drawShop(){
   if(filterMaxPrice!==null)items=items.filter(c=>getEffectivePrice(c)<=filterMaxPrice);
   
   if(sortOrder==='low-high')items.sort((a,b)=>getEffectivePrice(a)-getEffectivePrice(b));else if(sortOrder==='high-low')items.sort((a,b)=>getEffectivePrice(b)-getEffectivePrice(a));else if(mainCategory==='All'&&!searchQuery) items.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)); // category me jis kram me aaye, naye neeche jude
+  { const sb=document.getElementById('simBox'); if(sb){ const on=isSearching&&items.length>0&&searchHits(searchQuery).similar; sb.style.display=on?'block':'none'; if(on) sb.innerHTML='No exact match for "'+escapeHtml(searchQuery)+'"<small>Showing similar products</small>' } }
   const shopMore=!productsLoaded||canMore(); shopCount=items.length;
   if(items.length===0){
       const waiting=shopMore&&!moreBad;
